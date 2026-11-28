@@ -15,7 +15,7 @@ const STEPS: [string, string][] = [
   ["Shows you the plan", "Lists what will change and waits for your yes. Your agent's own permission prompts stay on."],
   ["Runs one command", "npx -y @wopee-io/init prints a link and three pairing words. New users sign up with their app's URL first and get a free first crawl."],
   ["You approve in Commander", "Check that the words match, pick the project and approve. A new, named API key goes straight to the command, encrypted. Your agent never sees it."],
-  ["Checks the connection", "After a restart (Claude Code also signs in once in your browser), one read-only call reports your project, analyses and tests."],
+  ["Checks the connection", "After a restart (Claude Code also signs in once in your browser), read-only calls report your project, analyses and tests."],
   ["Offers a first run", "It asks before it starts a test run or an analysis, because runs count toward your plan."],
 ];
 

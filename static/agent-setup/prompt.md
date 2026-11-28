@@ -111,8 +111,8 @@ If `skipped` lists a `wopee` entry that already exists with different content, s
 
 Tell the user to restart so the client loads the server:
 
-- **Claude Code, hosted server** (`mcp: "remote"`, `"type": "http"` in `.mcp.json`): quit and start `claude` again in the repository, and choose **Use this MCP server** if asked. Then run `/mcp`, choose `wopee` and **Authenticate**. Commander opens in the browser: pick the same project as in the pairing, choose **Read only** or **Read and write** (needed to run tests), and click **Allow**.
-- **Claude Code, local server** (`mcp: "stdio"`): quit and start `claude` again in the repository, then choose **Use this MCP server**.
+- **Claude Code, hosted server** (`mcp: "remote"`, `"type": "http"` in `.mcp.json`): quit and start `claude` again in the repository. If it asks about the new MCP server, choose **Use this MCP server** (the cursor starts on **Continue without using this MCP server**). Then run `/mcp`, choose `wopee` and **Authenticate**. Commander opens in the browser: pick the same project as in the pairing, choose **Read only** or **Read and write** (needed to run tests), and click **Allow**.
+- **Claude Code, local server** (`mcp: "stdio"`): quit and start `claude` again in the repository, then choose **Use this MCP server** (the cursor starts on **Continue without using this MCP server**).
 - **Cursor:** Customize › MCPs, open `wopee` and switch on its source (project servers start disabled).
 - **VS Code:** open `.vscode/mcp.json`, click **Start** above `wopee`.
 - **Codex:** restart it from the repository.
@@ -122,7 +122,7 @@ Then they paste the same setup line again, or say "continue Wopee.io setup". Wai
 
 ## Step 5: Verify (read-only)
 
-Call `wopee_setup_check` if it is listed; otherwise call `wopee_fetch_test_inventory`. Both only read. Report the project, and the number of analyses and test cases; zero tests in a new project is a success. If the project is not the one the user approved in Step 3, say so (fix: Troubleshooting, "signed in to the wrong project"). If it fails, use Troubleshooting and retry once.
+Call `wopee_setup_check` if it is listed, then `wopee_fetch_test_inventory` if the check gave no analysis and test counts; without `wopee_setup_check`, call `wopee_fetch_test_inventory` alone. Both only read. Report the project, and the number of analyses and test cases; zero tests in a new project is a success. A plan shown as `FREE_TRIAL` is the free plan, which never expires: call it the free plan. If the project is not the one the user approved in Step 3, say so (fix: Troubleshooting, "signed in to the wrong project"). If it fails, use Troubleshooting and retry once.
 
 ## Step 6: First result (only after a yes)
 
@@ -140,7 +140,7 @@ Wopee.io setup
 - Changed: <files from the command> (or: nothing, already set up)
 - MCP server: <hosted, signed in with Read only | Read and write | local wopee-mcp>
 - Key lives in: <.env | .env.local> (git-ignored, written by @wopee-io/init); never in this chat or in git
-- Verified: <wopee_setup_check | wopee_fetch_test_inventory> -> <project, N analyses, M tests | error>
+- Verified: <wopee_setup_check and/or wopee_fetch_test_inventory> -> <project, N analyses, M tests | error>
 - First result: <run started + status | skipped>
 - Undo: see Undo
 ```
