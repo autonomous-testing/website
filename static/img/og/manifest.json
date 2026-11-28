@@ -223,6 +223,13 @@
     "alt": "Test design techniques",
     "hash": "f15a6c50aa961325"
   },
+  "/blog/test-on-production-without-real-orders/": {
+    "image": "/img/og/blog/test-on-production-without-real-orders.png?v=8d33462b",
+    "width": 1200,
+    "height": 630,
+    "alt": "No real orders",
+    "hash": "8d33462ba2a24651"
+  },
   "/blog/test-vercel-lovable-base44-apps/": {
     "image": "/img/og/blog/test-vercel-lovable-base44-apps.png?v=48ab30af",
     "width": 1200,
