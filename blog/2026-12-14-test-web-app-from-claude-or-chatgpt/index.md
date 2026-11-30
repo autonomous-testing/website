@@ -24,7 +24,7 @@ This guide shows how to set it up in Claude and in ChatGPT, which prompts to sta
 ## Who this is for
 
 - **Testers** who want to run a regression or check a fix without opening another tool.
-- **QA leads** who want a quick answer to "what's broken on staging right now?"
+- **QA leads** who want a straight answer to "what's broken on staging right now?"
 - **Test managers** who need a summary of where testing stands, in words they can forward.
 
 You don't need an IDE, a repository or anything installed. If you already work in a coding agent such as Claude Code or Cursor, the [one-prompt setup](/blog/one-prompt-setup/) fits you better.
@@ -72,7 +72,7 @@ Adding a custom MCP server works on the web.
 
 Start with a question you'd ask a colleague. Replace the example URL with yours.
 
-- "Is checkout working on staging? Run the checkout tests against https://staging.example.com and tell me what failed."
+- "Is checkout working on staging? Run the checkout tests and tell me what failed."
 - "What failed last night, and why? Show the failing step for each test."
 - "Here is a user story. Write test cases for its acceptance criteria and add them to my project: *paste the story*"
 - "Which tests are failing right now, and which suite and user story does each one belong to?"
@@ -88,7 +88,7 @@ The full set of ten prompts is on the [Claude and ChatGPT page](/mcp/claude-chat
 
 The chat does better with the same details a colleague would need:
 
-- **Where to test.** Name the environment and give its URL: "on staging, https://staging.example.com".
+- **Where to test.** Name the environment ("on staging"). The tests run against the app URL set in your Wopee.io project, so point the project at your staging or public URL.
 - **What to test.** Name the flow, the suite or the user story: "the checkout tests", "the login suite", "story 12".
 - **What you want back.** "Tell me what failed", "a summary I can paste into Slack", "one line per failing test with the step".
 - **What to do next.** "If something fails, explain whether it looks like a bug in the app or in the test."

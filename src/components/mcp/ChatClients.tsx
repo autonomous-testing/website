@@ -93,10 +93,10 @@ export const PROMPT_PACK: { audience: string; prompts: string[] }[] = [
   {
     audience: "For testers",
     prompts: [
-      "Is checkout working on staging? Run the checkout tests against https://staging.example.com and tell me what failed.",
+      "Is checkout working on staging? Run the checkout tests and tell me what failed.",
       "Here is a user story. Write test cases for its acceptance criteria and add them to my project: <paste the story>",
       "What failed last night, and why? Show the failing step for each test.",
-      "Run the smoke tests on https://staging.example.com and give me a pass/fail summary I can paste into Slack.",
+      "Run the smoke tests and give me a pass/fail summary I can paste into Slack.",
       "Re-run the tests that failed in the last run and tell me whether they pass now.",
       "Explain this failure in plain words and tell me whether it looks like a bug in the app or in the test.",
     ],
