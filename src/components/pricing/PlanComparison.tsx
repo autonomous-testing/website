@@ -282,10 +282,11 @@ const PlanComparison = ({ billing }: { billing: Billing }) => {
         depend on test complexity.
       </p>
       <p className="mt-2 text-xs text-center text-gray-500 dark:text-gray-400 max-w-xl mx-auto">
-        Each plan has a 5-hour rolling session window. Your usage resets
-        automatically once the window expires, no manual action needed, no
-        waiting until midnight. All plans include autonomous test generation,
-        visual regression testing, and Playwright + CI/CD integration, with a{" "}
+        Each plan has a 5-hour session window. It starts with your first run,
+        and your usage resets automatically when it ends, no manual action
+        needed, no waiting until midnight. All plans include autonomous test
+        generation, visual regression testing, and Playwright + CI/CD
+        integration, with a{" "}
         {MONEY_BACK} on every plan.
       </p>
 
