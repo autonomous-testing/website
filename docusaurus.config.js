@@ -287,6 +287,8 @@ const config = {
             "/bot/**",
             "/team/**",
             "/testing-bot/**",
+            "/mcp/claude-chatgpt/",
+            "/mcp/claude-chatgpt/**",
           ],
         },
         // Only emit analytics in production builds. GA4 (G-PVTHWLV51B) and
