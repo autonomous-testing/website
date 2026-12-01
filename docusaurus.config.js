@@ -14,6 +14,7 @@ const {
   mdiSchoolOutline,
   mdiPuzzleOutline,
   mdiAccountCheckOutline,
+  mdiGamepadVariantOutline,
 } = require("@mdi/js");
 
 // Rich navbar dropdown rows: icon tile + title + one-line description.
@@ -347,6 +348,7 @@ const config = {
               { to: "/ai-testing-agents/", html: navRichItem("AI Testing Agents", "Autonomous agents that test your web app", mdiRobotOutline) },
               { to: "/managed-testing/", html: navRichItem("Managed testing", "We write, run and maintain your tests", mdiAccountCheckOutline) },
               { to: "/visual-testing/", html: navRichItem("Visual Testing", "Catch visual regressions on every run", mdiEyeCheckOutline) },
+              { to: "/canvas-testing/", html: navRichItem("Canvas & game testing", "Canvas and HTML5 games, checked like a player", mdiGamepadVariantOutline) },
               { to: "/mcp/", html: navRichItem("MCP Server", "Test from Claude, Cursor, and other AI tools", mdiConnection) },
               { to: "/integrations/", html: navRichItem("Integrations", "Slack, GitHub, CI, MCP, and your stack", mdiPuzzleOutline) },
               { to: "/security/", html: navRichItem("Security & Trust", "How we handle your data and access", mdiShieldCheckOutline) },
