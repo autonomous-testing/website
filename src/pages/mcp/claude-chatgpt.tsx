@@ -35,10 +35,10 @@ const CLAUDE_SHOTS: Shot[] = [
   },
   {
     src: "/img/mcp/claude/permissions.webp",
-    width: 1042,
-    height: 932,
-    alt: "The Wopee.io connector's tool permissions in Claude: eight read-only tools and seven write tools",
-    caption: "Claude lists the Wopee.io tools. Choose per tool whether it may run without asking.",
+    width: 300,
+    height: 377,
+    alt: "The Wopee.io write tools in Claude: create blank analysis suite, create GitHub issue, dispatch autonomous testing agent, dispatch analysis crawl, generate and update test artifacts, update run-time variables",
+    caption: "With Read and write, Claude also gets the tools that start runs. Choose per tool whether it may run without asking.",
   },
 ];
 
@@ -47,9 +47,9 @@ const CLAUDE_SHOTS: Shot[] = [
 const CHATGPT_SHOTS: Shot[] = [
   {
     src: "/img/mcp/chatgpt/add-server-dcr.webp",
-    width: 960,
-    height: 740,
-    alt: "ChatGPT's Add custom MCP server dialog with the Wopee.io icon, the URL https://mcp.wopee.io/mcp and Registration method set to Dynamic Client Registration (DCR)",
+    width: 452,
+    height: 260,
+    alt: "ChatGPT's Advanced OAuth settings in the Add custom MCP server dialog, with Registration method set to Dynamic Client Registration (DCR)",
     caption:
       "Plugins › Add › Add custom MCP server. Paste the URL, then under Advanced OAuth settings choose Dynamic Client Registration (DCR).",
   },
@@ -62,8 +62,8 @@ const CHATGPT_SHOTS: Shot[] = [
   },
   {
     src: "/img/mcp/chatgpt/verdict.webp",
-    width: 800,
-    height: 570,
+    width: 1138,
+    height: 962,
     alt: "A Wopee.io test verdict in ChatGPT: PASSED, execution time 51.8 s, with the agent's findings and a link to the results in Commander",
     caption: "Ask for a run. ChatGPT starts it, waits and shows the verdict with a link to the results.",
   },
