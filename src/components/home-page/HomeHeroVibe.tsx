@@ -314,6 +314,31 @@ const HomeHeroVibe = () => {
                   onChange={handleUrlChange}
                 />
               </div>
+              {appType === AppType.YOUR_APPLICATION && (
+                <p
+                  id="hero-own-app-checklist"
+                  className="pl-1 text-xs leading-snug text-gray-600 dark:text-gray-400"
+                >
+                  Your app needs a{" "}
+                  <Link
+                    href="https://docs.wopee.io/guides/test-localhost/"
+                    id="cta-hero-docs-public-url"
+                    className={agentSetupLinkClass}
+                  >
+                    public URL
+                  </Link>{" "}
+                  (not localhost or a protected preview) and, if it has a
+                  sign-in, a{" "}
+                  <Link
+                    href="https://docs.wopee.io/first-green-test/test-behind-a-login/"
+                    id="cta-hero-docs-test-account"
+                    className={agentSetupLinkClass}
+                  >
+                    test account
+                  </Link>
+                  .
+                </p>
+              )}
             </div>
 
             {/* Textarea always rendered so the form height stays constant.
