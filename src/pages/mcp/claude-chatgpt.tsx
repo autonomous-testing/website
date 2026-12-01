@@ -15,8 +15,10 @@ import {
 } from "@site/src/components/mcp/ChatClients";
 import { cmdBaseUrl } from "../../../cmdBaseUrl";
 
+type Shot = { src: string; width: number; height: number; alt: string; caption: string };
+
 // Captured on claude.ai on 1 Dec 2026 (autonomous-testing/backlog#5191); the demo project's name is blurred.
-const CLAUDE_SHOTS = [
+const CLAUDE_SHOTS: Shot[] = [
   {
     src: "/img/mcp/claude/add-connector.webp",
     width: 414,
@@ -40,6 +42,38 @@ const CLAUDE_SHOTS = [
   },
 ];
 
+// Captured on chatgpt.com (ChatGPT Plus) on 1 Dec 2026 against the Demo Shop demo project
+// (autonomous-testing/backlog#5192).
+const CHATGPT_SHOTS: Shot[] = [
+  {
+    src: "/img/mcp/chatgpt/add-server-dcr.webp",
+    width: 960,
+    height: 740,
+    alt: "ChatGPT's Add custom MCP server dialog with the Wopee.io icon, the URL https://mcp.wopee.io/mcp and Registration method set to Dynamic Client Registration (DCR)",
+    caption:
+      "Plugins › Add › Add custom MCP server. Paste the URL, then under Advanced OAuth settings choose Dynamic Client Registration (DCR).",
+  },
+  {
+    src: "/img/mcp/chatgpt/consent-read-write.webp",
+    width: 545,
+    height: 540,
+    alt: "Wopee.io sign-in page: ChatGPT wants to connect to Wopee.io, with the Demo Shop project and Read and write selected",
+    caption: "Sign in to Wopee.io, pick the project and choose Read and write.",
+  },
+  {
+    src: "/img/mcp/chatgpt/verdict.webp",
+    width: 800,
+    height: 570,
+    alt: "A Wopee.io test verdict in ChatGPT: PASSED, execution time 51.8 s, with the agent's findings and a link to the results in Commander",
+    caption: "Ask for a run. ChatGPT starts it, waits and shows the verdict with a link to the results.",
+  },
+];
+
+const SHOT_STRIPS = [
+  { client: "Claude", shots: CLAUDE_SHOTS },
+  { client: "ChatGPT", shots: CHATGPT_SHOTS },
+];
+
 // Unlisted until Claude and ChatGPT pass their end-to-end checks (autonomous-testing/backlog#5191,
 // #5192): noindex here, excluded from the sitemap in docusaurus.config.js, and linked from nowhere.
 // To launch: drop the robots meta and the sitemap ignore entry, link it from /mcp, add a share card.
@@ -55,7 +89,7 @@ const STEPS = [
   },
   {
     title: "Ask in plain words",
-    text: "\"Is checkout working on staging?\" The agent asks before it starts a run.",
+    text: "\"Is checkout working on staging?\" The chat finds the tests and starts the run.",
   },
   {
     title: "Get the verdict",
@@ -66,7 +100,7 @@ const STEPS = [
 const TRUE_FACTS = [
   "No IDE, repository or install.",
   "Tests run in Wopee.io's cloud on your public or staging URL. Apps on localhost can't be reached.",
-  "The agent asks before it starts a run.",
+  "You choose whether the chat asks before it starts a run: per tool in Claude, per plugin in ChatGPT.",
   "You can disconnect at any time, in the chat client or in Commander.",
   "The sign-in creates no API key.",
 ];
@@ -81,11 +115,11 @@ const CONVERSATION = [
 const FAQ: { q: string; a: React.ReactNode }[] = [
   {
     q: "Which Claude plans can add the connector?",
-    a: "Claude's Free plan can add one custom connector; Pro and Max can add more. On Team and Enterprise, an owner adds the connector under Organization settings, then each member connects and signs in. A connector added on the web also works in the desktop and mobile apps.",
+    a: "Claude's Free plan can add one custom connector; Pro and Max can add more. On Team and Enterprise, an owner adds the connector under Organization settings, then each member connects and signs in. Anthropic says a connector added on the web is also available in the desktop and mobile apps; we checked the web.",
   },
   {
     q: "Which ChatGPT plans work?",
-    a: "We're checking this on a real account before we name a plan. OpenAI's help centre currently lists full MCP support, including tools that change things, for Business and Enterprise/Edu, and read-only access for Pro. Running tests needs a plan with write access.",
+    a: "We checked ChatGPT Plus: sign-in, a test run and its verdict all work. OpenAI's help centre also lists full MCP support for Business and Enterprise/Edu, and read-only access for Pro. Running tests needs write access. When you add the server, choose Dynamic Client Registration (DCR) under Advanced OAuth settings.",
   },
   {
     q: "Why do I need Read and write?",
@@ -226,26 +260,28 @@ const ChatFromClaudeOrChatGptPage = () => (
     <section id="connect" className="container flex flex-col gap-8 px-5 py-12 text-center lg:px-10 lg:py-16">
       <h2 className="m-0 text-4xl font-bold lg:text-5xl">Connect your chat</h2>
       <ChatClientCards placement="landing" />
-      <div className="flex flex-col gap-6 pt-4">
-        <h3 className="m-0 text-2xl font-bold">What it looks like in Claude</h3>
-        <ol className="m-0 grid list-none grid-cols-1 gap-6 p-0 text-left lg:grid-cols-3">
-          {CLAUDE_SHOTS.map((shot, i) => (
-            <li key={shot.src} className="flex min-w-0 flex-col gap-3">
-              <img
-                src={shot.src}
-                alt={shot.alt}
-                width={shot.width}
-                height={shot.height}
-                loading="lazy"
-                className="h-auto w-full rounded-xl border border-solid border-gray-900/10 dark:border-white/10"
-              />
-              <p className="m-0 text-base opacity-80">
-                <strong>{i + 1}.</strong> {shot.caption}
-              </p>
-            </li>
-          ))}
-        </ol>
-      </div>
+      {SHOT_STRIPS.map(({ client, shots }) => (
+        <div key={client} className="flex flex-col gap-6 pt-4">
+          <h3 className="m-0 text-2xl font-bold">What it looks like in {client}</h3>
+          <ol className="m-0 grid list-none grid-cols-1 gap-6 p-0 text-left lg:grid-cols-3">
+            {shots.map((shot, i) => (
+              <li key={shot.src} className="flex min-w-0 flex-col gap-3">
+                <img
+                  src={shot.src}
+                  alt={shot.alt}
+                  width={shot.width}
+                  height={shot.height}
+                  loading="lazy"
+                  className="h-auto w-full rounded-xl border border-solid border-gray-900/10 dark:border-white/10"
+                />
+                <p className="m-0 text-base opacity-80">
+                  <strong>{i + 1}.</strong> {shot.caption}
+                </p>
+              </li>
+            ))}
+          </ol>
+        </div>
+      ))}
     </section>
 
     <section id="prompts" className="container flex flex-col gap-8 px-5 py-12 lg:px-10 lg:py-16">

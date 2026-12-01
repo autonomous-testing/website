@@ -43,30 +43,31 @@ https://mcp.wopee.io/mcp
 
 ## Connect Claude
 
-{/* Source: https://claude.com/docs/connectors/custom/add-unlisted and https://support.claude.com/en/articles/11176164 (checked 30 Nov 2026). TO VERIFY on a real account: the dialog layout and the Desktop and mobile behaviour (autonomous-testing/backlog#5191). */}
+{/* Checked on claude.ai on 1 Dec 2026 (autonomous-testing/backlog#5191). Desktop and mobile still follow Anthropic's docs: https://support.claude.com/en/articles/11176164 */}
 
-1. On claude.ai, open **Customize › Connectors**.
+1. On claude.ai, open **Plugins**.
 2. Select **Add**, then **Add custom connector**.
-3. Give it a name, such as Wopee.io, and paste `https://mcp.wopee.io/mcp`.
-4. Select **Connect**. A Wopee.io page opens: sign in, pick your project and choose **Read and write**.
+3. Name it Wopee.io, paste `https://mcp.wopee.io/mcp` and select **Continue**.
+4. Keep the settings Claude marks as detected and select **Add**. A Wopee.io page opens: sign in, pick your project and choose **Read and write**.
 
-That's it. The connector you added on the web also shows up in the Claude desktop and mobile apps.
+That's it. Anthropic says a connector you add on the web is also available in the Claude desktop and mobile apps.
 
 **Plans.** Claude's Free plan can add one custom connector; Pro and Max can add more. On Team and Enterprise, an owner adds the connector under **Organization settings › Connectors**, and each member then connects and signs in with their own Wopee.io account.
 
 ## Connect ChatGPT
 
-{/* Source: https://developers.openai.com/api/docs/guides/custom-mcp-server and https://help.openai.com/en/articles/12584461 (checked 30 Nov 2026). TO VERIFY on a real account: the menu path, which plans see it, and how the confirmation looks (autonomous-testing/backlog#5192). */}
+{/* Checked on chatgpt.com with ChatGPT Plus on 1 Dec 2026 (autonomous-testing/backlog#5192). DCR is needed until backlog#5193 ships. */}
 
 1. On chatgpt.com, open **Plugins**.
-2. Select **+**, then **Add custom MCP server**.
-3. Paste `https://mcp.wopee.io/mcp`, choose OAuth, and confirm with **I understand and want to continue**.
-4. Select **Create as a plugin**, then install it. Sign in on the Wopee.io page, pick your project and choose **Read and write**.
-5. In a chat, type `@` and pick Wopee.io.
+2. Select **Add**, then **Add custom MCP server**.
+3. Name it Wopee.io and paste `https://mcp.wopee.io/mcp`. Optionally upload the [Wopee.io icon](https://wopee.io/img/icon-512.png).
+4. Keep OAuth. Open **Advanced OAuth settings** and set **Registration method** to **Dynamic Client Registration (DCR)**.
+5. Confirm with **I understand and want to continue**, select **Create as a plugin**, then **Connect**. Sign in on the Wopee.io page, pick your project and choose **Read and write**.
+6. Open the plugin and select **Try in chat**, then ask.
 
 Adding a custom MCP server works on the web.
 
-**Plans.** OpenAI's help centre lists full MCP support, including tools that change things, for Business and Enterprise/Edu, and read-only access for Pro. Running tests needs write access. On Business and Enterprise, an admin may need to allow custom MCP plugins in the workspace settings. We'll name the plans we've tested here once we've checked them.
+**Plans.** We checked ChatGPT Plus: sign-in, a test run and its verdict all work. OpenAI's help centre also lists full MCP support for Business and Enterprise/Edu, and read-only access for Pro. On Business and Enterprise, an admin may need to allow custom MCP plugins in the workspace settings.
 
 ## Prompts to start with
 
@@ -78,8 +79,8 @@ Start with a question you'd ask a colleague. Replace the example URL with yours.
 - "Which tests are failing right now, and which suite and user story does each one belong to?"
 - "Summarise where testing stands for my test manager: how many tests we have, how many pass, what fails and what has never run."
 
-When a prompt starts a run, the chat asks you before it starts. In ChatGPT, every tool that changes something needs your confirmation. In Claude, you choose per tool whether it needs approval.
-{/* TO VERIFY: Claude's default for our write tools (Needs approval vs Always allow), autonomous-testing/backlog#5191. */}
+You decide whether the chat asks before it starts a run. In Claude, every Wopee.io tool starts at **Needs approval**, but in Auto mode Claude may still run a tool without asking; set the tool to **Always ask** if you want the question every time. In ChatGPT, a new plugin starts at **Allow low-risk**, which lets it start a run without asking; choose a stricter permission under **Settings › Plugins** to be asked.
+{/* Checked on 1 Dec 2026: autonomous-testing/backlog#5191 (Claude), #5192 (ChatGPT). */}
 
 The full set of ten prompts is on the [Claude and ChatGPT page](/mcp/claude-chatgpt/).
 {/* The landing page is unlisted until launch: publish both together. */}

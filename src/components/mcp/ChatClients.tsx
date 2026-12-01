@@ -25,20 +25,21 @@ export const CHAT_CLIENTS = [
   {
     id: "claude",
     name: "Claude",
-    where: "claude.ai on the web, desktop and mobile",
+    where: "claude.ai on the web",
     steps: "Plugins › Add › Add custom connector, name it Wopee.io, then paste the URL.",
     guide: "https://docs.wopee.io/guides/wopee-mcp/claude/",
     icon: <ClaudeMark />,
-    verified: false,
+    verified: true,
   },
   {
     id: "chatgpt",
     name: "ChatGPT",
     where: "chatgpt.com on the web",
-    steps: "Plugins › + › Add custom MCP server, then paste the URL.",
+    steps:
+      "Plugins › Add › Add custom MCP server, paste the URL, then under Advanced OAuth settings set Registration method to Dynamic Client Registration (DCR).",
     guide: "https://docs.wopee.io/guides/wopee-mcp/chatgpt/",
     icon: <SiOpenai size={26} aria-hidden="true" />,
-    verified: false,
+    verified: true,
   },
 ];
 
