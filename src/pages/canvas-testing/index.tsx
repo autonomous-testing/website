@@ -447,6 +447,10 @@ const Faq = () => (
         AI testing for iGaming
       </Link>
       {" · "}
+      <Link href="https://docs.wopee.io/guides/test-canvas-apps-and-games/" className={TEXT_LINK}>
+        Guide: test canvas apps and games
+      </Link>
+      {" · "}
       <Link href="https://docs.wopee.io/concepts/tools-and-assertions/" className={TEXT_LINK}>
         Agent tools and assertions in the docs
       </Link>
