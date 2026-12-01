@@ -124,7 +124,7 @@ MUST NOT:
 - Change or delete records the test did not create.
 ```
 
-The first analysis runs up to 4 tests on its own, so give the rules before it starts: in **NEW PROJECT**, open **Advanced settings** and turn off **Explore the app and generate tests**. Paste the rules into **More** › **Settings** › **General** › **Project context**, then start a **New analysis**. [Project context](https://docs.wopee.io/guides/project-context/).
+The first analysis runs up to 4 tests on its own, so give the rules before it starts: in **NEW PROJECT**, open **Advanced settings** and turn off **Explore the app and generate tests**. Paste the rules into **More** › **Settings** › **General** › **Project context**, then start a **New analysis**. [Project context](https://docs.wopee.io/guides/project-context/). The full set of rules: [Testing on production without placing real orders](/blog/test-on-production-without-real-orders/).
 
 ## Checklist
 
