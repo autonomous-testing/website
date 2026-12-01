@@ -24,6 +24,14 @@
     "description": "Start free. Two months free on annual billing and a 14-day money-back guarantee on every plan."
   },
   {
+    "id": "canvas-testing",
+    "permalink": "/canvas-testing/",
+    "kicker": "CANVAS AND GAME TESTING",
+    "title": "Canvas games, tested the way a player plays",
+    "punchline": "No reaction,\nno count",
+    "description": "Keys first, every press checked against the game frame, and no green for a pass without proof."
+  },
+  {
     "id": "mcp",
     "permalink": "/mcp/",
     "kicker": "MCP SERVER",

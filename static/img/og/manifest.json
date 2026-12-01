@@ -272,6 +272,13 @@
     "alt": "Wopee.io brand kit: logo, colours and type",
     "hash": "9a7d60a5d4b78bd2"
   },
+  "/canvas-testing/": {
+    "image": "/img/og/pages/canvas-testing.png?v=81c12662",
+    "width": 1200,
+    "height": 630,
+    "alt": "No reaction, no count",
+    "hash": "81c1266267507a82"
+  },
   "/changelog/a-cheaper-model-for-locator-lookups/": {
     "image": "/img/og/changelog/a-cheaper-model-for-locator-lookups.png?v=e67a91dd",
     "width": 1200,
