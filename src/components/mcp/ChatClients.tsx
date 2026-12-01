@@ -26,7 +26,7 @@ export const CHAT_CLIENTS = [
     id: "claude",
     name: "Claude",
     where: "claude.ai on the web, desktop and mobile",
-    steps: "Customize › Connectors › Add › Add custom connector, then paste the URL.",
+    steps: "Plugins › Add › Add custom connector, name it Wopee.io, then paste the URL.",
     guide: "https://docs.wopee.io/guides/wopee-mcp/claude/",
     icon: <ClaudeMark />,
     verified: false,

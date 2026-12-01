@@ -15,6 +15,31 @@ import {
 } from "@site/src/components/mcp/ChatClients";
 import { cmdBaseUrl } from "../../../cmdBaseUrl";
 
+// Captured on claude.ai on 1 Dec 2026 (autonomous-testing/backlog#5191); the demo project's name is blurred.
+const CLAUDE_SHOTS = [
+  {
+    src: "/img/mcp/claude/add-connector.webp",
+    width: 414,
+    height: 322,
+    alt: "Claude's Add custom connector dialog with the name Wopee.io and the URL https://mcp.wopee.io/mcp",
+    caption: "Plugins › Add › Add custom connector. Name it Wopee.io and paste the URL.",
+  },
+  {
+    src: "/img/mcp/claude/consent-read-write.webp",
+    width: 1000,
+    height: 860,
+    alt: "Wopee.io sign-in page: Claude wants to connect to Wopee.io, with a project picker and Read and write selected",
+    caption: "Sign in to Wopee.io, pick the project and choose Read and write. The sign-in creates no API key.",
+  },
+  {
+    src: "/img/mcp/claude/permissions.webp",
+    width: 1042,
+    height: 932,
+    alt: "The Wopee.io connector's tool permissions in Claude: eight read-only tools and seven write tools",
+    caption: "Claude lists the Wopee.io tools. Choose per tool whether it may run without asking.",
+  },
+];
+
 // Unlisted until Claude and ChatGPT pass their end-to-end checks (autonomous-testing/backlog#5191,
 // #5192): noindex here, excluded from the sitemap in docusaurus.config.js, and linked from nowhere.
 // To launch: drop the robots meta and the sitemap ignore entry, link it from /mcp, add a share card.
@@ -201,6 +226,26 @@ const ChatFromClaudeOrChatGptPage = () => (
     <section id="connect" className="container flex flex-col gap-8 px-5 py-12 text-center lg:px-10 lg:py-16">
       <h2 className="m-0 text-4xl font-bold lg:text-5xl">Connect your chat</h2>
       <ChatClientCards placement="landing" />
+      <div className="flex flex-col gap-6 pt-4">
+        <h3 className="m-0 text-2xl font-bold">What it looks like in Claude</h3>
+        <ol className="m-0 grid list-none grid-cols-1 gap-6 p-0 text-left lg:grid-cols-3">
+          {CLAUDE_SHOTS.map((shot, i) => (
+            <li key={shot.src} className="flex min-w-0 flex-col gap-3">
+              <img
+                src={shot.src}
+                alt={shot.alt}
+                width={shot.width}
+                height={shot.height}
+                loading="lazy"
+                className="h-auto w-full rounded-xl border border-solid border-gray-900/10 dark:border-white/10"
+              />
+              <p className="m-0 text-base opacity-80">
+                <strong>{i + 1}.</strong> {shot.caption}
+              </p>
+            </li>
+          ))}
+        </ol>
+      </div>
     </section>
 
     <section id="prompts" className="container flex flex-col gap-8 px-5 py-12 lg:px-10 lg:py-16">
