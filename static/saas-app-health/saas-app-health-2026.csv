@@ -1,5 +1,5 @@
 id,section,metric,value,of,percent,notes
-products-tested,numbers,Products tested (website + sign-up + app),28,,,"Czech and Slovak software companies from the top of a scored list; not a random sample of SaaS"
+products-tested,numbers,Products tested (website + sign-up + app),28,,,"Czech and Slovak SaaS companies we picked ourselves from public lists, as possible customers; not a random sample, and we sell testing"
 findings-filed,numbers,Findings filed,381,,,
 valid-findings,numbers,Findings still valid after our re-check,363,381,95,
 closed-our-mistake,method,Findings closed as our mistake or not reproducible,15,381,4,
@@ -7,7 +7,7 @@ closed-looked-fixed,method,Findings closed because they looked fixed by the vend
 rechecked-findings,method,Valid findings carrying a re-check note,341,363,,"Re-checked on 16 and 17 October 2026 by separate reviewer agents in fresh sessions, supervised by one person; the other 22 were checked only when filed"
 median-findings,numbers,Valid findings per product (median),12,,,"Range 8 to 21"
 median-high-medium,numbers,High or Medium findings per product (median),5.5,,,
-products-with-high,numbers,Products with at least one High finding still open,25,28,,
+products-with-high,numbers,Products with at least one High finding still open on 19 October 2026,25,28,,
 signup-defects,numbers,Products with an open finding in sign-up registration or the trial form,24,28,,"Broad: includes copy and language slips on sign-up screens and problems in the first steps after sign-up; 4 had no sign-up we could use or test"
 signup-high-medium,numbers,Products with a High or Medium defect in sign-up registration or the trial form,17,28,,"The strict count"
 pricing-mismatch,numbers,Products showing a price or saving that didn't match what you're charged or get,10,28,,"A judgment call: between 9 and 11 depending on borderline cases"
@@ -39,4 +39,4 @@ first-round-passed,method,Flows passed in the first round on the 18 products wit
 second-round-passed,method,Flows passed after we fixed our own tests and test data,123,180,68,"20 of the 22 extra passes came from fixing our side"
 median-time-to-first-findings,method,Median time from starting on a product to its first filed findings,101,,,"1 hour 41 minutes (101 minutes); 13 products timed"
 first-findings-one-evening,method,Products whose first findings were filed in one evening,21,28,,"Between 22:17 and 01:10, agents working in parallel and one person supervising"
-vendor-replies,method,Companies that had replied in writing to the findings we sent them by 1 December 2026,13,28,,"One disagreed with its findings and did not say which ones; no count on this page depends on a vendor's confirmation"
+vendor-replies,method,Companies that had replied in writing to our private message (a sales outreach with a short video of two findings) by 1 December 2026,13,28,,"Most replied to say no; one said most of its findings were wrong and did not say which; no count on this page depends on a vendor's confirmation"

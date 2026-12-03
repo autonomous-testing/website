@@ -159,7 +159,7 @@ const FACTS: { id: string; text: string }[] = [
   { id: "findings-filed", text: "381 findings filed" },
   { id: "valid-findings", text: "363 of 381 still valid after our re-check (95%)" },
   { id: "median-findings", text: "Median 12 valid findings per product" },
-  { id: "products-with-high", text: "25 of 28 with at least one High still open" },
+  { id: "products-with-high", text: "25 of 28 with at least one High still open on 19 October" },
 ];
 
 const PUBLISHED = "2026-10-19";
@@ -723,11 +723,18 @@ function RunBlock({
   const [value, setValue] = useState("");
   const [error, setError] = useState("");
   const started = useRef(false);
+  const submitting = useRef(false);
+  const inputRef = useRef<HTMLInputElement>(null);
   const inputId = `run-url-${placement}`;
   const quiet = dark ? "text-white/80" : MUTED;
 
+  useEffect(() => {
+    if (error) inputRef.current?.focus();
+  }, [error]);
+
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
+    if (submitting.current) return;
     const raw = value.trim();
     const clean = raw ? normalizeUrl(raw) : null;
     if (raw && !clean) {
@@ -735,6 +742,7 @@ function RunBlock({
       return;
     }
     setError("");
+    submitting.current = true;
     push("cta_start_trial", { placement, has_url: String(Boolean(clean)) });
     window.setTimeout(() => window.location.assign(runHref(clean)), 150);
   };
@@ -758,6 +766,7 @@ function RunBlock({
           Your product's URL
         </label>
         <input
+          ref={inputRef}
           id={inputId}
           name="url"
           type="url"
@@ -769,6 +778,7 @@ function RunBlock({
           value={value}
           onChange={(e) => {
             setValue(e.target.value);
+            if (error) setError("");
             if (!started.current) {
               started.current = true;
               push("saas_health_run_start", { placement });
@@ -803,8 +813,7 @@ function RunBlock({
         name, e-mail and avatar, not your code.
       </p>
       <p className={`m-0 mt-1 max-w-2xl text-sm leading-relaxed ${quiet}`}>
-        Same agent as in the study, without the second review pass, so read its
-        findings critically.
+        No second review pass, so read its findings critically.
       </p>
     </div>
   );
@@ -823,7 +832,12 @@ function SendUrl() {
         submitLabel="Send me your URL"
         successText="Thanks. I'll reply by e-mail with the patterns I'd check first on your product."
         successAction={(url) => {
-          const host = url.replace(/^https?:\/\//, "").replace(/\/.*$/, "");
+          let host = url;
+          try {
+            host = new URL(url).host;
+          } catch {
+            /* keep the raw value */
+          }
           return (
             <a
               href={runHref(url)}
@@ -849,7 +863,7 @@ function SendUrl() {
 
 function Tldr() {
   const items = [
-    "24 of 28 products had an open defect in sign-up, registration or the trial form. 17 of them at High or Medium.",
+    "24 of 28 products had an open defect in sign-up, registration or the trial form; counting only High and Medium, it is 17 of 28.",
     "About 55% of the 363 valid findings are visible before a user logs in. No error page, no downtime: an uptime check sees a green page.",
     "56% of findings are Low. The point is how many pile up where nobody owns the flow.",
   ];
@@ -878,13 +892,13 @@ function Tldr() {
 }
 
 const METHOD_BRIEF = [
-  "We picked the 28 ourselves from public event exhibitor lists of Czech and Slovak SaaS companies. It is not a random sample. We sell testing, so read this with that in mind.",
+  "We picked the 28 ourselves from public lists of Czech and Slovak SaaS companies, as possible customers. It is not a random sample. We sell testing, so read this with that in mind.",
   "An AI agent did what a new customer does on each product between 14 and 17 October 2026: read the website, signed up for the free trial, logged in and tried about 10 core flows.",
-  "We completed a sign-up on 20 of the 28. On the other 8 a CAPTCHA or another human check stopped us, there was no self-service sign-up, or we skipped it. We did not bypass any CAPTCHA or bot wall and used only free trials, public pages and our own e-mail addresses.",
+  "We completed a sign-up on 20 of the 28. On the other 8 a CAPTCHA or another human check stopped us, there was no self-service sign-up, or we skipped it. We did not bypass any CAPTCHA or bot wall and used only free trials, public pages and our own e-mail addresses. We signed up under our own name and company, no fake identities.",
   "The 24 of 28 is broad. It includes copy and language slips on sign-up screens and problems in the first steps after sign-up. Counting only High and Medium it is 17 of 28.",
   "Findings were re-checked on 16 and 17 October in a second pass by separate reviewer agents in fresh sessions, supervised by one person. 341 of the 363 valid findings carry a re-check note; the other 22 were checked only when filed.",
   "363 of 381 findings are still valid (95%): 15 were our mistake and 3 looked fixed by the vendor.",
-  "We sent each company its own findings privately. By 1 December, 13 of 28 had replied. One disagreed with its findings and, when asked, did not say which ones. None of the counts on this page depend on a vendor's confirmation.",
+  "Each company got a private message from us, most with a three-minute video showing two of its findings and offering the full list. It was also a sales pitch for our testing service. By 1 December, 13 of 28 had replied in writing, most to say no. One said most of its findings were wrong and, when asked, did not say which. None of the counts on this page depend on a vendor's confirmation.",
   "Please don't guess at names in comments. We won't confirm or deny any.",
 ];
 
@@ -1187,8 +1201,8 @@ export default function SaasAppHealthPage() {
               as="h3"
               placement="checklist"
               anchor="run"
-              heading="Or let the agent do checks 1 to 3"
-              body="Give it your URL. It signs up as a stranger and reports what broke."
+              heading="Or let the agent sign up as a stranger for you"
+              body="Give it your URL. It tries your sign-up and core flows as a new visitor and reports what broke."
             />
           </div>
         </Section>
@@ -1213,7 +1227,7 @@ export default function SaasAppHealthPage() {
                   I run a small SaaS too, and I've spent 20+ years in testing.
                   Our own sign-up chart read zero for at least two months while
                   people were signing up. The sign-up worked. The event fired
-                  on a page no sign-up path used. We fixed it on 18 November. I
+                  on a page no sign-up path used. We merged the fix on 18 November. I
                   know the “we'll test it properly after this release” feeling
                   from the inside: we shipped 262 releases in the six weeks to
                   early October.
@@ -1221,18 +1235,18 @@ export default function SaasAppHealthPage() {
                 <p className="mt-3 text-lg font-bold">
                   Not careless teams. Unowned flows.
                 </p>
-                <figcaption className="mt-3 flex items-center gap-3 text-sm text-gray-500 dark:text-gray-400">
-                  <img
-                    src={require("@site/static/img/team/marcel.jpg").default}
-                    alt="Marcel Veselka"
-                    width={36}
-                    height={36}
-                    className="h-9 w-9 rounded-full object-cover sm:hidden"
-                  />
-                  Marcel Veselka, founder of Wopee.io
-                </figcaption>
               </blockquote>
             </div>
+        <figcaption className="mt-4 flex sm:ml-[92px] items-center gap-3 text-sm text-gray-500 dark:text-gray-400">
+          <img
+            src={require("@site/static/img/team/marcel.jpg").default}
+            alt=""
+            width={36}
+            height={36}
+            className="h-9 w-9 rounded-full object-cover sm:hidden"
+          />
+          Marcel Veselka, founder of Wopee.io
+        </figcaption>
           </figure>
           <ul className="grid list-none gap-3 pl-0 md:grid-cols-2">
             {WRONG.map((w) => (
@@ -1250,8 +1264,8 @@ export default function SaasAppHealthPage() {
               What changed since October.
             </strong>{" "}
             The counts are still the 19 October snapshot; we have not re-run
-            the study. 13 of the 28 companies have replied to what we sent, one
-            disagreed, and 3 findings looked fixed by the vendor within days of
+            the study. 13 of the 28 companies have replied in writing to our
+            private message, most to say no, and 3 findings looked fixed by the vendor within days of
             filing (already left out of the 363). We fixed our own sign-up chart
             on 18 November.
           </p>
@@ -1329,7 +1343,7 @@ export default function SaasAppHealthPage() {
 
         <Section id="how-it-works" title="If you'd rather hand it off">
           <p className={`m-0 max-w-3xl text-base leading-relaxed ${MUTED}`}>
-            If you'd rather hand it off: we run your ~10 critical flows from
+            We run your ~10 critical flows from
             your CI or on demand for six weeks, and a person reviews every
             failure before you see it. How it works:{" "}
             <Link
@@ -1373,8 +1387,7 @@ export default function SaasAppHealthPage() {
             </h3>
             <p className="m-0 mt-2 max-w-xl leading-relaxed text-white/80">
               Send your URL below. I'll tell you which of the eight patterns I'd
-              check first on your product. No deck. Nothing from the check is
-              ever posted.
+              check first on your product. No deck.
             </p>
             <div className="mt-6">
               <SendUrl />
@@ -1390,7 +1403,7 @@ export default function SaasAppHealthPage() {
               </a>{" "}
               or{" "}
               <Link
-                href="/book-demo/"
+                to="/book-demo/"
                 id="cta-saas-health-closing"
                 onClick={() => track("book-call")}
                 className="font-semibold text-primary-wopee underline underline-offset-4 hover:text-white"
