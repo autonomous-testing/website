@@ -43,9 +43,10 @@
     "id": "saas-app-health",
     "permalink": "/saas-app-health/",
     "kicker": "RESEARCH",
-    "title": "28 SaaS sign-ups, tested as strangers",
-    "punchline": "24 of 28 had a defect",
-    "description": "24 of 28 had a defect in sign-up. Eight patterns, and a checklist you can run this week."
+    "title": "An AI agent tried to sign up for 28 SaaS products",
+    "punchline": "24 of 28\nhad a sign-up\ndefect",
+    "description": "An AI agent tried to sign up for 28 Czech and Slovak SaaS products as a new user. 24 had a defect in sign-up.",
+    "alt": "Research card: 24 of 28 had a sign-up defect. Wopee.io."
   },
   {
     "id": "managed-testing",

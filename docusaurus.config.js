@@ -376,7 +376,7 @@ const config = {
             id: "login-button",
           },
           {
-            to: "https://cmd.wopee.io/login",
+            to: "https://cmd.wopee.io/signup",
             target: "_blank",
             label: "Start for free",
             position: "right",

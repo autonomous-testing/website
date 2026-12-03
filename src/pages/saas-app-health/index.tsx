@@ -1,19 +1,36 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 
 import { Link } from "../../components/ui/typedDocusaurus";
 import Layout from "@theme/Layout";
 import Head from "@docusaurus/Head";
-import ButtonPrimary from "@site/src/components/buttons/ButtonPrimary";
-import ButtonPrimaryInverted from "@site/src/components/buttons/ButtonPrimaryInverted";
-import UrlCheckForm from "@site/src/components/hub-spot/UrlCheckForm";
+import UrlCheckForm, {
+  FOCUS,
+  INPUT_BASE,
+  TEXT_LINK,
+  normalizeUrl,
+} from "@site/src/components/hub-spot/UrlCheckForm";
 import SocialCard, { cardFor } from "@site/src/components/seo/SocialCard";
 
 const CAMPAIGN = "saas-app-health-2026";
 const LINKEDIN = "https://www.linkedin.com/in/marcelveselka/";
 
-// The visitor's utm_* params, with this page's defaults filled in, so a URL
-// sent or a call booked from a LinkedIn post or e-mail keeps its source in
-// HubSpot.
+const SIGNUP_URL = "https://cmd.wopee.io/signup";
+const RUN_PROMPT =
+  "Act as a new visitor. Find the sign-up or free trial, register, log in and try the core flows. Report anything that fails, misleads or needs a second try.";
+
+const runHref = (url: string | null) =>
+  url
+    ? `${SIGNUP_URL}?url=${encodeURIComponent(url)}&prompt=${encodeURIComponent(RUN_PROMPT)}`
+    : SIGNUP_URL;
+
+const push = (event: string, params: Record<string, string> = {}) => {
+  const w = window as typeof window & { dataLayer?: object[] };
+  w.dataLayer?.push({ event, page_path: window.location.pathname, ...params });
+};
+const track = (cta: string) => push("saas_health_cta", { cta });
+
+// The visitor's utm_* params for the HubSpot payload only. The page's own
+// campaign fills in when the visitor arrived without one.
 function useUtm(cta: string) {
   const fallback = `utm_source=wopee.io&utm_medium=landing-page&utm_campaign=${CAMPAIGN}&utm_content=${cta}`;
   const [query, setQuery] = useState(fallback);
@@ -25,139 +42,134 @@ function useUtm(cta: string) {
     });
     if (!params.has("utm_source")) params.set("utm_source", "wopee.io");
     if (!params.has("utm_medium")) params.set("utm_medium", "landing-page");
-    params.set("utm_campaign", CAMPAIGN);
+    if (!params.has("utm_campaign")) params.set("utm_campaign", CAMPAIGN);
     if (!params.has("utm_content")) params.set("utm_content", cta);
     setQuery(params.toString());
   }, [cta]);
   return query;
 }
 
-type Tone = "strong" | "mid" | "light" | "neutral" | "empty";
+type Tone = "strong" | "mid" | "light" | "empty" | "dashed";
 
-type Viz =
-  | {
-      kind: "dots";
-      layers: { count: number; tone: Tone; label: string }[];
-      rest?: string;
-    }
-  | {
-      kind: "bar";
-      total: number;
-      segments: { value: number; tone: Tone; label: string }[];
-    };
+type Seg = {
+  value: number;
+  tone: Tone;
+  label: string;
+  /** Printed inside the segment. Default: the value, when the segment is wide enough. "" prints nothing. */
+  text?: string;
+  /** The legend swatch shows every tone up to this one (labels that count cumulatively). */
+  cumulative?: boolean;
+};
 
-const KEY_NUMBERS: { id: string; value: string; label: string; viz: Viz }[] = [
+type Viz = { total: number; segments: Seg[]; bracket?: { upTo: number; label: string } };
+
+const KEY_NUMBERS: {
+  id: string;
+  value: string;
+  of: string;
+  label: string;
+  viz: Viz;
+}[] = [
   {
     id: "signup-defects",
-    value: "24 of 28",
+    value: "24",
+    of: "of 28",
     label:
-      "had an open defect in sign-up, registration or the trial form. 17 of them at High or Medium.",
+      "had at least one open finding in sign-up, registration or the trial form, from a failed first submit down to a copy slip. 17 of them at High or Medium.",
     viz: {
-      kind: "dots",
-      layers: [
-        { count: 17, tone: "strong", label: "17 at High or Medium" },
-        { count: 7, tone: "mid", label: "24 with an open defect" },
-      ],
-      rest: "4 with no sign-up we could use or test",
-    },
-  },
-  {
-    id: "pricing-mismatch",
-    value: "10 of 28",
-    label:
-      "showed a price or a saving on the page that didn't match what you're charged or get.",
-    viz: {
-      kind: "dots",
-      layers: [
+      total: 28,
+      bracket: { upTo: 2, label: "24 with an open defect" },
+      segments: [
+        { value: 17, tone: "strong", label: "17 at High or Medium" },
         {
-          count: 10,
-          tone: "strong",
-          label: "10 with a price that didn't match",
+          value: 7,
+          tone: "mid",
+          label: "24 with an open defect",
+          text: "",
+          cumulative: true,
         },
-        { count: 9, tone: "mid", label: "19 with a pricing or number defect" },
+        {
+          value: 4,
+          tone: "dashed",
+          label: "4 with no sign-up we could use or test",
+        },
       ],
-    },
-  },
-  {
-    id: "consent-tags",
-    value: "10 of 28",
-    label:
-      "fired ad or analytics tags without consent: before the cookie banner was answered, or after “Reject all”.",
-    viz: {
-      kind: "dots",
-      layers: [{ count: 10, tone: "strong", label: "10 of 28 products" }],
-    },
-  },
-  {
-    id: "account-enumeration",
-    value: "12 of 28",
-    label:
-      "told a stranger, on login, sign-up or password reset, whether an e-mail address has an account.",
-    viz: {
-      kind: "dots",
-      layers: [{ count: 12, tone: "strong", label: "12 of 28 products" }],
     },
   },
   {
     id: "before-login-findings",
     value: "About 55%",
+    of: "",
     label: "of valid findings are visible before the user even logs in.",
     viz: {
-      kind: "bar",
       total: 363,
+      bracket: { upTo: 2, label: "before login" },
       segments: [
         { value: 110, tone: "strong", label: "110 on the public website" },
         { value: 90, tone: "mid", label: "90 on sign-up, login and reset" },
-        { value: 163, tone: "neutral", label: "The rest, inside the app" },
+        { value: 163, tone: "light", label: "The rest, inside the app" },
       ],
     },
   },
   {
     id: "core-flows-not-green",
-    value: "67 of 250",
+    value: "67",
+    of: "of 250",
     label:
-      "core app flows were not green. 60 of them failed on a real defect in the app.",
+      "core app flows were not green (10 flows on each of 25 products). 60 of them failed on a real defect in the app.",
     viz: {
-      kind: "bar",
       total: 250,
       segments: [
-        { value: 183, tone: "neutral", label: "183 passed (73%)" },
+        { value: 183, tone: "light", label: "183 passed (73%)" },
         { value: 60, tone: "strong", label: "60 failed on a real defect" },
         { value: 1, tone: "mid", label: "1 our own wrong expectation" },
-        { value: 6, tone: "empty", label: "6 couldn't run" },
+        { value: 6, tone: "dashed", label: "6 couldn't run" },
       ],
     },
   },
 ];
 
-const SEVERITY: { value: number; tone: Tone; label: string }[] = [
-  { value: 37, tone: "strong", label: "37 High (10%)" },
+const SEVERITY: Seg[] = [
+  { value: 37, tone: "strong", label: "37 High (10%)", text: "37" },
   { value: 124, tone: "mid", label: "124 Medium (34%)" },
   { value: 202, tone: "light", label: "202 Low (56%)" },
 ];
 
-const FACTS: { id: string; text: string }[] = [
-  { id: "products-tested", text: "28 products tested" },
-  { id: "findings-filed", text: "381 findings filed" },
-  { id: "valid-findings", text: "363 of 381 still valid after our re-check (95%)" },
-  { id: "median-findings", text: "Median 12 valid findings per product" },
-  { id: "products-with-high", text: "25 of 28 with at least one High still open" },
+const FACTS: { id: string; figure: string; label: string }[] = [
+  { id: "products-tested", figure: "28", label: "products tested" },
+  { id: "findings-filed", figure: "381", label: "findings filed" },
+  {
+    id: "valid-findings",
+    figure: "363 of 381",
+    label: "still valid, not closed by us (95%)",
+  },
+  {
+    id: "median-findings",
+    figure: "12",
+    label: "median valid findings per product",
+  },
+  {
+    id: "products-with-high",
+    figure: "25 of 28",
+    label: "with at least one High still open on 19 October",
+  },
 ];
 
 const PUBLISHED = "2026-10-19";
-const UPDATED = "2026-10-29";
+const UPDATED = "2026-12-03";
 const PAGE_URL = "https://wopee.io/saas-app-health/";
 const CSV_PATH = "/saas-app-health/saas-app-health-2026.csv";
 const CITE =
-  "Wopee.io, “We signed up for 28 SaaS products as strangers”, SaaS app health research, October 2026, n = 28, https://wopee.io/saas-app-health/";
+  "Wopee.io, “We tried to sign up for 28 SaaS products as strangers”, SaaS app health research, October 2026, n = 28, https://wopee.io/saas-app-health/";
 
 const JSON_LD = [
   {
     "@context": "https://schema.org",
     "@type": "Article",
-    headline: "We signed up for 28 SaaS products as strangers. 24 had a defect in sign-up.",
+    headline:
+      "We tried to sign up for 28 SaaS products as strangers. 24 had a defect in sign-up.",
     description:
-      "An AI testing agent signed up for 28 Czech and Slovak SaaS products and tried the ~10 flows that matter. 363 of 381 findings held up after a manual re-check.",
+      "An AI testing agent tried to sign up for 28 Czech and Slovak SaaS products and tried the ~10 flows that matter. 363 of 381 findings are still valid (not closed by us); 341 of them were re-checked in a second pass.",
     datePublished: PUBLISHED,
     dateModified: UPDATED,
     author: {
@@ -169,7 +181,10 @@ const JSON_LD = [
       "@type": "Organization",
       name: "Wopee.io",
       url: "https://wopee.io/",
-      logo: { "@type": "ImageObject", url: "https://wopee.io/img/icon-512.png" },
+      logo: {
+        "@type": "ImageObject",
+        url: "https://wopee.io/img/icon-512.png",
+      },
     },
     mainEntityOfPage: PAGE_URL,
     image: `https://wopee.io${cardFor("/saas-app-health/")?.image ?? ""}`,
@@ -179,7 +194,7 @@ const JSON_LD = [
     "@type": "Dataset",
     name: "Wopee.io SaaS app health, October 2026",
     description:
-      "Aggregate results of testing 28 Czech and Slovak SaaS products as a new user between 14 and 17 October 2026: an AI agent read each website, signed up for the free trial and tried about 10 core flows, and a person re-checked the findings. 381 findings were filed and 363 held up. Counts cover sign-up defects, pricing mismatches, tracking before consent, account enumeration, core-flow pass rates and severity. Product names are not published.",
+      "Aggregate results of testing 28 Czech and Slovak SaaS products as a new user between 14 and 17 October 2026: an AI agent read each website, tried to sign up for the free trial and tried about 10 core flows, and reviewer agents re-checked 341 of the 363 valid findings in a second pass. 381 findings were filed and 363 are still valid (not closed by us). Counts cover sign-up defects, pricing mismatches, tracking before consent, account enumeration, core-flow pass rates and severity. Product names are not published.",
     url: PAGE_URL,
     creator: {
       "@type": "Organization",
@@ -215,10 +230,11 @@ const JSON_LD = [
     ],
   },
 ];
-
 const PATTERNS: {
   title: string;
+  chartId?: string;
   products: number;
+  approx?: boolean;
   short: string;
   seen: string;
   saw: string;
@@ -229,34 +245,38 @@ const PATTERNS: {
     products: 24,
     short: "A defect in sign-up or the trial form",
     seen: "24 of 28 products · 17 at High or Medium",
-    saw: "One trial form failed on every first submit and worked on the second. E-mailed sign-in links that never work, so the only way in is “Forgot password”.",
+    saw: "One trial form failed on every first submit and worked on the second. In another, the e-mailed sign-in link didn't work, so the only way in was “Forgot password”.",
     blind:
       "The last person to test sign-up is usually the person who built it, on their own logged-in machine.",
   },
   {
     title: "The price on the page is not the price you pay",
+    chartId: "pricing-mismatch",
     products: 10,
+    approx: true,
     short: "The price on the page is not the price you pay",
-    seen: "10 of 28 products · 19 of 28 with a pricing or number defect",
+    seen: "About 10 of 28 products (a judgment call: between 9 and 11, depending on the borderline cases) · 19 of 28 with a pricing or number defect",
     saw: "Two different products advertised “save 20%” on yearly billing. On both, the real saving was 16.7%.",
     blind:
       "Pricing lives in three places: the marketing site, the billing provider and the app. Nobody compares them after a price change.",
   },
   {
     title: "The banner asks. The tags already fired.",
+    chartId: "consent-tags",
     products: 10,
     short: "Tags fire without consent",
-    seen: "10 of 28 products · 18 findings, 13 of them High",
-    saw: "Ad and analytics tags fired before the visitor answered the cookie banner, in some cases even after “Reject all”.",
+    seen: "10 of 28 products fired tags without consent · 18 privacy and consent findings in all, 13 of them High (pre-ticked newsletter boxes and e-mail addresses in URLs count here too)",
+    saw: "Ad and analytics tags fired before the visitor answered the cookie banner, in some cases even after the visitor declined.",
     blind:
       "Marketing adds a tag through a tag manager. Nobody re-checks the network tab after the next campaign. (Observed network behaviour, not a legal opinion.)",
   },
   {
     title: "Your login screen answers strangers",
+    chartId: "account-enumeration",
     products: 12,
     short: "Login tells a stranger who has an account",
     seen: "21 findings · 15 products · 12 of 28 reveal who has an account",
-    saw: "Login, sign-up or reset screens that confirm whether an e-mail has an account. Passwords e-mailed in plain text. No e-mail verification.",
+    saw: "Login, sign-up or reset screens that confirm whether an e-mail has an account. Weak passwords accepted. No e-mail verification. Mostly rated Medium, not High.",
     blind:
       "Each screen was written to be helpful. Nobody looked at all three together from an attacker's point of view.",
   },
@@ -265,16 +285,16 @@ const PATTERNS: {
     products: 14,
     short: "Silent or unclear errors",
     seen: "22 findings · 14 products",
-    saw: "A refused deletion reported as a success. Endless spinners instead of an error. A generic “unknown error” when the real problem was a server that couldn't be found.",
+    saw: "Generic error messages where the real cause was simple and known, endless spinners instead of a result or a message, and edits that weren't saved, with no warning.",
     blind:
-      "Error paths get clicked least, so they get tested least. Nothing throws an error, so an error tracker has nothing to catch.",
+      "Error paths get clicked least, so they get tested least. The page stays up, so an uptime check has nothing to catch.",
   },
   {
     title: "The trial that leaves you stuck",
     products: 13,
     short: "Onboarding dead ends in a fresh trial",
     seen: "21 findings · 13 products",
-    saw: "Trials that couldn't connect a data source or upload a file, locked features with no word on how to unlock them, wizards that saved an empty draft. In one product, a payment request on the first day of the free trial.",
+    saw: "New accounts that opened on empty lists with no next step, features locked with no word on how to unlock them, and trials that didn't include what the pricing page promised.",
     blind:
       "Teams test onboarding with their own account, which has data, a paid plan and history. Nobody sees a fresh, empty trial.",
   },
@@ -283,7 +303,7 @@ const PATTERNS: {
     products: 14,
     short: "Dates, statuses and contact data shown wrong",
     seen: "23 findings · 14 products",
-    saw: "Dates in several formats across one app, times in the wrong time zone, a status that means one thing on the dashboard and another in the list, different phone numbers for the same office.",
+    saw: "Date formats and time zones that changed from screen to screen, one status word meaning two things on two screens, and different contact details for the same company on the website and in the app.",
     blind:
       "Each screen formats its own data. Nobody compares the same record across screens, or the website with the app.",
   },
@@ -326,7 +346,8 @@ const FLOWS: { flow: string; done: string }[] = [
   { flow: "Cancel", done: "It actually cancels" },
 ];
 
-const CMD = "my-1 block overflow-x-auto whitespace-pre px-3 py-2 text-xs";
+const CMD =
+  "my-2 block whitespace-pre-wrap rounded-md bg-gray-100 px-3 py-2 text-xs [overflow-wrap:anywhere] dark:bg-white/[0.06]";
 
 const CHECKS: { title: string; body: React.ReactNode }[] = [
   {
@@ -334,8 +355,10 @@ const CHECKS: { title: string; body: React.ReactNode }[] = [
     body: (
       <>
         Incognito window, a new e-mail (
-        <code className="break-all">you+release42@yourdomain.com</code>), no
-        saved passwords. Submit once. Did it work the first time?
+        <code className="[overflow-wrap:anywhere]">
+          you+release42@yourdomain.com
+        </code>
+        ), no saved passwords. Submit once. Did it work the first time?
       </>
     ),
   },
@@ -353,7 +376,7 @@ const CHECKS: { title: string; body: React.ReactNode }[] = [
   },
   {
     title: "Open DevTools before you touch the cookie banner",
-    body: "In the Network tab, filter by your ad and analytics domains. Load the page, click “Reject all” and reload. Anything that fires is a finding.",
+    body: "In the Network tab, filter by your ad and analytics domains. Load the page, click “Reject all” and reload. Anything that sets a cookie or fires an ad or analytics tag is a finding. Loading the tag manager or the consent tool itself is not.",
   },
   {
     title: "Ask your login screens who exists",
@@ -364,7 +387,9 @@ const CHECKS: { title: string; body: React.ReactNode }[] = [
     body: (
       <>
         <code className={CMD}>
-          npx linkinator https://your-site.com --recurse
+          npx linkinator{" "}
+          <span className="whitespace-nowrap">https://your-site.com</span>{" "}
+          <span className="whitespace-nowrap">--recurse</span>
         </code>
         Then click every call-to-action at the end of your product tour by hand.
       </>
@@ -374,8 +399,10 @@ const CHECKS: { title: string; body: React.ReactNode }[] = [
     title: "Run a quick accessibility pass on sign-up and pricing",
     body: (
       <code className={CMD}>
-        npx lighthouse https://your-site.com/signup
-        --only-categories=accessibility --view
+        npx lighthouse{" "}
+        <span className="whitespace-nowrap">https://your-site.com/signup</span>{" "}
+        <span className="whitespace-nowrap">--only-categories=accessibility</span>{" "}
+        --view
       </code>
     ),
   },
@@ -393,107 +420,6 @@ const CHECKS: { title: string; body: React.ReactNode }[] = [
   },
 ];
 
-const TIMELINE = ["W1", "W2", "W3", "W4", "W5", "W6", "END"];
-
-type PilotStep = {
-  tag: string;
-  active: number[];
-  title: string;
-  points: React.ReactNode[];
-  diagram?: "release" | "review";
-  proof?: React.ReactNode;
-  note?: string;
-};
-
-const PILOT_STEPS: PilotStep[] = [
-  {
-    tag: "Week 1",
-    active: [0],
-    title: "Pick the flows, get the first findings",
-    points: [
-      "We agree on your ~10 flows together: sign-up, login, pricing to checkout, your core action, invites, cancel.",
-      "The agent signs up as a stranger and walks them.",
-      "First findings with steps and screenshots in the first week.",
-    ],
-    proof: (
-      <>
-        In our latest research batch: <strong>median 1 h 41 min</strong> from starting on a new
-        product to its first filed findings (13 products timed).
-      </>
-    ),
-  },
-  {
-    tag: "Weeks 2 to 6",
-    active: [1, 2, 3, 4, 5],
-    title: "From your CI, or on demand",
-    diagram: "release",
-    points: [
-      "We run it from your CI, or on demand: you or we click one button and get the report in a few minutes.",
-      "We improve and maintain the tests for you as your product changes.",
-      "Nothing is sent to your real customers or contacts. Payments run only in a sandbox, with test cards.",
-      <>
-        You see a green run or a short list of real defects.{" "}
-        <strong>Nothing else.</strong>
-      </>,
-    ],
-  },
-  {
-    tag: "Every week",
-    active: [0, 1, 2, 3, 4, 5],
-    title: "A person reviews every failure",
-    diagram: "review",
-    points: [
-      "A red test is a question: is it the app, or is it our test? We answer it before you see it.",
-    ],
-    proof: (
-      <>
-        In our latest research batch, <strong>15 of 381 findings</strong> didn't hold up on our
-        own re-check. We closed them ourselves.
-      </>
-    ),
-    note: "From you: a test account and about an hour a week. Some sign-ups need a human step (CAPTCHA), so we'll ask for a bypass or a sandbox where needed.",
-  },
-  {
-    tag: "End of week 6",
-    active: [6],
-    title: "What you get",
-    points: [
-      "Defects with steps, a recording and one line of business impact.",
-      "Your ~10 flows, running and maintained by us. Green means they work, red means a reviewed defect.",
-      "An end-of-pilot report: what we found, what your team fixed, what's still open.",
-      "When you hire QA later, they start from running flows and evidence, not a blank page.",
-    ],
-    note: "End of week 6: the report, and you decide whether to keep going.",
-  },
-];
-
-const LIMITS: { lead: string; detail: string }[] = [
-  {
-    lead: "CAPTCHAs, bot walls and 2FA stop any unattended agent",
-    detail:
-      "We need a test bypass, a test account, or one human step. A CAPTCHA is protection, not a bug.",
-  },
-  {
-    lead: "The agent can be wrong",
-    detail:
-      "That's why a person reviews every failure. We promise evidence and review, not zero false alarms.",
-  },
-  {
-    lead: "It doesn't replace unit tests",
-    detail:
-      "Or a QA lead's judgement. It covers the thin top layer unit tests can't see: can a user sign up, pay and do the main thing in today's build?",
-  },
-  {
-    lead: "It isn't a penetration test or a legal audit",
-    detail:
-      "The security and consent findings are the basics a careful user would notice.",
-  },
-  {
-    lead: "It takes a few rounds to settle",
-    detail: "Expect the first week to include test fixes on our side.",
-  },
-];
-
 const WRONG: { lead: string; detail: string }[] = [
   {
     lead: "Our first round was only 56% green",
@@ -503,7 +429,7 @@ const WRONG: { lead: string; detail: string }[] = [
   {
     lead: "15 of 381 findings were our mistake",
     detail:
-      "We misread a setting, or couldn't reproduce it. We closed them ourselves. That's 4% noise, and it's why a person reviews findings before you see them.",
+      "We misread a setting, or couldn't reproduce it. We closed them ourselves. That's 4% noise, and it's why we re-checked the findings in a second pass.",
   },
   {
     lead: "Our pass/fail judge doubted 8 of 10 passes on one product",
@@ -511,9 +437,9 @@ const WRONG: { lead: string; detail: string }[] = [
       "Every one was checked against the trace. The rule now: proof, or it isn't a pass.",
   },
   {
-    lead: "Bot walls won some rounds",
+    lead: "Agent walls and sales-only sign-ups stopped us",
     detail:
-      "7 sign-ups stayed blocked for an unattended agent, and three app suites never ran.",
+      "7 sign-ups stayed blocked for an unattended agent: a CAPTCHA or another human check on some, no self-service sign-up on the others. Three app suites never ran.",
   },
   {
     lead: "We forgot a file",
@@ -528,19 +454,24 @@ const WRONG: { lead: string; detail: string }[] = [
 ];
 
 const CARD =
-  "rounded-2xl border border-solid border-gray-200 bg-gray-50 dark:border-white/10 dark:bg-white/[0.04]";
-const ACCENT = "text-secondary-wopee dark:text-primary-wopee";
+  "rounded-2xl border border-solid border-gray-900/10 bg-white shadow-[0_24px_50px_rgba(76,29,149,0.14)] dark:border-white/10 dark:bg-white/[0.04] dark:shadow-none";
 const MUTED = "text-gray-600 dark:text-gray-300";
+const LABEL = "text-gray-500 dark:text-primary-wopee";
+const PROSE = "max-w-[68ch]";
+const H2 =
+  "m-0 text-3xl font-bold leading-[1.1] tracking-tight text-gray-900 dark:text-white sm:text-[40px]";
+const LINK = `inline-block py-2 ${TEXT_LINK}`;
+// Key phrase: yellow text on dark, ink on a yellow marker on light (DESIGN.md).
+const MARKER =
+  "box-decoration-clone -ml-[0.1em] px-[0.1em] bg-[linear-gradient(transparent_58%,#FFCC00_58%,#FFCC00_92%,transparent_92%)] dark:ml-0 dark:bg-none dark:px-0 dark:text-primary-wopee";
 
 function Section({
   id,
-  eyebrow,
   title,
   intro,
   children,
 }: {
   id?: string;
-  eyebrow?: string;
   title: string;
   intro?: React.ReactNode;
   children: React.ReactNode;
@@ -548,19 +479,12 @@ function Section({
   return (
     <section
       id={id}
-      className="mt-12 scroll-mt-24 border-0 border-t border-solid border-gray-200 pt-12 dark:border-white/[0.14] sm:mt-14 sm:pt-14"
+      className="mt-12 scroll-mt-24 border-0 border-t border-solid border-gray-200 pt-12 dark:border-white/[0.14] sm:mt-16 sm:pt-16"
     >
       <header className="mb-8">
-        {eyebrow ? (
-          <span
-            className={`text-xs font-semibold uppercase tracking-widest ${ACCENT}`}
-          >
-            {eyebrow}
-          </span>
-        ) : null}
-        <h2 className="mt-2 text-2xl font-bold sm:text-3xl">{title}</h2>
+        <h2 className={H2}>{title}</h2>
         {intro ? (
-          <p className={`mt-4 max-w-3xl text-base leading-relaxed ${MUTED}`}>
+          <p className={`mt-4 ${PROSE} text-base leading-relaxed ${MUTED}`}>
             {intro}
           </p>
         ) : null}
@@ -570,30 +494,13 @@ function Section({
   );
 }
 
-function LeadCard({ lead, detail }: { lead: string; detail: string }) {
-  return (
-    <li className={`${CARD} flex gap-3 px-5 py-4`}>
-      <span
-        aria-hidden="true"
-        className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-secondary-wopee dark:bg-primary-wopee"
-      />
-      <span>
-        <span className="block font-semibold">{lead}</span>
-        <span className={`mt-1 block text-sm leading-relaxed ${MUTED}`}>
-          {detail}
-        </span>
-      </span>
-    </li>
-  );
-}
-
 const TONE: Record<Tone, string> = {
-  strong: "bg-secondary-wopee dark:bg-primary-wopee",
-  mid: "bg-secondary-wopee/45 dark:bg-primary-wopee/50",
-  light: "bg-secondary-wopee/20 dark:bg-primary-wopee/25",
-  neutral: "bg-gray-300 dark:bg-white/25",
-  empty:
-    "border border-solid border-gray-300 bg-transparent dark:border-white/40",
+  strong: "bg-gray-900 text-white dark:bg-primary-wopee dark:text-gray-900",
+  mid: "bg-gray-500 text-white dark:bg-white/60 dark:text-gray-900",
+  light: "bg-gray-300 text-gray-900 dark:bg-white/30 dark:text-white",
+  empty: "border border-solid border-gray-400 bg-transparent dark:border-white/55",
+  dashed:
+    "border border-dashed border-gray-500 bg-transparent text-gray-700 dark:border-white/55 dark:text-gray-200",
 };
 
 function Swatch({ tone, round }: { tone: Tone; round?: boolean }) {
@@ -607,23 +514,31 @@ function Swatch({ tone, round }: { tone: Tone; round?: boolean }) {
   );
 }
 
+type LegendItem = { tone: Tone; label: string; tones?: Tone[] };
+
 function Legend({
   items,
   round,
+  row,
 }: {
-  items: { tone: Tone; label: string; tones?: Tone[] }[];
+  items: LegendItem[];
   round?: boolean;
+  row?: boolean;
 }) {
   return (
     <ul
-      className={`m-0 mt-3 flex list-none flex-col gap-1 pl-0 text-xs ${MUTED}`}
+      className={`mb-0 mt-3 flex list-none gap-x-4 gap-y-1 pl-0 text-xs ${MUTED} ${
+        row ? "flex-wrap" : "flex-col"
+      }`}
     >
       {items.map((it) => (
         <li key={it.label} className="flex items-center gap-2">
           {it.tones ? (
             <span
               aria-hidden="true"
-              className="inline-flex h-2.5 w-2.5 shrink-0 overflow-hidden rounded-full"
+              className={`inline-flex h-2.5 w-2.5 shrink-0 overflow-hidden ${
+                round ? "rounded-full" : "rounded-sm"
+              }`}
             >
               {it.tones.map((t) => (
                 <span key={t} className={`block h-full w-1/2 ${TONE[t]}`} />
@@ -639,34 +554,56 @@ function Legend({
   );
 }
 
+const legendOf = (segments: Seg[]): LegendItem[] =>
+  segments.map((s, i) => ({
+    tone: s.tone,
+    label: s.label,
+    tones: s.cumulative
+      ? segments.slice(0, i + 1).map((x) => x.tone)
+      : undefined,
+  }));
+
 // One dot per product tested; layers fill in order, the rest stay empty.
 function DotGrid({
   layers,
   rest,
-  columns = 14,
+  restTone = "empty",
   legend = true,
+  ariaLabel,
+  className = "",
 }: {
-  layers: { count: number; tone: Tone; label: string }[];
+  layers: { count: number; tone: Tone; label: string; cumulative?: boolean }[];
   rest?: string;
-  columns?: 14 | 28;
+  restTone?: Tone;
   legend?: boolean;
+  ariaLabel?: string;
+  className?: string;
 }) {
   const tones: Tone[] = [];
   layers.forEach((l) => {
     for (let i = 0; i < l.count; i++) tones.push(l.tone);
   });
-  while (tones.length < 28) tones.push("empty");
+  while (tones.length < 28) tones.push(restTone);
   const filled = layers.reduce((n, l) => n + l.count, 0);
+  const items = [
+    ...legendOf(
+      layers.map((l) => ({
+        value: l.count,
+        tone: l.tone,
+        label: l.label,
+        cumulative: l.cumulative,
+      })),
+    ),
+    ...(rest ? [{ tone: restTone, label: rest }] : []),
+  ];
   return (
-    <div>
+    <div className={className}>
       <div
         role="img"
-        aria-label={`${filled} of 28 products`}
-        className={`grid ${
-          columns === 14
-            ? "max-w-[15rem] grid-cols-[repeat(14,minmax(0,1fr))] gap-1"
-            : "grid-cols-[repeat(28,minmax(0,1fr))] gap-[3px]"
-        }`}
+        aria-label={
+          ariaLabel ?? `${filled} of 28 products: ${items.map((i) => i.label).join(", ")}`
+        }
+        className="grid grid-cols-[repeat(28,minmax(0,1fr))] gap-[3px]"
       >
         {tones.map((t, i) => (
           <span
@@ -676,70 +613,73 @@ function DotGrid({
           />
         ))}
       </div>
-      {legend && (layers.length > 1 || rest) ? (
-        <Legend
-          round
-          items={[
-            // Layer labels are cumulative: a later layer's label counts
-            // every dot up to it, so its swatch shows all tones so far.
-            ...layers.map((l, i) => ({
-              tone: l.tone,
-              label: l.label,
-              tones:
-                i > 0 ? layers.slice(0, i + 1).map((x) => x.tone) : undefined,
-            })),
-            ...(rest ? [{ tone: "empty" as Tone, label: rest }] : []),
-          ]}
-        />
-      ) : null}
+      {legend ? <Legend round row items={items} /> : null}
     </div>
   );
 }
 
 function StackBar({
+  total,
   segments,
-}: {
-  segments: { value: number; tone: Tone; label: string }[];
-}) {
+  bracket,
+  legend = true,
+}: Viz & { legend?: boolean }) {
+  const bracketWidth = bracket
+    ? (segments.slice(0, bracket.upTo).reduce((n, s) => n + s.value, 0) /
+        total) *
+      100
+    : 0;
   return (
     <div>
+      {bracket ? (
+        <div
+          aria-hidden="true"
+          className="mb-1 text-center text-xs text-gray-500 dark:text-gray-400"
+          style={{ width: `${bracketWidth}%` }}
+        >
+          {bracket.label}
+          <span className="mt-0.5 block h-1.5 border-0 border-x border-t border-solid border-gray-400 dark:border-white/40" />
+        </div>
+      ) : null}
       <div
         role="img"
         aria-label={segments.map((s) => s.label).join(", ")}
-        className="grid h-3.5 w-full gap-[2px]"
+        className="grid h-6 w-full gap-[2px]"
         style={{
           gridTemplateColumns: segments
-            .map((seg) => `minmax(0, ${seg.value}fr)`)
+            .map((seg) => `minmax(4px, ${seg.value}fr)`)
             .join(" "),
         }}
       >
-        {segments.map((seg) => (
-          <span
-            key={seg.label}
-            title={seg.label}
-            className={`box-border block rounded-[3px] ${TONE[seg.tone]}`}
-          />
-        ))}
+        {segments.map((seg) => {
+          const wide = seg.value / total >= 0.12;
+          const text = seg.text ?? (wide ? String(seg.value) : "");
+          return (
+            <span
+              key={seg.label}
+              title={seg.label}
+              className={`box-border flex min-w-[4px] items-center justify-center overflow-hidden rounded-md text-xs font-semibold tabular-nums ${TONE[seg.tone]}`}
+            >
+              {text}
+            </span>
+          );
+        })}
       </div>
-      <Legend items={segments} />
+      {legend ? <Legend items={legendOf(segments)} /> : null}
     </div>
-  );
-}
-
-function NumberViz({ viz }: { viz: Viz }) {
-  return viz.kind === "dots" ? (
-    <DotGrid layers={viz.layers} rest={viz.rest} />
-  ) : (
-    <StackBar segments={viz.segments} />
   );
 }
 
 function PatternChart() {
   return (
-    <figure className={`${CARD} m-0 mb-6 px-5 py-5 sm:px-6`}>
+    <figure className={`${CARD} mx-0 mt-0 mb-10 px-5 py-5 sm:px-6`}>
       <figcaption className="mb-4 flex flex-wrap items-baseline justify-between gap-2">
         <span className="font-bold">
           How many of the 28 products each pattern hit
+          <span className="mt-1 block text-xs font-normal text-gray-500 dark:text-gray-400">
+            Patterns 2 and 4 show the strict count; the wider count is in each
+            pattern below.
+          </span>
         </span>
         <span className="flex items-center gap-3 text-xs text-gray-500 dark:text-gray-400">
           <span className="flex items-center gap-1.5">
@@ -748,31 +688,51 @@ function PatternChart() {
           <span className="flex items-center gap-1.5">
             <Swatch tone="empty" round /> not seen
           </span>
+          <span className="flex items-center gap-1.5">
+            <Swatch tone="dashed" round /> not testable
+          </span>
         </span>
       </figcaption>
       <ol className="m-0 grid list-none gap-3 pl-0">
         {PATTERNS.map((p, i) => (
           <li
             key={p.title}
-            className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1.5 lg:grid-cols-[16rem_minmax(0,1fr)_3rem]"
+            id={p.chartId}
+            className="grid scroll-mt-24 grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1.5 lg:grid-cols-[16rem_minmax(0,1fr)_6rem]"
           >
             <a
               href={`#pattern-${i + 1}`}
-              className="text-sm font-medium text-inherit no-underline hover:text-inherit hover:underline"
+              className={`rounded-sm py-1 text-sm font-medium text-inherit no-underline hover:text-inherit hover:underline ${FOCUS}`}
             >
-              <span className={`mr-2 font-extrabold tabular-nums ${ACCENT}`}>
+              <span className={`mr-2 font-extrabold tabular-nums ${LABEL}`}>
                 #{i + 1}
               </span>
               {p.short}
             </a>
-            <span className="text-right text-sm font-bold tabular-nums lg:order-last">
+            <span className="whitespace-nowrap text-right text-sm font-bold tabular-nums lg:order-last">
+              {p.approx ? "about " : ""}
               {p.products}/28
             </span>
             <div className="col-span-2 min-w-0 lg:col-span-1">
               <DotGrid
-                columns={28}
                 legend={false}
-                layers={[{ count: p.products, tone: "strong", label: p.short }]}
+                ariaLabel={
+                  i === 0
+                    ? `${p.products} of 28 products; the other 4 had no sign-up we could use or test`
+                    : `${p.approx ? "About " : ""}${p.products} of 28 products`
+                }
+                layers={[
+                  { count: p.products, tone: "strong", label: p.short },
+                  ...(i === 0
+                    ? [
+                        {
+                          count: 28 - p.products,
+                          tone: "dashed" as Tone,
+                          label: "no sign-up we could use or test",
+                        },
+                      ]
+                    : []),
+                ]}
               />
             </div>
           </li>
@@ -782,243 +742,195 @@ function PatternChart() {
   );
 }
 
-function Timeline({ active }: { active: number[] }) {
-  return (
-    <ol
-      aria-hidden="true"
-      className="relative m-0 flex list-none items-center justify-between gap-1 pl-0"
-    >
-      <span className="absolute inset-x-2 top-1/2 h-px -translate-y-1/2 bg-gray-300 dark:bg-white/20" />
-      {TIMELINE.map((t, i) => (
-        <li
-          key={t}
-          className={`relative m-0 rounded-full border border-solid px-1.5 py-0.5 text-[10px] font-medium leading-tight tabular-nums sm:px-2 sm:text-[11px] ${
-            active.includes(i)
-              ? "border-secondary-wopee bg-secondary-wopee text-white dark:border-primary-wopee dark:bg-primary-wopee dark:text-gray-900"
-              : "border-gray-300 bg-white text-gray-500 dark:border-white/20 dark:bg-[#111827] dark:text-gray-400"
-          }`}
-        >
-          {t}
-        </li>
-      ))}
-    </ol>
-  );
-}
+const FOCUS_ON_INK =
+  "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-wopee";
+const BUTTON_YELLOW = `font-[inherit] inline-flex min-h-12 items-center justify-center gap-2 rounded-lg border border-solid border-primary-wopee bg-primary-wopee px-6 py-3 text-center text-base font-bold text-gray-900 no-underline transition ease-out hover:bg-[#ffd633] hover:text-gray-900 hover:no-underline motion-reduce:transition-none ${FOCUS_ON_INK}`;
+const LINK_DARK = `rounded-sm font-semibold text-primary-wopee underline decoration-1 underline-offset-4 hover:text-primary-wopee ${FOCUS_ON_INK}`;
 
-const NODE =
-  "m-0 flex items-center justify-center rounded-lg border border-solid px-3 py-2 text-center text-xs font-semibold leading-snug sm:text-sm";
-const NODE_PLAIN =
-  "border-gray-300 bg-white text-gray-900 dark:border-white/20 dark:bg-white/[0.06] dark:text-white";
-const NODE_STRONG =
-  "border-secondary-wopee bg-secondary-wopee text-white dark:border-primary-wopee dark:bg-primary-wopee dark:text-gray-900";
+function RunBlock() {
+  const placement = "closing";
+  const [value, setValue] = useState("");
+  const [error, setError] = useState("");
+  const [reveal, setReveal] = useState<string | null>(null);
+  const started = useRef(false);
+  const submitting = useRef(false);
+  const inputRef = useRef<HTMLInputElement>(null);
+  const rootRef = useRef<HTMLDivElement>(null);
 
-function Arrow({ down, inverted }: { down?: boolean; inverted?: boolean }) {
-  return (
-    <span
-      aria-hidden="true"
-      className={`flex shrink-0 items-center justify-center text-base ${
-        inverted ? "text-white/80" : "text-gray-400 dark:text-gray-400"
-      } ${down ? "h-6" : "h-6 sm:h-auto sm:w-6"}`}
-    >
-      {down ? (
-        "↓"
-      ) : (
-        <>
-          <span className="sm:hidden">↓</span>
-          <span className="hidden sm:inline">→</span>
-        </>
-      )}
-    </span>
-  );
-}
+  useEffect(() => {
+    const onShow = (e: PageTransitionEvent) => {
+      if (e.persisted) submitting.current = false;
+    };
+    window.addEventListener("pageshow", onShow);
+    return () => window.removeEventListener("pageshow", onShow);
+  }, []);
 
-function FlowRow({
-  nodes,
-  label,
-  inverted,
-}: {
-  nodes: string[];
-  label: string;
-  inverted?: boolean;
-}) {
-  const plain = inverted
-    ? "border-white/40 bg-white/10 text-white"
-    : NODE_PLAIN;
-  const strong = inverted
-    ? "border-primary-wopee bg-white/10 text-primary-wopee"
-    : NODE_STRONG;
-  return (
-    <ol
-      aria-label={label}
-      className="m-0 flex list-none flex-col items-stretch pl-0 sm:flex-row"
-    >
-      {nodes.map((n, i) => (
-        <React.Fragment key={n}>
-          {i > 0 ? (
-            <li aria-hidden="true" className="m-0 flex justify-center">
-              <Arrow inverted={inverted} />
-            </li>
-          ) : null}
-          <li
-            className={`${NODE} sm:flex-1 ${
-              i === nodes.length - 1 ? strong : plain
-            }`}
-          >
-            {n}
-          </li>
-        </React.Fragment>
-      ))}
-    </ol>
-  );
-}
+  useEffect(() => {
+    const el = rootRef.current;
+    if (!el || typeof IntersectionObserver === "undefined") return;
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((en) => en.isIntersecting)) {
+          push("saas_health_run_view", { placement });
+          io.disconnect();
+        }
+      },
+      { threshold: 0.4 },
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
 
-function ReviewDiagram() {
-  return (
-    <div
-      role="group"
-      aria-label="What happens to a red test"
-      className="flex flex-col items-stretch"
-    >
-      <div className={`${NODE} ${NODE_PLAIN}`}>
-        <span
-          aria-hidden="true"
-          className="mr-2 inline-block h-2 w-2 rounded-full bg-red-500"
-        />
-        Red test
-      </div>
-      <Arrow down />
-      <div className={`${NODE} ${NODE_PLAIN}`}>
-        A person checks the trace and video
-      </div>
-      <div aria-hidden="true" className="relative h-6">
-        <span className="absolute left-1/2 top-0 h-3 w-px bg-gray-400" />
-        <span className="absolute left-1/4 right-1/4 top-3 h-3 border-0 border-x border-t border-solid border-gray-400" />
-      </div>
-      <div className="grid grid-cols-2 gap-2">
-        <div className={`${NODE} ${NODE_STRONG}`}>
-          App defect: sent to you, with evidence
-        </div>
-        <div className={`${NODE} ${NODE_PLAIN}`}>
-          Our test: we fix it, you never hear about it
-        </div>
-      </div>
-    </div>
-  );
-}
+  const submit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (submitting.current) return;
+    const raw = value.trim();
+    const clean = raw ? normalizeUrl(raw) : null;
+    if (raw && !clean) {
+      setError("Enter your website address, e.g. https://yourapp.com");
+      push("saas_health_run_error", { placement });
+      inputRef.current?.focus();
+      return;
+    }
+    setError("");
+    submitting.current = true;
+    push("cta_start_trial", { placement, has_url: String(Boolean(clean)) });
+    window.setTimeout(() => window.location.assign(runHref(clean)), 150);
+  };
 
-function PilotStepCard({ step, index }: { step: PilotStep; index: number }) {
+  const quiet = "text-gray-300";
   return (
-    <li className={`${CARD} m-0 flex flex-col px-5 py-5 sm:px-6`}>
-      <div className="flex items-center gap-3">
-        <span
-          aria-hidden="true"
-          className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-secondary-wopee text-sm font-extrabold text-white dark:bg-primary-wopee dark:text-gray-900"
-        >
-          {index + 1}
-        </span>
-        <span
-          className={`text-xs font-semibold uppercase tracking-widest ${ACCENT}`}
-        >
-          {step.tag}
-        </span>
-      </div>
-      <h3 className="mb-0 mt-2 text-lg font-bold leading-snug">{step.title}</h3>
-      <div className="mt-3">
-        <Timeline active={step.active} />
-      </div>
-      {step.diagram === "release" ? (
-        <div className="mt-4">
-          <FlowRow
-            label="Your CI or one click, then the flows run, then the report in a few minutes"
-            nodes={[
-              "Your CI or one click",
-              "~10 flows run",
-              "Report in minutes",
-            ]}
-          />
-        </div>
-      ) : null}
-      <ul
-        className={`m-0 mt-4 list-none space-y-2 pl-0 text-sm leading-relaxed ${MUTED}`}
+    <div ref={rootRef}>
+      <h2 className="m-0 text-3xl font-bold leading-[1.1] tracking-tight text-white sm:text-[40px]">
+        Run the agent on your own sign-up
+      </h2>
+      <p className={`mb-0 mt-4 max-w-2xl text-base leading-relaxed ${quiet}`}>
+        Sign in with GitHub, GitLab or Google. No credit card. We read your
+        name, e-mail and avatar, not your code.
+      </p>
+      <p className={`mb-0 mt-2 max-w-2xl text-base leading-relaxed ${quiet}`}>
+        The agent opens your URL and tries your sign-up and core flows as a new
+        visitor, then reports what broke.
+      </p>
+      <form
+        action={SIGNUP_URL}
+        method="get"
+        noValidate
+        onSubmit={submit}
+        className="mt-6 flex max-w-2xl flex-col gap-3 sm:flex-row"
       >
-        {step.points.map((pt, i) => (
-          <li key={i} className="m-0 flex gap-2.5">
-            <span
-              aria-hidden="true"
-              className="mt-[0.55rem] h-1.5 w-1.5 shrink-0 rounded-full bg-secondary-wopee dark:bg-primary-wopee"
-            />
-            <span>{pt}</span>
-          </li>
-        ))}
-      </ul>
-      {step.diagram === "review" ? (
-        <div className="mt-4">
-          <ReviewDiagram />
-        </div>
+        <label htmlFor="run-url" className="sr-only">
+          Your product's URL
+        </label>
+        <input
+          ref={inputRef}
+          id="run-url"
+          name="url"
+          type="url"
+          inputMode="url"
+          enterKeyHint="go"
+          autoComplete="url"
+          autoCapitalize="none"
+          spellCheck={false}
+          placeholder="https://yourapp.com"
+          value={value}
+          onChange={(e) => {
+            setValue(e.target.value);
+            if (error) setError("");
+            if (!started.current) {
+              started.current = true;
+              push("saas_health_run_start", { placement });
+            }
+          }}
+          aria-invalid={error ? true : undefined}
+          aria-describedby={error ? "run-url-error" : undefined}
+          className={`${INPUT_BASE} ${FOCUS_ON_INK} sm:flex-1`}
+        />
+        <input type="hidden" name="prompt" value={RUN_PROMPT} />
+        <button
+          type="submit"
+          id="cta-saas-health-run-closing"
+          className={`${BUTTON_YELLOW} w-full sm:w-auto`}
+        >
+          Run the check, free
+        </button>
+      </form>
+      {error ? (
+        <p
+          id="run-url-error"
+          role="alert"
+          className="mb-0 mt-2 text-sm font-semibold text-red-300"
+        >
+          {error}
+        </p>
       ) : null}
-      {step.proof || step.note ? (
-        <div className="mt-4">
-          {step.proof ? (
-            <p className="m-0 rounded-lg bg-gray-900 px-4 py-3 text-sm leading-relaxed text-white dark:bg-black/40 [&_strong]:text-primary-wopee">
-              {step.proof}
-            </p>
-          ) : null}
-          {step.note ? (
-            <p
-              className={`m-0 rounded-lg border border-dashed border-gray-400 px-4 py-3 text-sm leading-relaxed dark:border-white/30 ${
-                step.proof ? "mt-3" : ""
-              } ${MUTED}`}
-            >
-              {step.note}
-            </p>
-          ) : null}
-        </div>
-      ) : null}
-    </li>
-  );
-}
+      <p className={`mb-0 mt-3 max-w-2xl text-sm leading-relaxed ${quiet}`}>
+        Unlike the study, nobody re-checks this run. Read its findings
+        critically.
+      </p>
+      <div className="mt-5 max-w-2xl">
+        <p className="m-0 text-xs font-semibold uppercase tracking-widest text-gray-400">
+          The agent gets this prompt:
+        </p>
+        <code className="mt-2 block whitespace-pre-wrap rounded-lg bg-black/30 px-3 py-2 font-mono text-xs leading-relaxed text-gray-200 [overflow-wrap:anywhere]">
+          {RUN_PROMPT}
+        </code>
+      </div>
 
-function Ctas({ cta }: { cta: string }) {
-  return (
-    <div className="flex flex-wrap justify-center gap-4">
-      <ButtonPrimary
-        href="#send-your-url"
-        label="Send me your URL"
-        id={`cta-saas-health-${cta}`}
-      />
-      <ButtonPrimaryInverted href={LINKEDIN} label="Message me on LinkedIn" />
-    </div>
-  );
-}
+      <div id="send-your-url" className="mt-6 max-w-2xl scroll-mt-24">
+        {reveal === null ? (
+          <button
+            type="button"
+            onClick={() => {
+              setReveal(value.trim());
+              window.requestAnimationFrame(() =>
+                document.getElementById("sah-url")?.focus(),
+              );
+              push("saas_health_cta", { cta: "send-url-reveal" });
+            }}
+            className={`cursor-pointer border-0 bg-transparent p-0 py-2 text-left font-[inherit] text-base ${LINK_DARK}`}
+          >
+            Rather have a person look first? Send me your URL instead
+          </button>
+        ) : (
+          <>
+            <p className="mt-0 mb-3 text-sm leading-relaxed text-gray-300">
+              Send your URL below. I'll tell you which of the eight patterns I'd
+              check first on your product.
+            </p>
+            <div className="max-w-md">
+              <SendUrl initialUrl={reveal} />
+            </div>
+          </>
+        )}
+      </div>
 
-function SendUrl() {
-  const utm = useUtm("closing");
-  return (
-    <div className="mx-auto max-w-md text-left">
-      <UrlCheckForm
-        utm={utm}
-        fallbackHref={`/book-demo/?${utm}`}
-        fieldId="sah"
-        ctaId="cta-saas-health"
-        trackPrefix="saas_health"
-        submitLabel="Send me your URL"
-        successText="Thanks. I'll reply by e-mail with the patterns I'd check first on your product."
-        consent="We use your e-mail only to reply about your product and one follow-up. Nothing from the check is ever posted."
-        className="text-gray-900 dark:text-white"
-      />
-      <p className="m-0 mt-5 text-center text-sm text-white/80">
-        Rather talk?{" "}
+      <p
+        id="how-it-works"
+        className="mb-0 mt-8 scroll-mt-24 border-0 border-t border-solid border-white/10 pt-6 text-sm leading-loose text-gray-300"
+      >
+        Rather hand it off?{" "}
+        <Link
+          to="/managed-testing/"
+          onClick={() => track("managed-testing")}
+          className={LINK_DARK}
+        >
+          Managed testing: how it works
+        </Link>
+        . Rather talk?{" "}
         <a
           href={LINKEDIN}
-          className="font-semibold text-primary-wopee underline underline-offset-4 hover:text-white"
+          onClick={() => track("linkedin-closing")}
+          className={LINK_DARK}
         >
           Message me on LinkedIn
         </a>{" "}
         or{" "}
         <Link
-          href={`/book-demo/?${utm}`}
+          to="/book-demo/"
           id="cta-saas-health-closing"
-          className="font-semibold text-primary-wopee underline underline-offset-4 hover:text-white"
+          onClick={() => track("book-call")}
+          className={LINK_DARK}
         >
           book 30 minutes
         </Link>
@@ -1028,11 +940,182 @@ function SendUrl() {
   );
 }
 
+function SendUrl({ initialUrl }: { initialUrl: string }) {
+  const utm = useUtm("closing");
+  return (
+    <UrlCheckForm
+      dark
+      initialUrl={initialUrl}
+      secondaryNext
+      utm={utm}
+      fallbackHref="/book-demo/"
+      fieldId="sah"
+      ctaId="cta-saas-health"
+      trackPrefix="saas_health"
+      submitLabel="Send me your URL"
+      successText="Thanks. I'll reply by e-mail with the patterns I'd check first on your product."
+      successAction={(url) => {
+        let host = url;
+        try {
+          host = new URL(url).host;
+        } catch {
+          /* keep the raw value */
+        }
+        return (
+          <a
+            href={runHref(url)}
+            id="cta-saas-health-run-after-form"
+            onClick={() =>
+              push("cta_start_trial", {
+                placement: "after-form",
+                has_url: "true",
+              })
+            }
+            className={LINK_DARK}
+          >
+            Don't want to wait? Run the agent on {host} now
+          </a>
+        );
+      }}
+      consent="We use your e-mail only to reply about your product and one follow-up. Nothing from the check is ever posted."
+    />
+  );
+}
+
+function Tldr() {
+  const items = [
+    "56% of valid findings are Low. The point is how many pile up where nobody owns the flow.",
+    "10 of 28 fired ad or analytics tags without consent, and about 10 of 28 showed a price or saving that didn't match what you pay.",
+    "About 55% of the 363 valid findings are visible before a user logs in. Most of it never crashes: an uptime check sees a green page.",
+  ];
+  return (
+    <aside
+      id="tldr"
+      aria-label="Summary"
+      className={`${CARD} mt-8 max-w-3xl px-6 py-5 text-left sm:px-8`}
+    >
+      <p className="m-0 text-xs font-semibold uppercase tracking-widest text-gray-500 dark:text-gray-400">
+        In short
+      </p>
+      <ul className="mb-0 mt-3 list-none space-y-3 pl-0 text-base leading-relaxed">
+        {items.map((t) => (
+          <li key={t} className="m-0 flex gap-3">
+            <span
+              aria-hidden="true"
+              className="mt-[0.6rem] h-1.5 w-1.5 shrink-0 rounded-full bg-gray-900 dark:bg-primary-wopee"
+            />
+            <span>{t}</span>
+          </li>
+        ))}
+      </ul>
+    </aside>
+  );
+}
+
+const METHOD_BRIEF: { lead: string; text: string }[] = [
+  {
+    lead: "Not a random sample.",
+    text: "We picked the 28 ourselves from public lists of Czech and Slovak SaaS companies, as possible customers. It is not a random sample. We sell testing, so read this with that in mind.",
+  },
+  {
+    lead: "What the agent did.",
+    text: "An AI agent did what a new customer does on each product between 14 and 17 October 2026: read the website, tried to sign up for the free trial, logged in where it got through and tried about 10 core flows. No CAPTCHA-solving service, no fake identities.",
+  },
+  {
+    lead: "How it was checked.",
+    text: "Findings were re-checked on 16 and 17 October in a second pass by separate reviewer agents in fresh sessions, supervised by one person. 341 of the 363 valid findings carry a note from that re-check; the other 22 were checked only when filed.",
+  },
+];
+
+const METHOD_FULL: { lead: string; text: React.ReactNode }[] = [
+  {
+    lead: "Scope.",
+    text: "We tested 28 products between 14 and 17 October 2026: 27 marketing websites (one was blocked), 28 sign-up and app tours, and the full 10-flow app suite on 25 products, 5 of them on public surfaces only. Almost all are bilingual, which inflates the mixed-language numbers.",
+  },
+  {
+    lead: "Access.",
+    text: "Free or trial plans and public pages only, as any new user would. No paid tiers, real customer data, load tests or security probing beyond what a normal sign-up shows. We completed a sign-up on 20 of the 28. On the other 8, a CAPTCHA or another human check stopped us, there was no self-service sign-up, or we skipped it. On a few products a check against automated agents blocked the agent's headless browser, so it ran in a normal, visible browser, where the check passed on its own. On one product a person completed the sign-up by hand. We used no CAPTCHA-solving service, and only free trials, public pages and our own e-mail addresses. We signed up under our own name and company, no fake identities.",
+  },
+  {
+    lead: "Counting.",
+    text: "Of 381 findings filed, 15 were closed as our mistake and 3 as apparently fixed by the vendor, which leaves 363 valid. The 24 of 28 is broad. It includes copy and language slips on sign-up screens and problems in the first steps after sign-up. Counting only High and Medium it is 17 of 28.",
+  },
+  {
+    lead: "Severity.",
+    text: "Severity and validity are ours. “Valid” means we did not close it: 341 of the 363 carry a note from our 16 and 17 October re-check, and the other 22 were checked only when filed. High means it blocks or misleads a user in a key flow, or exposes data or tracking. Low means cosmetic or copy. 56% of valid findings are Low.",
+  },
+  {
+    lead: "Categories.",
+    text: "Categories are ours: each finding has one primary category, assigned from its title by keyword rules plus 68 manual decisions, so counts per category could move by a few. Consent findings describe network behaviour only and aren't a legal opinion.",
+  },
+  {
+    lead: "Timing.",
+    text: "A median of 1 hour 41 minutes from starting on a product to its first filed findings (13 products timed, wall-clock, agents in parallel, one person supervising).",
+  },
+  {
+    lead: "Outreach.",
+    text: "Each company got a private message from us, most with a short video showing two of its findings and offering the full list. It was also a sales pitch for our testing service. By 1 December, 13 of 28 had replied in writing, most to decline the offer or say not now. One said most of its findings were wrong and, when asked, did not say which. None of the counts on this page depend on a vendor's confirmation.",
+  },
+  {
+    lead: "Anonymity.",
+    text: "We don't publish product names, screenshots of tested apps, quoted error texts, exact amounts or details that would identify a product. If you think you recognise yours, you probably recognise a pattern other products share too. Please don't guess at names in comments. We won't confirm or deny any.",
+  },
+  {
+    lead: "Data.",
+    text: "All counts come from one export taken on 19 October 2026, and we have not re-run the study since.",
+  },
+];
+
+
+const TOC: { href: string; label: string }[] = [
+  { href: "#numbers", label: "Numbers" },
+  { href: "#method-in-brief", label: "Method" },
+  { href: "#patterns", label: "Patterns" },
+  { href: "#what-we-got-wrong", label: "Our mistakes" },
+  { href: "#checklist", label: "Checklist" },
+  { href: "#method", label: "How we counted" },
+];
+
+// On this page the navbar's "Start for free" scrolls to the run block and
+// focuses its input instead of leaving for cmd.
+function useNavbarRunCta() {
+  useEffect(() => {
+    const onClick = (e: MouseEvent) => {
+      if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey)
+        return;
+      const a = (e.target as Element | null)?.closest?.(
+        '.navbar a[href^="https://cmd.wopee.io/signup"]',
+      );
+      if (!a) return;
+      e.preventDefault();
+      e.stopPropagation();
+      track("navbar");
+      (
+        document.querySelector(".navbar-sidebar__close") as HTMLElement | null
+      )?.click();
+      window.setTimeout(() => {
+        const reduce = window.matchMedia(
+          "(prefers-reduced-motion: reduce)",
+        ).matches;
+        document
+          .getElementById("run")
+          ?.scrollIntoView({ behavior: reduce ? "auto" : "smooth" });
+        (document.getElementById("run-url") as HTMLInputElement | null)?.focus({
+          preventScroll: true,
+        });
+      }, 60);
+    };
+    document.addEventListener("click", onClick, true);
+    return () => document.removeEventListener("click", onClick, true);
+  }, []);
+}
+
 export default function SaasAppHealthPage() {
+  useNavbarRunCta();
   return (
     <Layout
-      title="28 SaaS sign-ups, tested as strangers"
-      description="We signed up for 28 SaaS products as strangers. 24 had a defect in sign-up. Eight patterns, a checklist for this week, and how a 6-week pilot works."
+      title="An AI agent tried to sign up for 28 SaaS products"
+      description="An AI agent tried to sign up for 28 Czech and Slovak SaaS products as a new user. 24 had a defect in sign-up. Numbers, eight patterns, our mistakes, checklist."
     >
       <SocialCard permalink="/saas-app-health/" />
       <Head>
@@ -1043,481 +1126,403 @@ export default function SaasAppHealthPage() {
         ))}
       </Head>
       <main className="mx-auto w-full max-w-5xl px-4 py-12 sm:px-6 sm:py-16">
-        <header className="text-center">
-          <span className="inline-flex items-center gap-2 rounded-full border border-solid border-secondary-wopee/40 bg-secondary-wopee/10 px-3 py-1 text-xs font-semibold uppercase tracking-widest text-secondary-wopee dark:border-primary-wopee/40 dark:bg-primary-wopee/10 dark:text-primary-wopee">
-            <span
-              aria-hidden="true"
-              className="h-1.5 w-1.5 rounded-full bg-primary-wopee"
-            />
-            SaaS app health · research batch
-          </span>
-          <h1 className="mx-auto mt-5 max-w-4xl text-3xl font-extrabold leading-tight sm:text-4xl lg:text-5xl">
-            We signed up for 28 SaaS products as strangers.{" "}
-            <span className={ACCENT}>24 had a defect in sign-up.</span>
-          </h1>
-          <p className="mx-auto mt-5 max-w-2xl text-xl font-semibold sm:text-2xl">
-            Your sign-up works. On the second try.
+        <header className="max-w-3xl text-left">
+          <p className="m-0 text-xs font-semibold uppercase tracking-widest text-gray-500 dark:text-gray-400">
+            Research · October 2026
           </p>
-          <p className="mx-auto mt-4 max-w-2xl text-sm text-gray-500 dark:text-gray-400">
-            By Marcel Veselka · Published{" "}
-            <time dateTime={PUBLISHED}>19 October 2026</time> · Last updated{" "}
-            <time dateTime={UPDATED}>29 October 2026</time> · Data snapshot 19
-            October 2026 ·{" "}
-            <a href="#method" className="underline">
-              Method
-            </a>{" "}
-            ·{" "}
-            <a href={CSV_PATH} download className="underline">
+          <h1 className="mb-0 mt-4 text-[40px] font-bold leading-[1.05] tracking-tight text-gray-900 dark:text-white lg:text-[56px]">
+            We tried to sign up for 28 SaaS products as strangers.{" "}
+            <span className={MARKER}>
+              24 had a defect in{" "}
+              <span className="whitespace-nowrap">sign-up.</span>
+            </span>
+          </h1>
+          <p
+            className={`mb-0 mt-6 text-lg font-normal leading-relaxed sm:text-xl ${MUTED}`}
+          >
+            An AI agent, 28 Czech and Slovak SaaS products, 14 to 17 October
+            2026. The 24 counts anything wrong in sign-up, registration or the
+            trial form when we checked; in 17 it was rated High or Medium. We
+            got through sign-up on 20 of the 28.
+          </p>
+          <p className="mb-0 mt-4 text-sm text-gray-500 dark:text-gray-400">
+            By{" "}
+            <Link to="/marcel/" className={TEXT_LINK}>
+              Marcel Veselka
+            </Link>
+            , founder of Wopee.io · data from 14 to 17 October 2026
+            <span className="hidden sm:inline"> · </span>
+            <span className="block sm:inline">
+              updated <time dateTime={UPDATED}>3 December 2026</time>
+            </span>
+          </p>
+          <DotGrid
+            className="mt-6 max-w-[34rem]"
+            layers={[
+              { count: 17, tone: "strong", label: "17 at High or Medium" },
+              {
+                count: 7,
+                tone: "mid",
+                label: "24 with an open defect",
+                cumulative: true,
+              },
+            ]}
+            rest="4 with no sign-up we could use or test"
+            restTone="dashed"
+          />
+          <Tldr />
+          <nav
+            aria-label="Contents"
+            className="mt-6 flex flex-wrap gap-x-5 gap-y-0 text-sm"
+          >
+            {TOC.map((t) => (
+              <a key={t.href} href={t.href} className={LINK}>
+                {t.label}
+              </a>
+            ))}
+            <a
+              href={CSV_PATH}
+              download
+              onClick={() => push("saas_health_csv_download")}
+              className={LINK}
+            >
               Data (CSV)
             </a>
-          </p>
-          <p
-            className={`mx-auto mt-4 max-w-2xl text-base leading-relaxed sm:text-lg ${MUTED}`}
-          >
-            In our latest research batch we did what your next customer does: started the free
-            trials of 28 SaaS products, signed up and tried the ~10 flows that
-            matter. A person re-checked the findings. One trial form failed on
-            the first submit, every time. The second try worked. None of it
-            threw an error. An uptime check sees a green page.
-          </p>
-          <div className="mt-8">
-            <Ctas cta="hero" />
-          </div>
-          <p className="mt-4 text-sm text-gray-500 dark:text-gray-400">
-            Send your URL and I'll tell you which of the eight patterns I'd
-            check first on your product. No deck.
-          </p>
+          </nav>
         </header>
 
-        <figure className={`${CARD} mx-auto mt-12 max-w-3xl px-6 py-6 sm:px-8`}>
-          <div className="flex flex-col gap-5 sm:flex-row sm:items-start">
-            <img
-              src={require("@site/static/img/team/marcel.jpg").default}
-              alt="Marcel Veselka, founder of Wopee.io"
-              width={72}
-              height={72}
-              className="hidden h-[72px] w-[72px] shrink-0 rounded-full object-cover sm:block"
-            />
-            <blockquote className="m-0 border-0 p-0">
-              <p className="text-base leading-relaxed">
-                I'm not writing this from above. I run a small SaaS too, and
-                I've spent 20+ years in testing. For weeks our own sign-up chart
-                showed zero while people were signing up. The sign-up worked.
-                The tracking event behind it didn't. Nobody broke it. Nobody
-                owned it.
-              </p>
-              <p className="mt-3 text-lg font-bold">
-                Not careless teams. Unowned flows.
-              </p>
-              <figcaption className="mt-3 flex items-center gap-3 text-sm text-gray-500 dark:text-gray-400">
-                <img
-                  src={require("@site/static/img/team/marcel.jpg").default}
-                  alt="Marcel Veselka"
-                  width={36}
-                  height={36}
-                  className="h-9 w-9 rounded-full object-cover sm:hidden"
-                />
-                Marcel Veselka, founder of Wopee.io
-              </figcaption>
-            </blockquote>
-          </div>
-        </figure>
-
-        <aside
-          id="method-in-brief"
-          aria-label="Method in brief"
-          className={`${CARD} mx-auto mt-8 max-w-3xl scroll-mt-24 px-6 py-5 text-sm leading-relaxed sm:px-8`}
-        >
-          <p className="m-0 font-bold">Method in brief</p>
-          <p className={`m-0 mt-2 ${MUTED}`}>
-            n = 28 Czech and Slovak SaaS products, tested 14 to 17 October
-            2026. On each one, an AI agent read the website, signed up for the
-            free trial as a new user and tried about 10 core flows. A person
-            re-checked the findings on 16 and 17 October; we kept only what
-            reproduced. 363 of 381 findings held up (95%). All counts come
-            from one export taken on 19 October 2026, and no product is named.{" "}
-            <a href="#method" className="underline">
-              Full method and caveats
-            </a>
-            .
+        <Section id="numbers" title="The numbers">
+          <p className={`mb-8 ${PROSE} text-base leading-relaxed ${MUTED}`}>
+            All counts come from one export taken on 19 October 2026. How we
+            counted is further down.
           </p>
-        </aside>
-
-        <Section
-          id="numbers"
-          eyebrow="The numbers"
-          title="Six numbers from 28 products"
-          intro="On each product, an AI agent read the website, signed up for the free trial, logged in and tried the ~10 flows that matter most. We re-checked the findings by hand and threw out anything we couldn't reproduce or that was our mistake."
-        >
           <ul className="grid list-none gap-4 pl-0 sm:grid-cols-2 lg:grid-cols-3">
-            {KEY_NUMBERS.map((n, i) => (
+            {KEY_NUMBERS.map((n) => (
               <li
                 key={n.id}
                 id={n.id}
-                className={`${CARD} flex scroll-mt-24 flex-col px-5 py-5 ${
-                  i === 0
-                    ? "!border-secondary-wopee/50 !bg-secondary-wopee/[0.06] dark:!border-primary-wopee/40 dark:!bg-primary-wopee/[0.06]"
-                    : ""
-                }`}
+                className={`${CARD} flex scroll-mt-24 flex-col px-5 py-5`}
               >
                 <a
                   href={`#${n.id}`}
                   title="Link to this number"
-                  className={`block text-3xl font-extrabold tracking-tight hover:no-underline ${ACCENT}`}
+                  className={`block rounded-sm text-gray-900 hover:text-gray-900 hover:no-underline dark:text-white dark:hover:text-white ${FOCUS}`}
                 >
-                  {n.value}
+                  <span className="text-4xl font-extrabold tabular-nums">
+                    {n.value}
+                  </span>
+                  {n.of ? (
+                    <>
+                      {" "}
+                      <span className="text-lg font-semibold text-gray-500 dark:text-gray-400">
+                        {n.of}
+                      </span>
+                    </>
+                  ) : null}
                 </a>
                 <span className={`mt-2 block text-sm leading-relaxed ${MUTED}`}>
                   {n.label}
                 </span>
-                <div className="mt-auto pt-5 lg:min-h-[7.5rem]">
-                  <NumberViz viz={n.viz} />
+                <div className="mt-auto pt-5">
+                  <StackBar {...n.viz} />
                 </div>
               </li>
             ))}
           </ul>
-          <ul
-            className={`mt-6 flex list-none flex-wrap gap-x-5 gap-y-1 pl-0 text-sm ${MUTED}`}
-          >
+          <dl className="mb-0 mt-8 grid grid-cols-2 gap-x-6 gap-y-5 sm:grid-cols-3 lg:grid-cols-5">
             {FACTS.map((f) => (
-              <li key={f.id} id={f.id} className="flex scroll-mt-24 items-center gap-2">
-                <span
-                  aria-hidden="true"
-                  className="h-1 w-1 rounded-full bg-gray-400"
-                />
-                <a href={`#${f.id}`} className="text-inherit hover:underline">
-                  {f.text}
-                </a>
-              </li>
+              <div key={f.id} id={f.id} className="scroll-mt-24">
+                <dt className="text-lg font-bold tabular-nums">
+                  <a
+                    href={`#${f.id}`}
+                    className={`rounded-sm text-inherit hover:text-inherit hover:underline ${FOCUS}`}
+                  >
+                    {f.figure}
+                  </a>
+                </dt>
+                <dd className={`mb-0 mt-0.5 text-sm leading-snug ${MUTED}`}>
+                  {f.label}
+                </dd>
+              </div>
             ))}
-          </ul>
+          </dl>
           <figure
             id="severity"
-            className={`${CARD} m-0 mt-6 scroll-mt-24 px-5 py-5 sm:px-6`}
+            className={`${CARD} mb-0 mt-8 scroll-mt-24 px-5 py-5 sm:px-6`}
           >
             <figcaption className="mb-3 font-bold">
               The 363 valid findings by severity
             </figcaption>
-            <StackBar segments={SEVERITY} />
-            <p className={`m-0 mt-4 max-w-3xl text-sm ${MUTED}`}>
-              Most are small. That's the point: small things pile up where
-              nobody is looking.
-            </p>
+            <StackBar
+              total={SEVERITY.reduce((n, s) => n + s.value, 0)}
+              segments={SEVERITY}
+            />
           </figure>
+        </Section>
+
+        <Section id="method-in-brief" title="How this was done">
+          <ul
+            className={`m-0 list-none space-y-4 pl-0 text-base leading-relaxed ${MUTED} lg:grid lg:grid-cols-3 lg:gap-x-10 lg:space-y-0`}
+          >
+            {METHOD_BRIEF.map((m) => (
+              <li key={m.lead}>
+                <strong className="text-gray-900 dark:text-white">
+                  {m.lead}
+                </strong>{" "}
+                {m.text}
+              </li>
+            ))}
+          </ul>
+          <p className="mb-0 mt-2">
+            <a href="#method" className={LINK}>
+              Full method and caveats
+            </a>
+          </p>
         </Section>
 
         <Section
           id="patterns"
-          eyebrow="Eight patterns"
-          title="What kept coming back"
-          intro="Recurring patterns, anonymised across products: never one product's exact text, amount or screen."
+          title="Eight patterns that kept coming back"
+          intro="Recurring patterns across products, without names, screens or quoted error texts."
         >
           <PatternChart />
-          <ol className="grid list-none gap-4 pl-0 md:grid-cols-2">
+          <ol className="m-0 list-none p-0">
             {PATTERNS.map((p, i) => (
               <li
                 key={p.title}
                 id={`pattern-${i + 1}`}
-                className={`${CARD} flex scroll-mt-24 flex-col px-5 py-5`}
+                className="scroll-mt-24 border-0 border-t border-solid border-gray-200 py-6 dark:border-white/10 md:grid md:grid-cols-[3rem_minmax(0,1fr)]"
               >
-                <div className="grid grid-cols-[auto_minmax(0,1fr)] items-baseline gap-x-3 gap-y-1 sm:grid-cols-[auto_minmax(0,1fr)_auto]">
-                  <span
-                    className={`text-sm font-extrabold tabular-nums ${ACCENT}`}
-                  >
-                    #{i + 1}
-                  </span>
-                  <h3 className="m-0 text-lg font-bold leading-snug">
+                <span
+                  className={`block text-sm font-extrabold tabular-nums md:pt-1.5 ${LABEL}`}
+                >
+                  #{i + 1}
+                </span>
+                <div>
+                  <h3 className="m-0 text-xl font-bold leading-snug text-gray-900 dark:text-white">
                     {p.title}
                   </h3>
-                  <span className="col-start-2 justify-self-start rounded-md bg-secondary-wopee px-2 py-0.5 sm:col-start-auto text-xs font-bold tabular-nums text-white dark:bg-primary-wopee dark:text-gray-900">
-                    {p.products}/28
-                  </span>
+                  <p className="mb-0 mt-1 max-w-[68ch] text-sm font-medium text-gray-500 dark:text-gray-400">
+                    {p.seen}
+                  </p>
+                  <div className="lg:grid lg:grid-cols-2 lg:gap-x-10">
+                    <p
+                      className={`mb-0 mt-3 max-w-[68ch] text-base leading-relaxed ${MUTED}`}
+                    >
+                      {p.saw}
+                    </p>
+                    <p className="mb-0 mt-3 max-w-[68ch] text-base leading-relaxed">
+                      <span className="font-semibold text-gray-900 dark:text-white">
+                        The blind spot:{" "}
+                      </span>
+                      {p.blind}
+                    </p>
+                  </div>
                 </div>
-                <p className="mt-1 text-sm font-medium text-gray-500 dark:text-gray-400">
-                  {p.seen}
-                </p>
-                <p className={`mt-3 text-sm leading-relaxed ${MUTED}`}>
-                  {p.saw}
-                </p>
-                <p className="mt-3 text-sm leading-relaxed">
-                  <span className="font-semibold text-gray-900 dark:text-white">
-                    The blind spot:{" "}
-                  </span>
-                  {p.blind}
-                </p>
               </li>
             ))}
           </ol>
-          <p className={`mt-6 max-w-3xl ${MUTED}`}>
+          <p className={`mb-0 mt-6 ${PROSE} ${MUTED}`}>
             And the small stuff that adds up: 25 of 28 had a language leftover
             or a typo. None of these will lose you a customer on its own.
             Together they tell a prospect how carefully the rest was built.
           </p>
         </Section>
 
-        <section className="mt-12 rounded-2xl bg-gradient-to-br from-secondary-wopee to-[#451f6b] px-6 py-10 text-center text-white sm:mt-14">
-          <p className="m-0 text-2xl font-bold leading-snug sm:text-3xl">
-            If nobody signs up as a stranger,{" "}
-            <span className="text-primary-wopee">
-              a stranger finds your bugs first.
-            </span>
-          </p>
-          <p className="mx-auto mt-4 max-w-xl text-white/80">
-            Want to know which pattern to check first on yours?{" "}
+        <Section
+          id="what-we-got-wrong"
+          title="Our own mistakes, with the numbers"
+          intro="Here's what went wrong during these 28 runs, and one on our own product."
+        >
+          <figure className="mx-0 mt-0 mb-8 max-w-3xl">
+            <blockquote className="m-0 border-0 border-l-2 border-solid border-gray-300 p-0 pl-4 dark:border-white/30">
+              <p className="m-0 text-base leading-relaxed">
+                I run a small SaaS too, and I've spent 20+ years in testing. Our
+                own sign-up chart has read zero for months while people signed
+                up every week. The sign-up worked. The tracking event was only
+                sent from a page that no sign-up path reached. We merged a fix
+                on 18 November; it is not switched on yet. I know the “we'll
+                test it properly after this release” feeling from the inside: we
+                shipped 262 releases across our repositories in the six weeks to
+                early October.
+              </p>
+              <p className="mb-0 mt-3 text-lg font-bold">
+                Not careless teams. Unowned flows.
+              </p>
+            </blockquote>
+            <figcaption className="mt-3 flex items-center gap-3 pl-4 text-sm text-gray-500 dark:text-gray-400">
+              <img
+                src={require("@site/static/img/team/marcel.jpg").default}
+                alt="Marcel Veselka"
+                width={40}
+                height={40}
+                className="h-10 w-10 shrink-0 rounded-full object-cover"
+              />
+              Marcel Veselka, founder of Wopee.io
+            </figcaption>
+          </figure>
+          <ul
+            className="m-0 list-none pl-0 text-base leading-relaxed lg:columns-2 lg:gap-x-12 [&>li]:mb-5 [&>li]:break-inside-avoid"
+          >
+            {WRONG.map((w) => (
+              <li key={w.lead}>
+                <strong className="text-gray-900 dark:text-white">
+                  {w.lead}.
+                </strong>{" "}
+                <span className={MUTED}>{w.detail}</span>
+              </li>
+            ))}
+          </ul>
+          <p className="mb-0 mt-6">
             <a
-              href="#send-your-url"
-              className="font-semibold text-primary-wopee underline hover:text-white"
+              href="#run"
+              onClick={() => track("mistakes-run-link")}
+              className={LINK}
             >
-              Send me your URL
+              The same kind of agent, with the same weaknesses, is free to run
+              on your own sign-up.
             </a>
-            .
           </p>
-        </section>
+        </Section>
 
         <Section
           id="checklist"
-          eyebrow="Free, without us"
           title="What you can do this week"
-          intro="Each item takes under an hour. Do 1, 2 and 3 before every release and you're ahead of most of the 28 products we tested."
+          intro="Each item takes under an hour. Start with the first three: write down your flows once, then sign up as a stranger and do the pricing math before every release. Those two check for patterns 1 and 2, the front door and the price."
         >
-          <h3 className="text-lg font-bold">
-            1. Write down your 10 critical flows
-          </h3>
-          <p className={`mt-1 text-sm ${MUTED}`}>
-            The ones that would hurt if they broke silently. A starter list:
-          </p>
-          <div className={`${CARD} mt-4 overflow-x-auto`}>
-            <table className="m-0 table w-full border-collapse text-left text-sm">
-              <thead>
-                <tr>
-                  <th className="w-10 border-0 bg-transparent px-4 py-3 font-semibold">
-                    #
-                  </th>
-                  <th className="border-0 bg-transparent px-4 py-3 font-semibold">
-                    Flow
-                  </th>
-                  <th className="hidden border-0 bg-transparent px-4 py-3 font-semibold sm:table-cell">
-                    Done when
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                {FLOWS.map((f, i) => (
-                  <tr
-                    key={f.flow}
-                    className="border-0 border-t border-solid border-gray-200 bg-transparent dark:border-white/10"
-                  >
-                    <td
-                      className={`border-0 px-4 py-3 font-bold tabular-nums ${ACCENT}`}
-                    >
-                      {i + 1}
-                    </td>
-                    <td className="border-0 px-4 py-3 font-medium">
-                      {f.flow}
-                      <span
-                        className={`mt-1 block text-sm font-normal sm:hidden ${MUTED}`}
-                      >
-                        Done when: {f.done}
-                      </span>
-                    </td>
-                    <td
-                      className={`hidden border-0 px-4 py-3 sm:table-cell ${MUTED}`}
-                    >
-                      {f.done}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-
-          <h3 className="mt-10 text-lg font-bold">
-            2 to 10. The one-hour checks
-          </h3>
-          <ol className="mt-4 grid list-none gap-3 pl-0 md:grid-cols-2">
-            {CHECKS.map((c, i) => (
-              <li
-                key={c.title}
-                className={`${CARD} flex min-w-0 gap-4 px-5 py-4`}
-              >
-                <span
-                  className={`text-lg font-extrabold tabular-nums ${ACCENT}`}
-                >
-                  {i + 2}
-                </span>
-                <span className="min-w-0">
-                  <span className="block font-semibold">{c.title}</span>
-                  <span
-                    className={`mt-1 block break-words text-sm leading-relaxed ${MUTED}`}
-                  >
-                    {c.body}
-                  </span>
-                </span>
+          <ol className="m-0 list-decimal pl-8 text-base leading-relaxed marker:font-bold marker:text-gray-500 dark:marker:text-primary-wopee lg:columns-2 lg:gap-x-12 [&>li]:mb-6 [&>li]:break-inside-avoid">
+            <li className={`${PROSE} pl-2`}>
+              <strong className="text-gray-900 dark:text-white">
+                Write down your 10 critical flows
+              </strong>
+              <span className={`mt-1 block ${MUTED}`}>
+                The ones that would hurt if they broke silently.
+              </span>
+              <details className="mt-3">
+                <summary className={`cursor-pointer py-2 ${TEXT_LINK}`}>
+                  Starter list of 10 critical flows
+                </summary>
+                <div className={`${CARD} mt-2 overflow-x-auto`}>
+                  <table className="m-0 table w-full border-collapse text-left text-sm">
+                    <thead>
+                      <tr>
+                        <th className="w-10 border-0 bg-transparent px-4 py-3 font-semibold">
+                          #
+                        </th>
+                        <th className="border-0 bg-transparent px-4 py-3 font-semibold">
+                          Flow
+                        </th>
+                        <th className="hidden border-0 bg-transparent px-4 py-3 font-semibold sm:table-cell">
+                          Done when
+                        </th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {FLOWS.map((f, i) => (
+                        <tr
+                          key={f.flow}
+                          className="border-0 border-t border-solid border-gray-200 bg-transparent dark:border-white/10"
+                        >
+                          <td
+                            className={`border-0 px-4 py-3 font-bold tabular-nums ${LABEL}`}
+                          >
+                            {i + 1}
+                          </td>
+                          <td className="border-0 px-4 py-3 font-medium">
+                            {f.flow}
+                            <span
+                              className={`mt-1 block text-sm font-normal sm:hidden ${MUTED}`}
+                            >
+                              Done when: {f.done}
+                            </span>
+                          </td>
+                          <td
+                            className={`hidden border-0 px-4 py-3 sm:table-cell ${MUTED}`}
+                          >
+                            {f.done}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </details>
+            </li>
+            {CHECKS.map((c) => (
+              <li key={c.title} className={`${PROSE} min-w-0 pl-2`}>
+                <strong className="text-gray-900 dark:text-white">
+                  {c.title}
+                </strong>
+                <span className={`mt-1 block ${MUTED}`}>{c.body}</span>
               </li>
             ))}
           </ol>
-        </Section>
-
-        <Section
-          id="how-it-works"
-          eyebrow="If you'd rather hand it off"
-          title="How a 6-week managed pilot works"
-          intro={
-            <>
-              <strong className="text-gray-900 dark:text-white">
-                Your ~10 critical flows, run from your CI or with one click.
-              </strong>{" "}
-              A 6-week managed pilot for SaaS teams with no QA yet. Wopee.io runs an AI
-              agent that uses your web app like a real user. It reads the
-              screen, not your code, so a renamed button doesn't break the test.
-            </>
-          }
-        >
-          <ol className="m-0 grid list-none gap-4 pl-0 md:grid-cols-2">
-            {PILOT_STEPS.map((step, i) => (
-              <PilotStepCard key={step.title} step={step} index={i} />
-            ))}
-          </ol>
-          <p className={`mt-6 max-w-3xl ${MUTED}`}>
-            Who does what, a sample report, the monthly service and how pricing
-            works:{" "}
-            <Link
-              to="/managed-testing/"
-              className="font-semibold text-secondary-wopee underline underline-offset-4 dark:text-primary-wopee"
+          <p className={`mb-0 mt-8 ${PROSE} text-base leading-relaxed ${MUTED}`}>
+            Or{" "}
+            <a
+              href="#run"
+              id="cta-saas-health-run-checklist-link"
+              onClick={() => track("checklist-run-link")}
+              className={TEXT_LINK}
             >
-              managed testing, starting with a 6-week pilot
-            </Link>
-            .
-          </p>
-
-          <h3 className="mt-10 text-lg font-bold">Honest limits</h3>
-          <ul className="mt-4 grid list-none gap-3 pl-0 md:grid-cols-2">
-            {LIMITS.map((l) => (
-              <LeadCard key={l.lead} lead={l.lead} detail={l.detail} />
-            ))}
-          </ul>
-        </Section>
-
-        <Section
-          id="what-we-got-wrong"
-          eyebrow="What we got wrong"
-          title="Our own mistakes, with the numbers"
-          intro="I run a small SaaS too. We shipped 262 releases in six weeks. I know the “we'll test it properly after this release” feeling from the inside. Here's what went wrong during these 28 runs."
-        >
-          <ul className="grid list-none gap-3 pl-0 md:grid-cols-2">
-            {WRONG.map((w) => (
-              <LeadCard key={w.lead} lead={w.lead} detail={w.detail} />
-            ))}
-          </ul>
-          <p className={`mt-6 max-w-3xl ${MUTED}`}>
-            What went right: from starting on a new product to its first filed
-            findings with screenshots took a median of 1 hour 41 minutes (13
-            products timed). 21 products got their first findings in one
-            evening, with agents working in parallel and one person supervising.
+              let the agent sign up as a stranger for you
+            </a>
+            : it walks your sign-up and core flows like a new visitor. The
+            pricing math, the consent check and the link crawl are still yours.
           </p>
         </Section>
 
-        <section
-          id="send-your-url"
-          className="mt-12 scroll-mt-24 rounded-2xl bg-gradient-to-br from-secondary-wopee to-[#451f6b] px-6 py-12 text-center text-white sm:mt-14"
-        >
-          <img
-            src="/img/wopee_head_1_2023-10-10-640.webp"
-            alt="Wopee.io monkey"
-            width={96}
-            height={124}
-            className="mx-auto h-16 w-auto"
-          />
-          <h2 className="mt-4 text-2xl font-bold sm:text-3xl">
-            Start here: send me your URL
-          </h2>
-          <div className="mx-auto mt-6 max-w-2xl">
-            <FlowRow
-              inverted
-              label="Your URL, then the flows we'd check first, then a 30-minute call if it fits"
-              nodes={[
-                "Your URL",
-                "The flows we'd check first",
-                "30-min call, if it fits",
-              ]}
-            />
-          </div>
-          <p className="mx-auto mt-4 max-w-2xl leading-relaxed text-white/80">
-            Send your URL below. I'll tell you which of the eight patterns I'd
-            check first on your product, and whether a pilot makes sense for
-            you. No deck. Nothing from the check is ever posted.
-          </p>
-          <div className="mt-8">
-            <SendUrl />
-          </div>
-          <p className="mt-6 text-sm">
-            <Link
-              to="/managed-testing/"
-              className="font-semibold text-white underline underline-offset-4 hover:text-primary-wopee"
-            >
-              How the 6-week pilot and monthly managed testing work
-            </Link>
-          </p>
-        </section>
-
-        <Section
-          id="method"
-          eyebrow="Method and caveats"
-          title="How we counted"
-        >
+        <Section id="method" title="How we counted">
           <ul
-            className={`list-disc space-y-2 pl-5 text-sm leading-relaxed ${MUTED}`}
+            className={`m-0 list-none pl-0 text-base leading-relaxed ${MUTED} lg:columns-2 lg:gap-x-12 [&>li]:mb-3 [&>li]:break-inside-avoid`}
           >
-            <li>
-              28 products from the top of a scored list of Czech and Slovak
-              software companies, tested between 14 and 17 October 2026. Not a
-              random sample of SaaS. Almost all are bilingual, which inflates
-              the mixed-language numbers.
-            </li>
-            <li>
-              Free or trial plans and public pages only, as any new user would.
-              No paid tiers, real customer data, load tests or security probing
-              beyond what a normal sign-up shows.
-            </li>
-            <li>
-              Findings re-checked by a person on 16 and 17 October (341 of the
-              363 valid ones carry a re-check note). Of 381 filed, 15 were
-              closed as our mistake and 3 as apparently fixed by the vendor,
-              which leaves 363 valid. All counts come from one export taken on
-              19 October 2026.
-            </li>
-            <li>
-              Severity and categories are ours. No vendor had confirmed any
-              finding by 19 October. Consent findings describe network behaviour
-              only and aren't a legal opinion.
-            </li>
-            <li>
-              We don't publish product names, screenshots of tested apps, quoted
-              error texts, exact amounts or details that would identify a
-              product. If you think you recognise yours, you probably recognise
-              a pattern that 10 other products share.
-            </li>
+            {METHOD_FULL.map((m) => (
+              <li key={m.lead}>
+                <strong className="text-gray-900 dark:text-white">
+                  {m.lead}
+                </strong>{" "}
+                {m.text}
+              </li>
+            ))}
           </ul>
           <div
             id="data"
-            className={`${CARD} mt-6 scroll-mt-24 px-5 py-5 text-sm leading-relaxed`}
+            className={`${CARD} mt-8 max-w-3xl scroll-mt-24 px-5 py-5 text-sm leading-relaxed`}
           >
             <p className="m-0 font-bold">Data and citation</p>
-            <p className={`m-0 mt-2 ${MUTED}`}>
-              <a href={CSV_PATH} download className="font-semibold underline">
-                Download the numbers as CSV
+            <p className={`mb-0 mt-2 ${MUTED}`}>
+              <a
+                href={CSV_PATH}
+                download
+                onClick={() => push("saas_health_csv_download")}
+                className="font-semibold underline"
+              >
+                Download the summary numbers (CSV)
               </a>{" "}
-              (the report's figures, one row each, with the anchor id that
-              links to it on this page, such as{" "}
+              (the figures on this page plus a few supporting counts, one row each, with a stable id;
+              the headline numbers link by that id, such as{" "}
               <a href="#signup-defects" className="underline">
                 #signup-defects
               </a>
-              ). Products are not named, exactly as on this page.
+              ). There is no per-finding file, and products are not named.
             </p>
-            <p className={`m-0 mt-3 ${MUTED}`}>How to cite:</p>
-            <p className="m-0 mt-1 font-mono text-xs break-words">{CITE}</p>
+            <p className={`mb-0 mt-3 ${MUTED}`}>How to cite:</p>
+            <p className="mb-0 mt-1 break-words font-mono text-xs">{CITE}</p>
           </div>
         </Section>
+
+        <section
+          id="closing"
+          className="mt-12 scroll-mt-24 rounded-2xl border border-solid border-white/10 bg-gray-900 sm:mt-16 px-6 py-12 text-white dark:bg-[#181F2E] sm:px-10"
+          style={{
+            backgroundImage:
+              "radial-gradient(ellipse 560px 320px at 88% 0%, rgba(112,48,160,.38) 0%, rgba(112,48,160,.12) 55%, transparent 100%)",
+          }}
+        >
+          <div id="run" className="scroll-mt-24">
+            <RunBlock />
+          </div>
+        </section>
       </main>
     </Layout>
   );
