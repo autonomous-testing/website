@@ -8,11 +8,11 @@ const CARD =
   "rounded-2xl border border-solid border-gray-200 bg-gray-50 dark:border-white/10 dark:bg-white/[0.04]";
 const ACCENT = "text-secondary-wopee dark:text-primary-wopee";
 const MUTED = "text-gray-600 dark:text-gray-300";
-const FOCUS =
+export const FOCUS =
   "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary-wopee dark:focus-visible:outline-primary-wopee";
-const BUTTON_PRIMARY = `inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-solid px-6 py-3 text-center text-base font-bold no-underline transition ease-out hover:no-underline motion-reduce:transition-none border-secondary-wopee bg-secondary-wopee text-white hover:bg-[#5e2786] hover:text-white dark:border-primary-wopee dark:bg-primary-wopee dark:text-[#1a1124] dark:hover:bg-[#ffd633] dark:hover:text-[#1a1124] ${FOCUS}`;
-const TEXT_LINK = `rounded-sm font-semibold underline decoration-1 underline-offset-4 ${ACCENT} ${FOCUS}`;
-const INPUT =
+export const BUTTON_PRIMARY = `inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-solid px-6 py-3 text-center text-base font-bold no-underline transition ease-out hover:no-underline motion-reduce:transition-none border-secondary-wopee bg-secondary-wopee text-white hover:bg-[#5e2786] hover:text-white dark:border-primary-wopee dark:bg-primary-wopee dark:text-[#1a1124] dark:hover:bg-[#ffd633] dark:hover:text-[#1a1124] ${FOCUS}`;
+export const TEXT_LINK = `rounded-sm font-semibold underline decoration-1 underline-offset-4 ${ACCENT} ${FOCUS}`;
+export const INPUT =
   "block min-h-12 w-full rounded-lg border border-solid border-gray-300 bg-white px-4 text-base text-gray-900 placeholder:text-gray-500 dark:border-white/20 dark:bg-white/[0.06] dark:text-white dark:placeholder:text-gray-400 " +
   FOCUS;
 
@@ -83,6 +83,8 @@ type UrlCheckFormProps = {
   trackPrefix: string;
   submitLabel: string;
   successText: string;
+  /** Rendered under the success text, given the normalised URL. */
+  successAction?: (url: string) => React.ReactNode;
   consent: React.ReactNode;
   className?: string;
 };
@@ -96,6 +98,7 @@ export default function UrlCheckForm({
   trackPrefix,
   submitLabel,
   successText,
+  successAction,
   consent,
   className = "",
 }: UrlCheckFormProps) {
@@ -183,6 +186,9 @@ export default function UrlCheckForm({
           <Check className="text-secondary-wopee dark:text-primary-wopee" />
           <span>{successText}</span>
         </p>
+        {successAction ? (
+          <p className={`m-0 mt-3 text-sm ${MUTED}`}>{successAction(url)}</p>
+        ) : null}
       </div>
     );
   }

@@ -1,19 +1,37 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 
 import { Link } from "../../components/ui/typedDocusaurus";
 import Layout from "@theme/Layout";
 import Head from "@docusaurus/Head";
-import ButtonPrimary from "@site/src/components/buttons/ButtonPrimary";
-import ButtonPrimaryInverted from "@site/src/components/buttons/ButtonPrimaryInverted";
-import UrlCheckForm from "@site/src/components/hub-spot/UrlCheckForm";
+import UrlCheckForm, {
+  BUTTON_PRIMARY,
+  FOCUS,
+  INPUT,
+  TEXT_LINK,
+  normalizeUrl,
+} from "@site/src/components/hub-spot/UrlCheckForm";
 import SocialCard, { cardFor } from "@site/src/components/seo/SocialCard";
 
 const CAMPAIGN = "saas-app-health-2026";
 const LINKEDIN = "https://www.linkedin.com/in/marcelveselka/";
 
-// The visitor's utm_* params, with this page's defaults filled in, so a URL
-// sent or a call booked from a LinkedIn post or e-mail keeps its source in
-// HubSpot.
+const SIGNUP_URL = "https://cmd.wopee.io/signup";
+const RUN_PROMPT =
+  "Act as a new visitor. Find the sign-up or free trial, register, log in and try the core flows. Report anything that fails, misleads or needs a second try.";
+
+const runHref = (url: string | null) =>
+  url
+    ? `${SIGNUP_URL}?url=${encodeURIComponent(url)}&prompt=${encodeURIComponent(RUN_PROMPT)}`
+    : SIGNUP_URL;
+
+const push = (event: string, params: Record<string, string> = {}) => {
+  const w = window as typeof window & { dataLayer?: object[] };
+  w.dataLayer?.push({ event, page_path: window.location.pathname, ...params });
+};
+const track = (cta: string) => push("saas_health_cta", { cta });
+
+// The visitor's utm_* params for the HubSpot payload only. The page's own
+// campaign fills in when the visitor arrived without one.
 function useUtm(cta: string) {
   const fallback = `utm_source=wopee.io&utm_medium=landing-page&utm_campaign=${CAMPAIGN}&utm_content=${cta}`;
   const [query, setQuery] = useState(fallback);
@@ -25,7 +43,7 @@ function useUtm(cta: string) {
     });
     if (!params.has("utm_source")) params.set("utm_source", "wopee.io");
     if (!params.has("utm_medium")) params.set("utm_medium", "landing-page");
-    params.set("utm_campaign", CAMPAIGN);
+    if (!params.has("utm_campaign")) params.set("utm_campaign", CAMPAIGN);
     if (!params.has("utm_content")) params.set("utm_content", cta);
     setQuery(params.toString());
   }, [cta]);
@@ -51,7 +69,7 @@ const KEY_NUMBERS: { id: string; value: string; label: string; viz: Viz }[] = [
     id: "signup-defects",
     value: "24 of 28",
     label:
-      "had an open defect in sign-up, registration or the trial form. 17 of them at High or Medium.",
+      "had at least one open finding in sign-up, registration or the trial form, from a failed first submit down to a copy slip. 17 of them at High or Medium.",
     viz: {
       kind: "dots",
       layers: [
@@ -63,9 +81,9 @@ const KEY_NUMBERS: { id: string; value: string; label: string; viz: Viz }[] = [
   },
   {
     id: "pricing-mismatch",
-    value: "10 of 28",
+    value: "About 10 of 28",
     label:
-      "showed a price or a saving on the page that didn't match what you're charged or get.",
+      "showed a price or a saving on the page that didn't match what you're charged or get. A judgment call: between 9 and 11, depending on the borderline cases.",
     viz: {
       kind: "dots",
       layers: [
@@ -116,7 +134,7 @@ const KEY_NUMBERS: { id: string; value: string; label: string; viz: Viz }[] = [
     id: "core-flows-not-green",
     value: "67 of 250",
     label:
-      "core app flows were not green. 60 of them failed on a real defect in the app.",
+      "core app flows were not green (10 flows on each of 25 products). 60 of them failed on a real defect in the app.",
     viz: {
       kind: "bar",
       total: 250,
@@ -145,7 +163,7 @@ const FACTS: { id: string; text: string }[] = [
 ];
 
 const PUBLISHED = "2026-10-19";
-const UPDATED = "2026-10-29";
+const UPDATED = "2026-12-03";
 const PAGE_URL = "https://wopee.io/saas-app-health/";
 const CSV_PATH = "/saas-app-health/saas-app-health-2026.csv";
 const CITE =
@@ -157,7 +175,7 @@ const JSON_LD = [
     "@type": "Article",
     headline: "We signed up for 28 SaaS products as strangers. 24 had a defect in sign-up.",
     description:
-      "An AI testing agent signed up for 28 Czech and Slovak SaaS products and tried the ~10 flows that matter. 363 of 381 findings held up after a manual re-check.",
+      "An AI testing agent signed up for 28 Czech and Slovak SaaS products and tried the ~10 flows that matter. 363 of 381 findings held up after a second pass by reviewer agents.",
     datePublished: PUBLISHED,
     dateModified: UPDATED,
     author: {
@@ -179,7 +197,7 @@ const JSON_LD = [
     "@type": "Dataset",
     name: "Wopee.io SaaS app health, October 2026",
     description:
-      "Aggregate results of testing 28 Czech and Slovak SaaS products as a new user between 14 and 17 October 2026: an AI agent read each website, signed up for the free trial and tried about 10 core flows, and a person re-checked the findings. 381 findings were filed and 363 held up. Counts cover sign-up defects, pricing mismatches, tracking before consent, account enumeration, core-flow pass rates and severity. Product names are not published.",
+      "Aggregate results of testing 28 Czech and Slovak SaaS products as a new user between 14 and 17 October 2026: an AI agent read each website, signed up for the free trial and tried about 10 core flows, and reviewer agents re-checked the findings in a second pass. 381 findings were filed and 363 held up. Counts cover sign-up defects, pricing mismatches, tracking before consent, account enumeration, core-flow pass rates and severity. Product names are not published.",
     url: PAGE_URL,
     creator: {
       "@type": "Organization",
@@ -229,7 +247,7 @@ const PATTERNS: {
     products: 24,
     short: "A defect in sign-up or the trial form",
     seen: "24 of 28 products · 17 at High or Medium",
-    saw: "One trial form failed on every first submit and worked on the second. E-mailed sign-in links that never work, so the only way in is “Forgot password”.",
+    saw: "One trial form failed on every first submit and worked on the second. In another, the e-mailed sign-in link didn't work, so the only way in was “Forgot password”.",
     blind:
       "The last person to test sign-up is usually the person who built it, on their own logged-in machine.",
   },
@@ -237,7 +255,7 @@ const PATTERNS: {
     title: "The price on the page is not the price you pay",
     products: 10,
     short: "The price on the page is not the price you pay",
-    seen: "10 of 28 products · 19 of 28 with a pricing or number defect",
+    seen: "About 10 of 28 products · 19 of 28 with a pricing or number defect",
     saw: "Two different products advertised “save 20%” on yearly billing. On both, the real saving was 16.7%.",
     blind:
       "Pricing lives in three places: the marketing site, the billing provider and the app. Nobody compares them after a price change.",
@@ -246,7 +264,7 @@ const PATTERNS: {
     title: "The banner asks. The tags already fired.",
     products: 10,
     short: "Tags fire without consent",
-    seen: "10 of 28 products · 18 findings, 13 of them High",
+    seen: "10 of 28 products fired tags without consent · 18 privacy and consent findings in all, 13 of them High",
     saw: "Ad and analytics tags fired before the visitor answered the cookie banner, in some cases even after “Reject all”.",
     blind:
       "Marketing adds a tag through a tag manager. Nobody re-checks the network tab after the next campaign. (Observed network behaviour, not a legal opinion.)",
@@ -256,7 +274,7 @@ const PATTERNS: {
     products: 12,
     short: "Login tells a stranger who has an account",
     seen: "21 findings · 15 products · 12 of 28 reveal who has an account",
-    saw: "Login, sign-up or reset screens that confirm whether an e-mail has an account. Passwords e-mailed in plain text. No e-mail verification.",
+    saw: "Login, sign-up or reset screens that confirm whether an e-mail has an account. Weak passwords accepted. No e-mail verification. Mostly rated Medium, not High.",
     blind:
       "Each screen was written to be helpful. Nobody looked at all three together from an attacker's point of view.",
   },
@@ -265,16 +283,16 @@ const PATTERNS: {
     products: 14,
     short: "Silent or unclear errors",
     seen: "22 findings · 14 products",
-    saw: "A refused deletion reported as a success. Endless spinners instead of an error. A generic “unknown error” when the real problem was a server that couldn't be found.",
+    saw: "Generic error messages where the real cause was simple and known, endless spinners instead of a result or a message, and edits that weren't saved, with no warning.",
     blind:
-      "Error paths get clicked least, so they get tested least. Nothing throws an error, so an error tracker has nothing to catch.",
+      "Error paths get clicked least, so they get tested least. The page stays up, so an uptime check has nothing to catch.",
   },
   {
     title: "The trial that leaves you stuck",
     products: 13,
     short: "Onboarding dead ends in a fresh trial",
     seen: "21 findings · 13 products",
-    saw: "Trials that couldn't connect a data source or upload a file, locked features with no word on how to unlock them, wizards that saved an empty draft. In one product, a payment request on the first day of the free trial.",
+    saw: "New accounts that opened on empty lists with no next step, features locked with no word on how to unlock them, and trials that didn't include what the pricing page promised.",
     blind:
       "Teams test onboarding with their own account, which has data, a paid plan and history. Nobody sees a fresh, empty trial.",
   },
@@ -283,7 +301,7 @@ const PATTERNS: {
     products: 14,
     short: "Dates, statuses and contact data shown wrong",
     seen: "23 findings · 14 products",
-    saw: "Dates in several formats across one app, times in the wrong time zone, a status that means one thing on the dashboard and another in the list, different phone numbers for the same office.",
+    saw: "Date formats and time zones that changed from screen to screen, one status word meaning two things on two screens, and different contact details for the same company on the website and in the app.",
     blind:
       "Each screen formats its own data. Nobody compares the same record across screens, or the website with the app.",
   },
@@ -390,107 +408,6 @@ const CHECKS: { title: string; body: React.ReactNode }[] = [
   {
     title: "Switch the language and read only the buttons",
     body: "Leftovers hide in buttons, e-mails and error messages, not in headlines.",
-  },
-];
-
-const TIMELINE = ["W1", "W2", "W3", "W4", "W5", "W6", "END"];
-
-type PilotStep = {
-  tag: string;
-  active: number[];
-  title: string;
-  points: React.ReactNode[];
-  diagram?: "release" | "review";
-  proof?: React.ReactNode;
-  note?: string;
-};
-
-const PILOT_STEPS: PilotStep[] = [
-  {
-    tag: "Week 1",
-    active: [0],
-    title: "Pick the flows, get the first findings",
-    points: [
-      "We agree on your ~10 flows together: sign-up, login, pricing to checkout, your core action, invites, cancel.",
-      "The agent signs up as a stranger and walks them.",
-      "First findings with steps and screenshots in the first week.",
-    ],
-    proof: (
-      <>
-        In our latest research batch: <strong>median 1 h 41 min</strong> from starting on a new
-        product to its first filed findings (13 products timed).
-      </>
-    ),
-  },
-  {
-    tag: "Weeks 2 to 6",
-    active: [1, 2, 3, 4, 5],
-    title: "From your CI, or on demand",
-    diagram: "release",
-    points: [
-      "We run it from your CI, or on demand: you or we click one button and get the report in a few minutes.",
-      "We improve and maintain the tests for you as your product changes.",
-      "Nothing is sent to your real customers or contacts. Payments run only in a sandbox, with test cards.",
-      <>
-        You see a green run or a short list of real defects.{" "}
-        <strong>Nothing else.</strong>
-      </>,
-    ],
-  },
-  {
-    tag: "Every week",
-    active: [0, 1, 2, 3, 4, 5],
-    title: "A person reviews every failure",
-    diagram: "review",
-    points: [
-      "A red test is a question: is it the app, or is it our test? We answer it before you see it.",
-    ],
-    proof: (
-      <>
-        In our latest research batch, <strong>15 of 381 findings</strong> didn't hold up on our
-        own re-check. We closed them ourselves.
-      </>
-    ),
-    note: "From you: a test account and about an hour a week. Some sign-ups need a human step (CAPTCHA), so we'll ask for a bypass or a sandbox where needed.",
-  },
-  {
-    tag: "End of week 6",
-    active: [6],
-    title: "What you get",
-    points: [
-      "Defects with steps, a recording and one line of business impact.",
-      "Your ~10 flows, running and maintained by us. Green means they work, red means a reviewed defect.",
-      "An end-of-pilot report: what we found, what your team fixed, what's still open.",
-      "When you hire QA later, they start from running flows and evidence, not a blank page.",
-    ],
-    note: "End of week 6: the report, and you decide whether to keep going.",
-  },
-];
-
-const LIMITS: { lead: string; detail: string }[] = [
-  {
-    lead: "CAPTCHAs, bot walls and 2FA stop any unattended agent",
-    detail:
-      "We need a test bypass, a test account, or one human step. A CAPTCHA is protection, not a bug.",
-  },
-  {
-    lead: "The agent can be wrong",
-    detail:
-      "That's why a person reviews every failure. We promise evidence and review, not zero false alarms.",
-  },
-  {
-    lead: "It doesn't replace unit tests",
-    detail:
-      "Or a QA lead's judgement. It covers the thin top layer unit tests can't see: can a user sign up, pay and do the main thing in today's build?",
-  },
-  {
-    lead: "It isn't a penetration test or a legal audit",
-    detail:
-      "The security and consent findings are the basics a careful user would notice.",
-  },
-  {
-    lead: "It takes a few rounds to settle",
-    detail: "Expect the first week to include test fixes on our side.",
   },
 ];
 
@@ -740,6 +657,10 @@ function PatternChart() {
       <figcaption className="mb-4 flex flex-wrap items-baseline justify-between gap-2">
         <span className="font-bold">
           How many of the 28 products each pattern hit
+          <span className="mt-1 block text-xs font-normal text-gray-500 dark:text-gray-400">
+            Patterns 2 and 4 show the strict count; the wider count is in each
+            card.
+          </span>
         </span>
         <span className="flex items-center gap-3 text-xs text-gray-500 dark:text-gray-400">
           <span className="flex items-center gap-1.5">
@@ -782,211 +703,109 @@ function PatternChart() {
   );
 }
 
-function Timeline({ active }: { active: number[] }) {
+const BUTTON_YELLOW = `inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-solid border-primary-wopee bg-primary-wopee px-6 py-3 text-center text-base font-bold text-[#1a1124] no-underline transition ease-out hover:bg-[#ffd633] hover:text-[#1a1124] hover:no-underline motion-reduce:transition-none ${FOCUS}`;
+
+function RunBlock({
+  placement,
+  anchor,
+  as: Heading,
+  heading,
+  body,
+  dark,
+}: {
+  placement: string;
+  anchor?: string;
+  as: "h2" | "h3";
+  heading: string;
+  body?: string;
+  dark?: boolean;
+}) {
+  const [value, setValue] = useState("");
+  const [error, setError] = useState("");
+  const started = useRef(false);
+  const inputId = `run-url-${placement}`;
+  const quiet = dark ? "text-white/80" : MUTED;
+
+  const submit = (e: React.FormEvent) => {
+    e.preventDefault();
+    const raw = value.trim();
+    const clean = raw ? normalizeUrl(raw) : null;
+    if (raw && !clean) {
+      setError("Enter your website address, e.g. https://yourapp.com");
+      return;
+    }
+    setError("");
+    push("cta_start_trial", { placement, has_url: String(Boolean(clean)) });
+    window.setTimeout(() => window.location.assign(runHref(clean)), 150);
+  };
+
   return (
-    <ol
-      aria-hidden="true"
-      className="relative m-0 flex list-none items-center justify-between gap-1 pl-0"
-    >
-      <span className="absolute inset-x-2 top-1/2 h-px -translate-y-1/2 bg-gray-300 dark:bg-white/20" />
-      {TIMELINE.map((t, i) => (
-        <li
-          key={t}
-          className={`relative m-0 rounded-full border border-solid px-1.5 py-0.5 text-[10px] font-medium leading-tight tabular-nums sm:px-2 sm:text-[11px] ${
-            active.includes(i)
-              ? "border-secondary-wopee bg-secondary-wopee text-white dark:border-primary-wopee dark:bg-primary-wopee dark:text-gray-900"
-              : "border-gray-300 bg-white text-gray-500 dark:border-white/20 dark:bg-[#111827] dark:text-gray-400"
+    <div id={anchor} className="scroll-mt-24">
+      <Heading className="m-0 text-xl font-bold sm:text-2xl">{heading}</Heading>
+      {body ? (
+        <p className={`m-0 mt-2 max-w-2xl text-base leading-relaxed ${quiet}`}>
+          {body}
+        </p>
+      ) : null}
+      <form
+        action={SIGNUP_URL}
+        method="get"
+        noValidate
+        onSubmit={submit}
+        className="mt-4 flex max-w-2xl flex-col gap-3 sm:flex-row"
+      >
+        <label htmlFor={inputId} className="sr-only">
+          Your product's URL
+        </label>
+        <input
+          id={inputId}
+          name="url"
+          type="url"
+          inputMode="url"
+          autoComplete="url"
+          autoCapitalize="none"
+          spellCheck={false}
+          placeholder="https://yourapp.com"
+          value={value}
+          onChange={(e) => {
+            setValue(e.target.value);
+            if (!started.current) {
+              started.current = true;
+              push("saas_health_run_start", { placement });
+            }
+          }}
+          aria-invalid={error ? true : undefined}
+          aria-describedby={error ? `${inputId}-error` : undefined}
+          className={`${INPUT} sm:flex-1`}
+        />
+        <input type="hidden" name="prompt" value={RUN_PROMPT} />
+        <button
+          type="submit"
+          id={`cta-saas-health-run-${placement}`}
+          className={`${dark ? BUTTON_YELLOW : BUTTON_PRIMARY} w-full sm:w-auto`}
+        >
+          Run the check, free
+        </button>
+      </form>
+      {error ? (
+        <p
+          id={`${inputId}-error`}
+          role="alert"
+          className={`m-0 mt-2 text-sm font-semibold ${
+            dark ? "text-red-200" : "text-red-700 dark:text-red-300"
           }`}
         >
-          {t}
-        </li>
-      ))}
-    </ol>
-  );
-}
-
-const NODE =
-  "m-0 flex items-center justify-center rounded-lg border border-solid px-3 py-2 text-center text-xs font-semibold leading-snug sm:text-sm";
-const NODE_PLAIN =
-  "border-gray-300 bg-white text-gray-900 dark:border-white/20 dark:bg-white/[0.06] dark:text-white";
-const NODE_STRONG =
-  "border-secondary-wopee bg-secondary-wopee text-white dark:border-primary-wopee dark:bg-primary-wopee dark:text-gray-900";
-
-function Arrow({ down, inverted }: { down?: boolean; inverted?: boolean }) {
-  return (
-    <span
-      aria-hidden="true"
-      className={`flex shrink-0 items-center justify-center text-base ${
-        inverted ? "text-white/80" : "text-gray-400 dark:text-gray-400"
-      } ${down ? "h-6" : "h-6 sm:h-auto sm:w-6"}`}
-    >
-      {down ? (
-        "↓"
-      ) : (
-        <>
-          <span className="sm:hidden">↓</span>
-          <span className="hidden sm:inline">→</span>
-        </>
-      )}
-    </span>
-  );
-}
-
-function FlowRow({
-  nodes,
-  label,
-  inverted,
-}: {
-  nodes: string[];
-  label: string;
-  inverted?: boolean;
-}) {
-  const plain = inverted
-    ? "border-white/40 bg-white/10 text-white"
-    : NODE_PLAIN;
-  const strong = inverted
-    ? "border-primary-wopee bg-white/10 text-primary-wopee"
-    : NODE_STRONG;
-  return (
-    <ol
-      aria-label={label}
-      className="m-0 flex list-none flex-col items-stretch pl-0 sm:flex-row"
-    >
-      {nodes.map((n, i) => (
-        <React.Fragment key={n}>
-          {i > 0 ? (
-            <li aria-hidden="true" className="m-0 flex justify-center">
-              <Arrow inverted={inverted} />
-            </li>
-          ) : null}
-          <li
-            className={`${NODE} sm:flex-1 ${
-              i === nodes.length - 1 ? strong : plain
-            }`}
-          >
-            {n}
-          </li>
-        </React.Fragment>
-      ))}
-    </ol>
-  );
-}
-
-function ReviewDiagram() {
-  return (
-    <div
-      role="group"
-      aria-label="What happens to a red test"
-      className="flex flex-col items-stretch"
-    >
-      <div className={`${NODE} ${NODE_PLAIN}`}>
-        <span
-          aria-hidden="true"
-          className="mr-2 inline-block h-2 w-2 rounded-full bg-red-500"
-        />
-        Red test
-      </div>
-      <Arrow down />
-      <div className={`${NODE} ${NODE_PLAIN}`}>
-        A person checks the trace and video
-      </div>
-      <div aria-hidden="true" className="relative h-6">
-        <span className="absolute left-1/2 top-0 h-3 w-px bg-gray-400" />
-        <span className="absolute left-1/4 right-1/4 top-3 h-3 border-0 border-x border-t border-solid border-gray-400" />
-      </div>
-      <div className="grid grid-cols-2 gap-2">
-        <div className={`${NODE} ${NODE_STRONG}`}>
-          App defect: sent to you, with evidence
-        </div>
-        <div className={`${NODE} ${NODE_PLAIN}`}>
-          Our test: we fix it, you never hear about it
-        </div>
-      </div>
-    </div>
-  );
-}
-
-function PilotStepCard({ step, index }: { step: PilotStep; index: number }) {
-  return (
-    <li className={`${CARD} m-0 flex flex-col px-5 py-5 sm:px-6`}>
-      <div className="flex items-center gap-3">
-        <span
-          aria-hidden="true"
-          className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-secondary-wopee text-sm font-extrabold text-white dark:bg-primary-wopee dark:text-gray-900"
-        >
-          {index + 1}
-        </span>
-        <span
-          className={`text-xs font-semibold uppercase tracking-widest ${ACCENT}`}
-        >
-          {step.tag}
-        </span>
-      </div>
-      <h3 className="mb-0 mt-2 text-lg font-bold leading-snug">{step.title}</h3>
-      <div className="mt-3">
-        <Timeline active={step.active} />
-      </div>
-      {step.diagram === "release" ? (
-        <div className="mt-4">
-          <FlowRow
-            label="Your CI or one click, then the flows run, then the report in a few minutes"
-            nodes={[
-              "Your CI or one click",
-              "~10 flows run",
-              "Report in minutes",
-            ]}
-          />
-        </div>
+          {error}
+        </p>
       ) : null}
-      <ul
-        className={`m-0 mt-4 list-none space-y-2 pl-0 text-sm leading-relaxed ${MUTED}`}
-      >
-        {step.points.map((pt, i) => (
-          <li key={i} className="m-0 flex gap-2.5">
-            <span
-              aria-hidden="true"
-              className="mt-[0.55rem] h-1.5 w-1.5 shrink-0 rounded-full bg-secondary-wopee dark:bg-primary-wopee"
-            />
-            <span>{pt}</span>
-          </li>
-        ))}
-      </ul>
-      {step.diagram === "review" ? (
-        <div className="mt-4">
-          <ReviewDiagram />
-        </div>
-      ) : null}
-      {step.proof || step.note ? (
-        <div className="mt-4">
-          {step.proof ? (
-            <p className="m-0 rounded-lg bg-gray-900 px-4 py-3 text-sm leading-relaxed text-white dark:bg-black/40 [&_strong]:text-primary-wopee">
-              {step.proof}
-            </p>
-          ) : null}
-          {step.note ? (
-            <p
-              className={`m-0 rounded-lg border border-dashed border-gray-400 px-4 py-3 text-sm leading-relaxed dark:border-white/30 ${
-                step.proof ? "mt-3" : ""
-              } ${MUTED}`}
-            >
-              {step.note}
-            </p>
-          ) : null}
-        </div>
-      ) : null}
-    </li>
-  );
-}
-
-function Ctas({ cta }: { cta: string }) {
-  return (
-    <div className="flex flex-wrap justify-center gap-4">
-      <ButtonPrimary
-        href="#send-your-url"
-        label="Send me your URL"
-        id={`cta-saas-health-${cta}`}
-      />
-      <ButtonPrimaryInverted href={LINKEDIN} label="Message me on LinkedIn" />
+      <p className={`m-0 mt-3 max-w-2xl text-sm leading-relaxed ${quiet}`}>
+        Sign in with GitHub, GitLab or Google. No credit card. We read your
+        name, e-mail and avatar, not your code.
+      </p>
+      <p className={`m-0 mt-1 max-w-2xl text-sm leading-relaxed ${quiet}`}>
+        Same agent as in the study, without the second review pass, so read its
+        findings critically.
+      </p>
     </div>
   );
 }
@@ -997,42 +816,83 @@ function SendUrl() {
     <div className="mx-auto max-w-md text-left">
       <UrlCheckForm
         utm={utm}
-        fallbackHref={`/book-demo/?${utm}`}
+        fallbackHref="/book-demo/"
         fieldId="sah"
         ctaId="cta-saas-health"
         trackPrefix="saas_health"
         submitLabel="Send me your URL"
         successText="Thanks. I'll reply by e-mail with the patterns I'd check first on your product."
+        successAction={(url) => {
+          const host = url.replace(/^https?:\/\//, "").replace(/\/.*$/, "");
+          return (
+            <a
+              href={runHref(url)}
+              id="cta-saas-health-run-after-form"
+              onClick={() =>
+                push("cta_start_trial", {
+                  placement: "after-form",
+                  has_url: "true",
+                })
+              }
+              className={TEXT_LINK}
+            >
+              Don't want to wait? Run the agent on {host} now
+            </a>
+          );
+        }}
         consent="We use your e-mail only to reply about your product and one follow-up. Nothing from the check is ever posted."
         className="text-gray-900 dark:text-white"
       />
-      <p className="m-0 mt-5 text-center text-sm text-white/80">
-        Rather talk?{" "}
-        <a
-          href={LINKEDIN}
-          className="font-semibold text-primary-wopee underline underline-offset-4 hover:text-white"
-        >
-          Message me on LinkedIn
-        </a>{" "}
-        or{" "}
-        <Link
-          href={`/book-demo/?${utm}`}
-          id="cta-saas-health-closing"
-          className="font-semibold text-primary-wopee underline underline-offset-4 hover:text-white"
-        >
-          book 30 minutes
-        </Link>
-        .
-      </p>
     </div>
   );
 }
+
+function Tldr() {
+  const items = [
+    "24 of 28 products had an open defect in sign-up, registration or the trial form. 17 of them at High or Medium.",
+    "About 55% of the 363 valid findings are visible before a user logs in. No error page, no downtime: an uptime check sees a green page.",
+    "56% of findings are Low. The point is how many pile up where nobody owns the flow.",
+  ];
+  return (
+    <aside
+      id="tldr"
+      aria-label="Summary"
+      className={`${CARD} mx-auto mt-8 max-w-3xl px-6 py-5 text-left sm:px-8`}
+    >
+      <p className="m-0 text-xs font-semibold uppercase tracking-widest text-gray-500 dark:text-gray-400">
+        In short
+      </p>
+      <ul className="m-0 mt-3 list-none space-y-3 pl-0 text-base leading-relaxed">
+        {items.map((t) => (
+          <li key={t} className="m-0 flex gap-3">
+            <span
+              aria-hidden="true"
+              className="mt-[0.6rem] h-1.5 w-1.5 shrink-0 rounded-full bg-secondary-wopee dark:bg-primary-wopee"
+            />
+            <span>{t}</span>
+          </li>
+        ))}
+      </ul>
+    </aside>
+  );
+}
+
+const METHOD_BRIEF = [
+  "We picked the 28 ourselves from public event exhibitor lists of Czech and Slovak SaaS companies. It is not a random sample. We sell testing, so read this with that in mind.",
+  "An AI agent did what a new customer does on each product between 14 and 17 October 2026: read the website, signed up for the free trial, logged in and tried about 10 core flows.",
+  "We completed a sign-up on 20 of the 28. On the other 8 a CAPTCHA or another human check stopped us, there was no self-service sign-up, or we skipped it. We did not bypass any CAPTCHA or bot wall and used only free trials, public pages and our own e-mail addresses.",
+  "The 24 of 28 is broad. It includes copy and language slips on sign-up screens and problems in the first steps after sign-up. Counting only High and Medium it is 17 of 28.",
+  "Findings were re-checked on 16 and 17 October in a second pass by separate reviewer agents in fresh sessions, supervised by one person. 341 of the 363 valid findings carry a re-check note; the other 22 were checked only when filed.",
+  "363 of 381 findings are still valid (95%): 15 were our mistake and 3 looked fixed by the vendor.",
+  "We sent each company its own findings privately. By 1 December, 13 of 28 had replied. One disagreed with its findings and, when asked, did not say which ones. None of the counts on this page depend on a vendor's confirmation.",
+  "Please don't guess at names in comments. We won't confirm or deny any.",
+];
 
 export default function SaasAppHealthPage() {
   return (
     <Layout
       title="28 SaaS sign-ups, tested as strangers"
-      description="We signed up for 28 SaaS products as strangers. 24 had a defect in sign-up. Eight patterns, a checklist for this week, and how a 6-week pilot works."
+      description="We signed up for 28 Czech and Slovak SaaS products as a new user. 24 had a defect in sign-up. Numbers, eight patterns, our mistakes, the method, a checklist."
     >
       <SocialCard permalink="/saas-app-health/" />
       <Head>
@@ -1049,105 +909,53 @@ export default function SaasAppHealthPage() {
               aria-hidden="true"
               className="h-1.5 w-1.5 rounded-full bg-primary-wopee"
             />
-            SaaS app health · research batch
+            SaaS app health · October 2026 study
           </span>
           <h1 className="mx-auto mt-5 max-w-4xl text-3xl font-extrabold leading-tight sm:text-4xl lg:text-5xl">
             We signed up for 28 SaaS products as strangers.{" "}
             <span className={ACCENT}>24 had a defect in sign-up.</span>
           </h1>
           <p className="mx-auto mt-5 max-w-2xl text-xl font-semibold sm:text-2xl">
-            Your sign-up works. On the second try.
+            In 24 of the 28, something in sign-up, registration or the trial
+            form was still wrong. In 17 it was rated High or Medium.
           </p>
           <p className="mx-auto mt-4 max-w-2xl text-sm text-gray-500 dark:text-gray-400">
-            By Marcel Veselka · Published{" "}
-            <time dateTime={PUBLISHED}>19 October 2026</time> · Last updated{" "}
-            <time dateTime={UPDATED}>29 October 2026</time> · Data snapshot 19
-            October 2026 ·{" "}
+            By Marcel Veselka · data from 14 to 17 October 2026 · updated{" "}
+            <time dateTime={UPDATED}>3 December 2026</time> ·{" "}
             <a href="#method" className="underline">
               Method
             </a>{" "}
             ·{" "}
-            <a href={CSV_PATH} download className="underline">
-              Data (CSV)
+            <a
+              href={CSV_PATH}
+              download
+              onClick={() => push("saas_health_csv_download")}
+              className="underline"
+            >
+              Summary numbers (CSV)
             </a>
           </p>
-          <p
-            className={`mx-auto mt-4 max-w-2xl text-base leading-relaxed sm:text-lg ${MUTED}`}
-          >
-            In our latest research batch we did what your next customer does: started the free
-            trials of 28 SaaS products, signed up and tried the ~10 flows that
-            matter. A person re-checked the findings. One trial form failed on
-            the first submit, every time. The second try worked. None of it
-            threw an error. An uptime check sees a green page.
-          </p>
-          <div className="mt-8">
-            <Ctas cta="hero" />
-          </div>
-          <p className="mt-4 text-sm text-gray-500 dark:text-gray-400">
-            Send your URL and I'll tell you which of the eight patterns I'd
-            check first on your product. No deck.
+          <Tldr />
+          <p className="mt-5 flex flex-wrap justify-center gap-x-6 gap-y-2 text-sm">
+            <a href="#method" className={TEXT_LINK}>
+              Read the method
+            </a>
+            <a
+              href={CSV_PATH}
+              download
+              onClick={() => push("saas_health_csv_download")}
+              className={TEXT_LINK}
+            >
+              Summary numbers (CSV)
+            </a>
           </p>
         </header>
-
-        <figure className={`${CARD} mx-auto mt-12 max-w-3xl px-6 py-6 sm:px-8`}>
-          <div className="flex flex-col gap-5 sm:flex-row sm:items-start">
-            <img
-              src={require("@site/static/img/team/marcel.jpg").default}
-              alt="Marcel Veselka, founder of Wopee.io"
-              width={72}
-              height={72}
-              className="hidden h-[72px] w-[72px] shrink-0 rounded-full object-cover sm:block"
-            />
-            <blockquote className="m-0 border-0 p-0">
-              <p className="text-base leading-relaxed">
-                I'm not writing this from above. I run a small SaaS too, and
-                I've spent 20+ years in testing. For weeks our own sign-up chart
-                showed zero while people were signing up. The sign-up worked.
-                The tracking event behind it didn't. Nobody broke it. Nobody
-                owned it.
-              </p>
-              <p className="mt-3 text-lg font-bold">
-                Not careless teams. Unowned flows.
-              </p>
-              <figcaption className="mt-3 flex items-center gap-3 text-sm text-gray-500 dark:text-gray-400">
-                <img
-                  src={require("@site/static/img/team/marcel.jpg").default}
-                  alt="Marcel Veselka"
-                  width={36}
-                  height={36}
-                  className="h-9 w-9 rounded-full object-cover sm:hidden"
-                />
-                Marcel Veselka, founder of Wopee.io
-              </figcaption>
-            </blockquote>
-          </div>
-        </figure>
-
-        <aside
-          id="method-in-brief"
-          aria-label="Method in brief"
-          className={`${CARD} mx-auto mt-8 max-w-3xl scroll-mt-24 px-6 py-5 text-sm leading-relaxed sm:px-8`}
-        >
-          <p className="m-0 font-bold">Method in brief</p>
-          <p className={`m-0 mt-2 ${MUTED}`}>
-            n = 28 Czech and Slovak SaaS products, tested 14 to 17 October
-            2026. On each one, an AI agent read the website, signed up for the
-            free trial as a new user and tried about 10 core flows. A person
-            re-checked the findings on 16 and 17 October; we kept only what
-            reproduced. 363 of 381 findings held up (95%). All counts come
-            from one export taken on 19 October 2026, and no product is named.{" "}
-            <a href="#method" className="underline">
-              Full method and caveats
-            </a>
-            .
-          </p>
-        </aside>
 
         <Section
           id="numbers"
           eyebrow="The numbers"
           title="Six numbers from 28 products"
-          intro="On each product, an AI agent read the website, signed up for the free trial, logged in and tried the ~10 flows that matter most. We re-checked the findings by hand and threw out anything we couldn't reproduce or that was our mistake."
+          intro="All counts come from one export taken on 19 October 2026. How we counted is right below."
         >
           <ul className="grid list-none gap-4 pl-0 sm:grid-cols-2 lg:grid-cols-3">
             {KEY_NUMBERS.map((n, i) => (
@@ -1204,6 +1012,34 @@ export default function SaasAppHealthPage() {
               nobody is looking.
             </p>
           </figure>
+          <p className="mt-6 text-base">
+            <a
+              href="#run"
+              id="cta-saas-health-run-tldr"
+              className={TEXT_LINK}
+            >
+              Want this on your own app? Run the agent, free
+            </a>
+          </p>
+        </Section>
+
+        <Section
+          id="method-in-brief"
+          eyebrow="Method in brief"
+          title="How this was done"
+        >
+          <ul
+            className={`m-0 list-disc space-y-3 pl-5 text-base leading-relaxed ${MUTED}`}
+          >
+            {METHOD_BRIEF.map((t) => (
+              <li key={t}>{t}</li>
+            ))}
+          </ul>
+          <p className={`mt-4 text-sm ${MUTED}`}>
+            <a href="#method" className="underline">
+              Full method and caveats
+            </a>
+          </p>
         </Section>
 
         <Section
@@ -1261,16 +1097,6 @@ export default function SaasAppHealthPage() {
             <span className="text-primary-wopee">
               a stranger finds your bugs first.
             </span>
-          </p>
-          <p className="mx-auto mt-4 max-w-xl text-white/80">
-            Want to know which pattern to check first on yours?{" "}
-            <a
-              href="#send-your-url"
-              className="font-semibold text-primary-wopee underline hover:text-white"
-            >
-              Send me your URL
-            </a>
-            .
           </p>
         </section>
 
@@ -1356,54 +1182,58 @@ export default function SaasAppHealthPage() {
               </li>
             ))}
           </ol>
-        </Section>
-
-        <Section
-          id="how-it-works"
-          eyebrow="If you'd rather hand it off"
-          title="How a 6-week managed pilot works"
-          intro={
-            <>
-              <strong className="text-gray-900 dark:text-white">
-                Your ~10 critical flows, run from your CI or with one click.
-              </strong>{" "}
-              A 6-week managed pilot for SaaS teams with no QA yet. Wopee.io runs an AI
-              agent that uses your web app like a real user. It reads the
-              screen, not your code, so a renamed button doesn't break the test.
-            </>
-          }
-        >
-          <ol className="m-0 grid list-none gap-4 pl-0 md:grid-cols-2">
-            {PILOT_STEPS.map((step, i) => (
-              <PilotStepCard key={step.title} step={step} index={i} />
-            ))}
-          </ol>
-          <p className={`mt-6 max-w-3xl ${MUTED}`}>
-            Who does what, a sample report, the monthly service and how pricing
-            works:{" "}
-            <Link
-              to="/managed-testing/"
-              className="font-semibold text-secondary-wopee underline underline-offset-4 dark:text-primary-wopee"
-            >
-              managed testing, starting with a 6-week pilot
-            </Link>
-            .
-          </p>
-
-          <h3 className="mt-10 text-lg font-bold">Honest limits</h3>
-          <ul className="mt-4 grid list-none gap-3 pl-0 md:grid-cols-2">
-            {LIMITS.map((l) => (
-              <LeadCard key={l.lead} lead={l.lead} detail={l.detail} />
-            ))}
-          </ul>
+          <div className={`${CARD} mt-10 px-5 py-6 sm:px-8`}>
+            <RunBlock
+              as="h3"
+              placement="checklist"
+              anchor="run"
+              heading="Or let the agent do checks 1 to 3"
+              body="Give it your URL. It signs up as a stranger and reports what broke."
+            />
+          </div>
         </Section>
 
         <Section
           id="what-we-got-wrong"
           eyebrow="What we got wrong"
           title="Our own mistakes, with the numbers"
-          intro="I run a small SaaS too. We shipped 262 releases in six weeks. I know the “we'll test it properly after this release” feeling from the inside. Here's what went wrong during these 28 runs."
+          intro="Here's what went wrong during these 28 runs, and one thing on our own site."
         >
+          <figure className={`${CARD} m-0 mb-6 max-w-3xl px-6 py-6 sm:px-8`}>
+            <div className="flex flex-col gap-5 sm:flex-row sm:items-start">
+              <img
+                src={require("@site/static/img/team/marcel.jpg").default}
+                alt="Marcel Veselka, founder of Wopee.io"
+                width={72}
+                height={72}
+                className="hidden h-[72px] w-[72px] shrink-0 rounded-full object-cover sm:block"
+              />
+              <blockquote className="m-0 border-0 p-0">
+                <p className="text-base leading-relaxed">
+                  I run a small SaaS too, and I've spent 20+ years in testing.
+                  Our own sign-up chart read zero for at least two months while
+                  people were signing up. The sign-up worked. The event fired
+                  on a page no sign-up path used. We fixed it on 18 November. I
+                  know the “we'll test it properly after this release” feeling
+                  from the inside: we shipped 262 releases in the six weeks to
+                  early October.
+                </p>
+                <p className="mt-3 text-lg font-bold">
+                  Not careless teams. Unowned flows.
+                </p>
+                <figcaption className="mt-3 flex items-center gap-3 text-sm text-gray-500 dark:text-gray-400">
+                  <img
+                    src={require("@site/static/img/team/marcel.jpg").default}
+                    alt="Marcel Veselka"
+                    width={36}
+                    height={36}
+                    className="h-9 w-9 rounded-full object-cover sm:hidden"
+                  />
+                  Marcel Veselka, founder of Wopee.io
+                </figcaption>
+              </blockquote>
+            </div>
+          </figure>
           <ul className="grid list-none gap-3 pl-0 md:grid-cols-2">
             {WRONG.map((w) => (
               <LeadCard key={w.lead} lead={w.lead} detail={w.detail} />
@@ -1415,50 +1245,17 @@ export default function SaasAppHealthPage() {
             products timed). 21 products got their first findings in one
             evening, with agents working in parallel and one person supervising.
           </p>
+          <p className={`mt-4 max-w-3xl ${MUTED}`}>
+            <strong className="text-gray-900 dark:text-white">
+              What changed since October.
+            </strong>{" "}
+            The counts are still the 19 October snapshot; we have not re-run
+            the study. 13 of the 28 companies have replied to what we sent, one
+            disagreed, and 3 findings looked fixed by the vendor within days of
+            filing (already left out of the 363). We fixed our own sign-up chart
+            on 18 November.
+          </p>
         </Section>
-
-        <section
-          id="send-your-url"
-          className="mt-12 scroll-mt-24 rounded-2xl bg-gradient-to-br from-secondary-wopee to-[#451f6b] px-6 py-12 text-center text-white sm:mt-14"
-        >
-          <img
-            src="/img/wopee_head_1_2023-10-10-640.webp"
-            alt="Wopee.io monkey"
-            width={96}
-            height={124}
-            className="mx-auto h-16 w-auto"
-          />
-          <h2 className="mt-4 text-2xl font-bold sm:text-3xl">
-            Start here: send me your URL
-          </h2>
-          <div className="mx-auto mt-6 max-w-2xl">
-            <FlowRow
-              inverted
-              label="Your URL, then the flows we'd check first, then a 30-minute call if it fits"
-              nodes={[
-                "Your URL",
-                "The flows we'd check first",
-                "30-min call, if it fits",
-              ]}
-            />
-          </div>
-          <p className="mx-auto mt-4 max-w-2xl leading-relaxed text-white/80">
-            Send your URL below. I'll tell you which of the eight patterns I'd
-            check first on your product, and whether a pilot makes sense for
-            you. No deck. Nothing from the check is ever posted.
-          </p>
-          <div className="mt-8">
-            <SendUrl />
-          </div>
-          <p className="mt-6 text-sm">
-            <Link
-              to="/managed-testing/"
-              className="font-semibold text-white underline underline-offset-4 hover:text-primary-wopee"
-            >
-              How the 6-week pilot and monthly managed testing work
-            </Link>
-          </p>
-        </section>
 
         <Section
           id="method"
@@ -1469,10 +1266,11 @@ export default function SaasAppHealthPage() {
             className={`list-disc space-y-2 pl-5 text-sm leading-relaxed ${MUTED}`}
           >
             <li>
-              28 products from the top of a scored list of Czech and Slovak
-              software companies, tested between 14 and 17 October 2026. Not a
-              random sample of SaaS. Almost all are bilingual, which inflates
-              the mixed-language numbers.
+              We tested 28 products between 14 and 17 October 2026: 27 marketing
+              websites (one was blocked), 28 sign-up and app tours, and the full
+              10-flow app suite on 25 products, 5 of them on public surfaces
+              only. Almost all are bilingual, which inflates the mixed-language
+              numbers.
             </li>
             <li>
               Free or trial plans and public pages only, as any new user would.
@@ -1480,16 +1278,21 @@ export default function SaasAppHealthPage() {
               beyond what a normal sign-up shows.
             </li>
             <li>
-              Findings re-checked by a person on 16 and 17 October (341 of the
-              363 valid ones carry a re-check note). Of 381 filed, 15 were
-              closed as our mistake and 3 as apparently fixed by the vendor,
-              which leaves 363 valid. All counts come from one export taken on
-              19 October 2026.
+              Of 381 findings filed, 15 were closed as our mistake and 3 as
+              apparently fixed by the vendor, which leaves 363 valid. All counts
+              come from one export taken on 19 October 2026.
             </li>
             <li>
-              Severity and categories are ours. No vendor had confirmed any
-              finding by 19 October. Consent findings describe network behaviour
-              only and aren't a legal opinion.
+              Severity and validity are ours. “Valid” means it reproduced in our
+              own re-check. High means it blocks or misleads a user in a key
+              flow, or exposes data or tracking. Low means cosmetic or copy. 56%
+              of valid findings are Low.
+            </li>
+            <li>
+              Categories are ours: each finding has one primary category,
+              assigned from its title by keyword rules plus 68 manual decisions,
+              so counts per category could move by a few. Consent findings
+              describe network behaviour only and aren't a legal opinion.
             </li>
             <li>
               We don't publish product names, screenshots of tested apps, quoted
@@ -1504,20 +1307,100 @@ export default function SaasAppHealthPage() {
           >
             <p className="m-0 font-bold">Data and citation</p>
             <p className={`m-0 mt-2 ${MUTED}`}>
-              <a href={CSV_PATH} download className="font-semibold underline">
-                Download the numbers as CSV
+              <a
+                href={CSV_PATH}
+                download
+                onClick={() => push("saas_health_csv_download")}
+                className="font-semibold underline"
+              >
+                Download the summary numbers (CSV)
               </a>{" "}
-              (the report's figures, one row each, with the anchor id that
-              links to it on this page, such as{" "}
+              (the figures shown on this page, one row each, with the anchor id
+              that links to it, such as{" "}
               <a href="#signup-defects" className="underline">
                 #signup-defects
               </a>
-              ). Products are not named, exactly as on this page.
+              ). There is no per-finding file, and products are not named.
             </p>
             <p className={`m-0 mt-3 ${MUTED}`}>How to cite:</p>
             <p className="m-0 mt-1 font-mono text-xs break-words">{CITE}</p>
           </div>
         </Section>
+
+        <Section id="how-it-works" title="If you'd rather hand it off">
+          <p className={`m-0 max-w-3xl text-base leading-relaxed ${MUTED}`}>
+            If you'd rather hand it off: we run your ~10 critical flows from
+            your CI or on demand for six weeks, and a person reviews every
+            failure before you see it. How it works:{" "}
+            <Link
+              to="/managed-testing/"
+              onClick={() => track("managed-testing")}
+              className="font-semibold text-secondary-wopee underline underline-offset-4 dark:text-primary-wopee"
+            >
+              managed testing, starting with a 6-week pilot
+            </Link>
+            .
+          </p>
+        </Section>
+
+        <section
+          id="closing"
+          className="mt-12 scroll-mt-24 rounded-2xl bg-gradient-to-br from-secondary-wopee to-[#451f6b] px-6 py-12 text-white sm:mt-14"
+        >
+          <div className="mx-auto max-w-2xl">
+            <img
+              src="/img/wopee_head_1_2023-10-10-640.webp"
+              alt="Wopee.io monkey"
+              width={96}
+              height={124}
+              className="h-16 w-auto"
+            />
+            <div className="mt-4">
+              <RunBlock
+                dark
+                as="h2"
+                placement="closing"
+                heading="Run the agent on your own sign-up"
+              />
+            </div>
+          </div>
+          <div
+            id="send-your-url"
+            className="mx-auto mt-10 max-w-2xl scroll-mt-24 border-0 border-t border-solid border-white/20 pt-10"
+          >
+            <h3 className="m-0 text-xl font-bold">
+              Rather have a person look first?
+            </h3>
+            <p className="m-0 mt-2 max-w-xl leading-relaxed text-white/80">
+              Send your URL below. I'll tell you which of the eight patterns I'd
+              check first on your product. No deck. Nothing from the check is
+              ever posted.
+            </p>
+            <div className="mt-6">
+              <SendUrl />
+            </div>
+            <p className="m-0 mt-8 text-sm text-white/80">
+              Rather talk?{" "}
+              <a
+                href={LINKEDIN}
+                onClick={() => track("linkedin-closing")}
+                className="font-semibold text-primary-wopee underline underline-offset-4 hover:text-white"
+              >
+                Message me on LinkedIn
+              </a>{" "}
+              or{" "}
+              <Link
+                href="/book-demo/"
+                id="cta-saas-health-closing"
+                onClick={() => track("book-call")}
+                className="font-semibold text-primary-wopee underline underline-offset-4 hover:text-white"
+              >
+                book 30 minutes
+              </Link>
+              .
+            </p>
+          </div>
+        </section>
       </main>
     </Layout>
   );
