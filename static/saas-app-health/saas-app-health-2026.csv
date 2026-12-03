@@ -1,7 +1,7 @@
 id,section,metric,value,of,percent,notes
 products-tested,numbers,Products tested (website + sign-up + app),28,,,"Czech and Slovak SaaS companies we picked ourselves from public lists, as possible customers; not a random sample, and we sell testing"
 findings-filed,numbers,Findings filed,381,,,
-valid-findings,numbers,Findings still valid after our re-check,363,381,95,
+valid-findings,numbers,Findings still valid, not closed by us,363,381,95,
 closed-our-mistake,method,Findings closed as our mistake or not reproducible,15,381,4,
 closed-looked-fixed,method,Findings closed because they looked fixed by the vendor within about 3 days,3,381,,
 rechecked-findings,method,Valid findings carrying a re-check note,341,363,,"Re-checked on 16 and 17 October 2026 by separate reviewer agents in fresh sessions, supervised by one person; the other 22 were checked only when filed"

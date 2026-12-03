@@ -12,16 +12,18 @@ const CARD_DARK = "rounded-2xl border border-solid border-white/10 bg-white/[0.0
 const MUTED_DARK = "text-gray-300";
 export const FOCUS =
   "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary-wopee dark:focus-visible:outline-primary-wopee";
+export const FOCUS_DARK =
+  "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-wopee";
 export const BUTTON_PRIMARY = `font-[inherit] inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-solid px-6 py-3 text-center text-base font-bold no-underline transition ease-out hover:no-underline motion-reduce:transition-none border-secondary-wopee bg-secondary-wopee text-white hover:bg-[#5e2786] hover:text-white dark:border-primary-wopee dark:bg-primary-wopee dark:text-[#1a1124] dark:hover:bg-[#ffd633] dark:hover:text-[#1a1124] ${FOCUS}`;
 export const TEXT_LINK = `rounded-sm font-semibold underline decoration-1 underline-offset-4 ${ACCENT} ${FOCUS}`;
 const OUTLINE =
   "inline-flex min-h-12 items-center justify-center gap-2 font-[inherit] rounded-lg border border-solid bg-transparent px-6 py-3 text-center text-base font-bold no-underline transition ease-out hover:no-underline motion-reduce:transition-none";
 const BUTTON_OUTLINE = `${OUTLINE} border-gray-900/30 text-gray-900 hover:border-gray-900 hover:bg-gray-900/5 hover:text-gray-900 dark:border-white/30 dark:text-white dark:hover:border-white dark:hover:bg-white/10 dark:hover:text-white ${FOCUS}`;
-const BUTTON_OUTLINE_DARK = `${OUTLINE} border-white/30 text-white hover:border-white hover:bg-white/10 hover:text-white ${FOCUS}`;
-const LINK_DARK = `rounded-sm font-semibold text-primary-wopee underline decoration-1 underline-offset-4 hover:text-primary-wopee ${FOCUS}`;
-export const INPUT =
-  "block min-h-12 w-full font-[inherit] rounded-lg border border-solid border-gray-300 bg-white px-4 text-base text-gray-900 placeholder:text-gray-500 dark:border-white/20 dark:bg-white/[0.06] dark:text-white dark:placeholder:text-gray-400 " +
-  FOCUS;
+const BUTTON_OUTLINE_DARK = `${OUTLINE} border-white/30 text-white hover:border-white hover:bg-white/10 hover:text-white ${FOCUS_DARK}`;
+const LINK_DARK = `rounded-sm font-semibold text-primary-wopee underline decoration-1 underline-offset-4 hover:text-primary-wopee ${FOCUS_DARK}`;
+export const INPUT_BASE =
+  "block min-h-12 w-full font-[inherit] rounded-lg border border-solid border-gray-300 bg-white px-4 text-base text-gray-900 placeholder:text-gray-500 dark:border-white/20 dark:bg-white/[0.06] dark:text-white dark:placeholder:text-gray-400";
+export const INPUT = `${INPUT_BASE} ${FOCUS}`;
 
 const FREE_MAIL =
   /@(gmail|googlemail|yahoo|hotmail|outlook|live|icloud|me|aol|proton|protonmail|gmx|seznam|centrum|azet|post)\./i;
@@ -242,7 +244,7 @@ export default function UrlCheckForm({
             onChange={(e) => setUrl(e.target.value)}
             aria-invalid={fieldError ? true : undefined}
             aria-describedby={fieldError ? errorId : undefined}
-            className={INPUT}
+            className={dark ? `${INPUT_BASE} ${FOCUS_DARK}` : INPUT}
           />
           {fieldError ? (
             <p
@@ -295,7 +297,7 @@ export default function UrlCheckForm({
             onChange={(e) => setEmail(e.target.value)}
             aria-invalid={fieldError ? true : undefined}
             aria-describedby={fieldError ? `${errorId} ${hintId}` : hintId}
-            className={INPUT}
+            className={dark ? `${INPUT_BASE} ${FOCUS_DARK}` : INPUT}
           />
           {fieldError ? (
             <p

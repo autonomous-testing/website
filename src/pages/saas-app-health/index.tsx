@@ -5,7 +5,7 @@ import Layout from "@theme/Layout";
 import Head from "@docusaurus/Head";
 import UrlCheckForm, {
   FOCUS,
-  INPUT,
+  INPUT_BASE,
   TEXT_LINK,
   normalizeUrl,
 } from "@site/src/components/hub-spot/UrlCheckForm";
@@ -78,6 +78,7 @@ const KEY_NUMBERS: {
       "had at least one open finding in sign-up, registration or the trial form, from a failed first submit down to a copy slip. 17 of them at High or Medium.",
     viz: {
       total: 28,
+      bracket: { upTo: 2, label: "24 with an open defect" },
       segments: [
         { value: 17, tone: "strong", label: "17 at High or Medium" },
         {
@@ -140,7 +141,7 @@ const FACTS: { id: string; figure: string; label: string }[] = [
   {
     id: "valid-findings",
     figure: "363 of 381",
-    label: "still valid after our re‑check (95%)",
+    label: "still valid, not closed by us (95%)",
   },
   {
     id: "median-findings",
@@ -385,7 +386,11 @@ const CHECKS: { title: string; body: React.ReactNode }[] = [
     title: "Crawl your links",
     body: (
       <>
-        <code className={CMD}>npx linkinator https://your-site.com --recurse</code>
+        <code className={CMD}>
+          npx linkinator{" "}
+          <span className="whitespace-nowrap">https://your-site.com</span>{" "}
+          <span className="whitespace-nowrap">--recurse</span>
+        </code>
         Then click every call-to-action at the end of your product tour by hand.
       </>
     ),
@@ -394,8 +399,10 @@ const CHECKS: { title: string; body: React.ReactNode }[] = [
     title: "Run a quick accessibility pass on sign-up and pricing",
     body: (
       <code className={CMD}>
-        npx lighthouse https://your-site.com/signup
-        --only-categories=accessibility --view
+        npx lighthouse{" "}
+        <span className="whitespace-nowrap">https://your-site.com/signup</span>{" "}
+        <span className="whitespace-nowrap">--only-categories=accessibility</span>{" "}
+        --view
       </code>
     ),
   },
@@ -691,7 +698,7 @@ function PatternChart() {
           <li
             key={p.title}
             id={p.chartId}
-            className="grid scroll-mt-24 grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1.5 lg:grid-cols-[16rem_minmax(0,1fr)_5.5rem]"
+            className="grid scroll-mt-24 grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1.5 lg:grid-cols-[16rem_minmax(0,1fr)_6rem]"
           >
             <a
               href={`#pattern-${i + 1}`}
@@ -735,8 +742,10 @@ function PatternChart() {
   );
 }
 
-const BUTTON_YELLOW = `font-[inherit] inline-flex min-h-12 items-center justify-center gap-2 rounded-lg border border-solid border-primary-wopee bg-primary-wopee px-6 py-3 text-center text-base font-bold text-gray-900 no-underline transition ease-out hover:bg-[#ffd633] hover:text-gray-900 hover:no-underline motion-reduce:transition-none ${FOCUS}`;
-const LINK_DARK = `rounded-sm font-semibold text-primary-wopee underline decoration-1 underline-offset-4 hover:text-primary-wopee ${FOCUS}`;
+const FOCUS_ON_INK =
+  "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-wopee";
+const BUTTON_YELLOW = `font-[inherit] inline-flex min-h-12 items-center justify-center gap-2 rounded-lg border border-solid border-primary-wopee bg-primary-wopee px-6 py-3 text-center text-base font-bold text-gray-900 no-underline transition ease-out hover:bg-[#ffd633] hover:text-gray-900 hover:no-underline motion-reduce:transition-none ${FOCUS_ON_INK}`;
+const LINK_DARK = `rounded-sm font-semibold text-primary-wopee underline decoration-1 underline-offset-4 hover:text-primary-wopee ${FOCUS_ON_INK}`;
 
 function RunBlock() {
   const placement = "closing";
@@ -835,7 +844,7 @@ function RunBlock() {
           }}
           aria-invalid={error ? true : undefined}
           aria-describedby={error ? "run-url-error" : undefined}
-          className={`${INPUT} sm:flex-1`}
+          className={`${INPUT_BASE} ${FOCUS_ON_INK} sm:flex-1`}
         />
         <input type="hidden" name="prompt" value={RUN_PROMPT} />
         <button
@@ -975,9 +984,9 @@ function SendUrl({ initialUrl }: { initialUrl: string }) {
 
 function Tldr() {
   const items = [
-    "56% of findings are Low. The point is how many pile up where nobody owns the flow.",
+    "56% of valid findings are Low. The point is how many pile up where nobody owns the flow.",
     "10 of 28 fired ad or analytics tags without consent, and about 10 of 28 showed a price that didn't match what you pay.",
-    "About 55% of the 363 valid findings are visible before a user logs in. No error page, no downtime: an uptime check sees a green page.",
+    "About 55% of the 363 valid findings are visible before a user logs in. Most of it never crashes: an uptime check sees a green page.",
   ];
   return (
     <aside
@@ -1025,7 +1034,7 @@ const METHOD_FULL: { lead: string; text: React.ReactNode }[] = [
   },
   {
     lead: "Access.",
-    text: "Free or trial plans and public pages only, as any new user would. No paid tiers, real customer data, load tests or security probing beyond what a normal sign-up shows. We completed a sign-up on 20 of the 28. On a few products a check against automated agents blocked the agent's headless browser, so it ran in a normal, visible browser, where the check passed on its own. On one product a person completed the sign-up by hand. We used no CAPTCHA-solving service, and only free trials, public pages and our own e-mail addresses. We signed up under our own name and company, no fake identities.",
+    text: "Free or trial plans and public pages only, as any new user would. No paid tiers, real customer data, load tests or security probing beyond what a normal sign-up shows. We completed a sign-up on 20 of the 28. On the other 8, a CAPTCHA or another human check stopped us, there was no self-service sign-up, or we skipped it. On a few products a check against automated agents blocked the agent's headless browser, so it ran in a normal, visible browser, where the check passed on its own. On one product a person completed the sign-up by hand. We used no CAPTCHA-solving service, and only free trials, public pages and our own e-mail addresses. We signed up under our own name and company, no fake identities.",
   },
   {
     lead: "Counting.",
@@ -1137,7 +1146,11 @@ export default function SaasAppHealthPage() {
             got through sign-up on 20 of the 28.
           </p>
           <p className="m-0 mt-4 text-sm text-gray-500 dark:text-gray-400">
-            By Marcel Veselka · data from 14 to 17 October 2026
+            By{" "}
+            <Link to="/marcel/" className={TEXT_LINK}>
+              Marcel Veselka
+            </Link>
+            , founder of Wopee.io · data from 14 to 17 October 2026
             <span className="hidden sm:inline"> · </span>
             <span className="block sm:inline">
               updated <time dateTime={UPDATED}>3 December 2026</time>
@@ -1375,9 +1388,9 @@ export default function SaasAppHealthPage() {
         <Section
           id="checklist"
           title="What you can do this week"
-          intro="Each item takes under an hour. Do 1, 2 and 3 before every release and you catch the most common patterns in this study."
+          intro="Each item takes under an hour. Do 1, 2 and 3 before every release: the list, then the front door and the price, patterns 1 and 2."
         >
-          <ol className="m-0 list-decimal pl-6 text-base leading-relaxed marker:font-bold marker:text-gray-500 dark:marker:text-primary-wopee lg:columns-2 lg:gap-x-12 [&>li]:mb-6 [&>li]:break-inside-avoid">
+          <ol className="m-0 list-decimal pl-8 text-base leading-relaxed marker:font-bold marker:text-gray-500 dark:marker:text-primary-wopee lg:columns-2 lg:gap-x-12 [&>li]:mb-6 [&>li]:break-inside-avoid">
             <li className={`${PROSE} pl-2`}>
               <strong className="text-gray-900 dark:text-white">
                 Write down your 10 critical flows
