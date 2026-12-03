@@ -12,7 +12,7 @@ signup-defects,numbers,Products with an open finding in sign-up registration or 
 signup-high-medium,numbers,Products with a High or Medium defect in sign-up registration or the trial form,17,28,,"The strict count"
 pricing-mismatch,numbers,Products showing a price or saving that didn't match what you're charged or get,10,28,,"A judgment call: between 9 and 11 depending on borderline cases"
 pricing-number-defect,numbers,Products with a pricing or number defect of any kind,19,28,,
-consent-tags,numbers,Products firing ad or analytics tags without consent,10,28,,"Before the cookie banner was answered or after Reject all; observed network behaviour, not a legal opinion"
+consent-tags,numbers,Products firing ad or analytics tags without consent,10,28,,"Before the cookie banner was answered or after the visitor declined; observed network behaviour, not a legal opinion"
 account-enumeration,numbers,Products revealing to a stranger whether an e-mail address has an account,12,28,,"On login, sign-up or password reset"
 before-login-findings,numbers,Valid findings visible before the user logs in,200,363,55,"110 on the public website and 90 on sign-up, login and reset screens; the page rounds to about 55%"
 public-website-findings,numbers,Valid findings on the public website,110,363,,
@@ -38,5 +38,4 @@ language-or-typo,patterns,Products with a language leftover or a typo,25,28,,
 first-round-passed,method,Flows passed in the first round on the 18 products with a full first round,101,180,56,
 second-round-passed,method,Flows passed after we fixed our own tests and test data,123,180,68,"20 of the 22 extra passes came from fixing our side"
 median-time-to-first-findings,method,Median time from starting on a product to its first filed findings,101,,,"1 hour 41 minutes (101 minutes); 13 products timed"
-first-findings-one-evening,method,Products whose first findings were filed in one evening,21,28,,"Between 22:17 and 01:10, agents working in parallel and one person supervising"
 vendor-replies,method,Companies that had replied in writing to our private message (a sales outreach, most with a short video of two findings) by 1 December 2026,13,28,,"Most declined the offer or said not now; one said most of its findings were wrong and did not say which; no count on this page depends on a vendor's confirmation"
