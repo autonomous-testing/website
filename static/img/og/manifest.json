@@ -728,10 +728,10 @@
     "hash": "5d737acff515e860"
   },
   "/saas-app-health/": {
-    "image": "/img/og/pages/saas-app-health.png?v=3bd3d5ad",
+    "image": "/img/og/pages/saas-app-health.png?v=dfcb653a",
     "width": 1200,
     "height": 630,
-    "alt": "24 of 28 had a defect",
-    "hash": "3bd3d5ad30c600a4"
+    "alt": "An AI agent tried to sign up for 28 SaaS products. 24 of 28 had a defect in sign-up.",
+    "hash": "dfcb653a21310a79"
   }
 }

@@ -43,9 +43,10 @@
     "id": "saas-app-health",
     "permalink": "/saas-app-health/",
     "kicker": "RESEARCH",
-    "title": "28 SaaS sign-ups, tested as strangers",
+    "title": "An AI agent tried to sign up for 28 SaaS products",
     "punchline": "24 of 28 had a defect",
-    "description": "24 of 28 had a defect in sign-up. Eight patterns, and a checklist you can run this week."
+    "description": "An AI agent tried to sign up for 28 Czech and Slovak SaaS products as a new user. 24 had a defect in sign-up.",
+    "alt": "An AI agent tried to sign up for 28 SaaS products. 24 of 28 had a defect in sign-up."
   },
   {
     "id": "managed-testing",

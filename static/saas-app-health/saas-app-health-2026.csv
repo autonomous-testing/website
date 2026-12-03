@@ -21,7 +21,7 @@ core-flows-passed,numbers,Core app flows that passed,183,250,73,
 core-flows-not-green,numbers,Core app flows that were not green,67,250,,"10 flows on each of 25 products"
 core-flows-real-defect,numbers,Not-green core flows that failed on a real defect in the app,60,67,,
 core-flows-our-expectation,numbers,Not-green core flows that failed on our own wrong expectation,1,67,,
-core-flows-could-not-run,numbers,Not-green core flows that couldn't run,6,67,,"A bot wall, a missing account type or a refused plan change"
+core-flows-could-not-run,numbers,Not-green core flows that couldn't run,6,67,,"An agent wall, a missing account type or a refused plan change"
 severity-high,severity,Valid findings rated High,37,363,10,"13 of the 37 are about cookie consent or privacy"
 severity-medium,severity,Valid findings rated Medium,124,363,34,
 severity-low,severity,Valid findings rated Low,202,363,56,
