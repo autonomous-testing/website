@@ -129,7 +129,7 @@ const KEY_NUMBERS: {
 ];
 
 const SEVERITY: Seg[] = [
-  { value: 37, tone: "strong", label: "37 High (10%)" },
+  { value: 37, tone: "strong", label: "37 High (10%)", text: "37" },
   { value: 124, tone: "mid", label: "124 Medium (34%)" },
   { value: 202, tone: "light", label: "202 Low (56%)" },
 ];
@@ -140,7 +140,7 @@ const FACTS: { id: string; figure: string; label: string }[] = [
   {
     id: "valid-findings",
     figure: "363 of 381",
-    label: "still valid after our re-check (95%)",
+    label: "still valid after our re‑check (95%)",
   },
   {
     id: "median-findings",
@@ -233,6 +233,7 @@ const PATTERNS: {
   title: string;
   chartId?: string;
   products: number;
+  approx?: boolean;
   short: string;
   seen: string;
   saw: string;
@@ -251,8 +252,9 @@ const PATTERNS: {
     title: "The price on the page is not the price you pay",
     chartId: "pricing-mismatch",
     products: 10,
+    approx: true,
     short: "The price on the page is not the price you pay",
-    seen: "About 10 of 28 products · 19 of 28 with a pricing or number defect",
+    seen: "About 10 of 28 products (a judgment call: between 9 and 11, depending on the borderline cases) · 19 of 28 with a pricing or number defect",
     saw: "Two different products advertised “save 20%” on yearly billing. On both, the real saving was 16.7%.",
     blind:
       "Pricing lives in three places: the marketing site, the billing provider and the app. Nobody compares them after a price change.",
@@ -373,7 +375,7 @@ const CHECKS: { title: string; body: React.ReactNode }[] = [
   },
   {
     title: "Open DevTools before you touch the cookie banner",
-    body: "In the Network tab, filter by your ad and analytics domains. Load the page, click “Reject all” and reload. Anything that sets a cookie or fires an ad tag is a finding. (Cookieless consent-mode pings, which our own site sends, are a separate question.)",
+    body: "In the Network tab, filter by your ad and analytics domains. Load the page, click “Reject all” and reload. Anything that sets a cookie or fires an ad or analytics tag is a finding. Loading the tag manager or the consent tool itself is not.",
   },
   {
     title: "Ask your login screens who exists",
@@ -445,8 +447,7 @@ const WRONG: { lead: string; detail: string }[] = [
 ];
 
 const CARD =
-  "rounded-2xl border border-solid border-gray-200 bg-gray-50 dark:border-white/10 dark:bg-white/[0.04]";
-const ACCENT = "text-secondary-wopee dark:text-primary-wopee";
+  "rounded-2xl border border-solid border-gray-900/10 bg-white shadow-[0_24px_50px_rgba(76,29,149,0.14)] dark:border-white/10 dark:bg-white/[0.04] dark:shadow-none";
 const MUTED = "text-gray-600 dark:text-gray-300";
 const LABEL = "text-gray-500 dark:text-primary-wopee";
 const PROSE = "max-w-[68ch]";
@@ -680,6 +681,9 @@ function PatternChart() {
           <span className="flex items-center gap-1.5">
             <Swatch tone="empty" round /> not seen
           </span>
+          <span className="flex items-center gap-1.5">
+            <Swatch tone="dashed" round /> not testable
+          </span>
         </span>
       </figcaption>
       <ol className="m-0 grid list-none gap-3 pl-0">
@@ -687,7 +691,7 @@ function PatternChart() {
           <li
             key={p.title}
             id={p.chartId}
-            className="grid scroll-mt-24 grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1.5 lg:grid-cols-[16rem_minmax(0,1fr)_3rem]"
+            className="grid scroll-mt-24 grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1.5 lg:grid-cols-[16rem_minmax(0,1fr)_5.5rem]"
           >
             <a
               href={`#pattern-${i + 1}`}
@@ -698,14 +702,30 @@ function PatternChart() {
               </span>
               {p.short}
             </a>
-            <span className="text-right text-sm font-bold tabular-nums lg:order-last">
+            <span className="whitespace-nowrap text-right text-sm font-bold tabular-nums lg:order-last">
+              {p.approx ? "about " : ""}
               {p.products}/28
             </span>
             <div className="col-span-2 min-w-0 lg:col-span-1">
               <DotGrid
                 legend={false}
-                ariaLabel={`${p.products} of 28 products`}
-                layers={[{ count: p.products, tone: "strong", label: p.short }]}
+                ariaLabel={
+                  i === 0
+                    ? `${p.products} of 28 products; the other 4 had no sign-up we could use or test`
+                    : `${p.approx ? "About " : ""}${p.products} of 28 products`
+                }
+                layers={[
+                  { count: p.products, tone: "strong", label: p.short },
+                  ...(i === 0
+                    ? [
+                        {
+                          count: 28 - p.products,
+                          tone: "dashed" as Tone,
+                          label: "no sign-up we could use or test",
+                        },
+                      ]
+                    : []),
+                ]}
               />
             </div>
           </li>
@@ -715,7 +735,7 @@ function PatternChart() {
   );
 }
 
-const BUTTON_YELLOW = `inline-flex min-h-12 items-center justify-center gap-2 rounded-lg border border-solid border-primary-wopee bg-primary-wopee px-6 py-3 text-center text-base font-bold text-gray-900 no-underline transition ease-out hover:bg-[#ffd633] hover:text-gray-900 hover:no-underline motion-reduce:transition-none ${FOCUS}`;
+const BUTTON_YELLOW = `font-[inherit] inline-flex min-h-12 items-center justify-center gap-2 rounded-lg border border-solid border-primary-wopee bg-primary-wopee px-6 py-3 text-center text-base font-bold text-gray-900 no-underline transition ease-out hover:bg-[#ffd633] hover:text-gray-900 hover:no-underline motion-reduce:transition-none ${FOCUS}`;
 const LINK_DARK = `rounded-sm font-semibold text-primary-wopee underline decoration-1 underline-offset-4 hover:text-primary-wopee ${FOCUS}`;
 
 function RunBlock() {
@@ -848,21 +868,31 @@ function RunBlock() {
         </code>
       </div>
 
-      <div id="send-your-url" className="mt-6 max-w-md scroll-mt-24">
+      <div id="send-your-url" className="mt-6 max-w-2xl scroll-mt-24">
         {reveal === null ? (
           <button
             type="button"
-            aria-expanded={false}
             onClick={() => {
               setReveal(value.trim());
+              window.requestAnimationFrame(() =>
+                document.getElementById("sah-url")?.focus(),
+              );
               push("saas_health_cta", { cta: "send-url-reveal" });
             }}
-            className={`cursor-pointer border-0 bg-transparent p-0 py-2 text-left text-base ${LINK_DARK}`}
+            className={`cursor-pointer border-0 bg-transparent p-0 py-2 text-left font-[inherit] text-base ${LINK_DARK}`}
           >
             Rather have a person look first? Send me your URL instead
           </button>
         ) : (
-          <SendUrl initialUrl={reveal} />
+          <>
+            <p className="m-0 mb-3 text-sm leading-relaxed text-gray-300">
+              Send your URL below. I'll tell you which of the eight patterns I'd
+              check first on your product.
+            </p>
+            <div className="max-w-md">
+              <SendUrl initialUrl={reveal} />
+            </div>
+          </>
         )}
       </div>
 
@@ -1042,9 +1072,12 @@ const TOC: { href: string; label: string }[] = [
 function useNavbarRunCta() {
   useEffect(() => {
     const onClick = (e: MouseEvent) => {
-      const a = (e.target as Element | null)?.closest?.("a");
-      if (!a || !a.closest(".navbar")) return;
-      if (a.textContent?.trim() !== "Start for free") return;
+      if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey)
+        return;
+      const a = (e.target as Element | null)?.closest?.(
+        '.navbar a[href^="https://cmd.wopee.io/signup"]',
+      );
+      if (!a) return;
       e.preventDefault();
       e.stopPropagation();
       track("navbar");
@@ -1090,15 +1123,18 @@ export default function SaasAppHealthPage() {
           </p>
           <h1 className="m-0 mt-4 text-[40px] font-bold leading-[1.05] tracking-tight text-gray-900 dark:text-white lg:text-[56px]">
             We tried to sign up for 28 SaaS products as strangers.{" "}
-            <span className={MARKER}>24 had a defect in sign-up.</span>
+            <span className={MARKER}>
+              24 had a defect in{" "}
+              <span className="whitespace-nowrap">sign-up.</span>
+            </span>
           </h1>
           <p
             className={`m-0 mt-6 text-lg font-normal leading-relaxed sm:text-xl ${MUTED}`}
           >
             An AI agent, 28 Czech and Slovak SaaS products, 14 to 17 October
-            2026. Something in sign-up, registration or the trial form was wrong
-            when we checked; in 17 of them it was rated High or Medium. We got
-            through sign-up on 20 of the 28.
+            2026. The 24 counts anything wrong in sign-up, registration or the
+            trial form when we checked; in 17 it was rated High or Medium. We
+            got through sign-up on 20 of the 28.
           </p>
           <p className="m-0 mt-4 text-sm text-gray-500 dark:text-gray-400">
             By Marcel Veselka · data from 14 to 17 October 2026
@@ -1419,7 +1455,7 @@ export default function SaasAppHealthPage() {
               let the agent sign up as a stranger for you
             </a>
             : it walks your sign-up and core flows like a new visitor. The
-            pricing maths, the consent check and the link crawl are still yours.
+            pricing math, the consent check and the link crawl are still yours.
           </p>
         </Section>
 
