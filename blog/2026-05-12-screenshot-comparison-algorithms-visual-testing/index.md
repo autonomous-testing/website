@@ -2,8 +2,8 @@
 slug: screenshot-comparison-algorithms-visual-testing
 title: "Screenshot Comparison Algorithms: A Visual Testing Guide"
 og_punchline: "How screenshot diffs work"
-title_meta: "Screenshot Comparison Algorithms Explained"
-description: "How pixelmatch, SSIM, pHash, ODiff, and AI diffing actually compare screenshots, with benchmarks and when each is the right choice for visual testing."
+title_meta: "Screenshot Comparison: pixelmatch, SSIM, ODiff"
+description: "How screenshot comparison algorithms work: pixelmatch (28 ms), SSIM (85 ms), pHash, ODiff and AI diffing, their false positives and when to use each."
 tags: [visual-regression-testing, screenshot-testing, playwright, pixelmatch, ssim, odiff]
 authors: marcel
 image: ./images/01-algorithm-speed-comparison.png

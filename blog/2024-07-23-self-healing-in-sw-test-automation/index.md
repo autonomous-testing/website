@@ -2,7 +2,8 @@
 slug: self-healing-in-sw-test-automation
 title: "Self-Healing Test Automation: How It Works (2026)"
 og_punchline: "How self-healing works"
-description: "Self-healing test automation auto-repairs broken selectors when your UI changes, cutting maintenance up to 80%. How it works + top tools compared."
+title_meta: "Self-Healing Test Automation Tools: How They Work"
+description: "Self-healing test automation fixes broken locators when your UI changes. How it works, where it breaks, and Wopee.io, Healenium, Testim and mabl compared."
 authors: marcel
 tags: [automation, self-healing, ai, machine-learning, ci-cd, reliability]
 image: ./self-healing-explained.jpg
