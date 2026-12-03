@@ -2,7 +2,7 @@
 slug: ultimate-guide-to-visual-testing
 title: "Visual Testing: The Complete Guide (2026)"
 og_punchline: "Visual testing, explained"
-description: "How visual regression testing works, when it earns its place, and which tools (Playwright, Percy, Applitools, Wopee.io) fit your CI pipeline."
+description: "Visual testing compares screenshots to approved baselines to catch UI bugs functional tests miss. How it works, 4 diff engines and the 2026 tools compared."
 authors: marcel
 tags: [visual testing, test automation, visual regression testing]
 image: ./visual-bugs.webp
