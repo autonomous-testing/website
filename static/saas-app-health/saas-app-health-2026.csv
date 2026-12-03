@@ -26,7 +26,7 @@ severity-high,severity,Valid findings rated High,37,363,10,"13 of the 37 are abo
 severity-medium,severity,Valid findings rated Medium,124,363,34,
 severity-low,severity,Valid findings rated Low,202,363,56,
 pattern-pricing-findings,patterns,Pricing and number findings,45,363,,"Across 19 products; 12 of them High"
-pattern-consent-findings,patterns,Privacy and consent findings,18,363,,"Across 10 products; 13 of them High"
+pattern-consent-findings,patterns,Privacy and consent findings,18,363,,"13 of them High"
 pattern-account-security-findings,patterns,Account-security findings,21,363,,"Across 15 products"
 pattern-silent-errors-findings,patterns,Silent or unclear error findings,22,363,,"Across 14 products"
 pattern-onboarding-findings,patterns,Onboarding dead-end and empty-trial findings,21,363,,"Across 13 products; 3 of them High"
@@ -39,4 +39,4 @@ first-round-passed,method,Flows passed in the first round on the 18 products wit
 second-round-passed,method,Flows passed after we fixed our own tests and test data,123,180,68,"20 of the 22 extra passes came from fixing our side"
 median-time-to-first-findings,method,Median time from starting on a product to its first filed findings,101,,,"1 hour 41 minutes (101 minutes); 13 products timed"
 first-findings-one-evening,method,Products whose first findings were filed in one evening,21,28,,"Between 22:17 and 01:10, agents working in parallel and one person supervising"
-vendor-replies,method,Companies that had replied in writing to our private message (a sales outreach with a short video of two findings) by 1 December 2026,13,28,,"Most replied to say no; one said most of its findings were wrong and did not say which; no count on this page depends on a vendor's confirmation"
+vendor-replies,method,Companies that had replied in writing to our private message (a sales outreach, most with a short video of two findings) by 1 December 2026,13,28,,"Most declined the offer or said not now; one said most of its findings were wrong and did not say which; no count on this page depends on a vendor's confirmation"

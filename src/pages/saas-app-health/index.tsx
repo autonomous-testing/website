@@ -55,6 +55,7 @@ type Tone = "strong" | "mid" | "light" | "neutral" | "empty";
 type Viz =
   | {
       kind: "dots";
+      ariaLabel?: string;
       layers: { count: number; tone: Tone; label: string }[];
       rest?: string;
     }
@@ -86,6 +87,7 @@ const KEY_NUMBERS: { id: string; value: string; label: string; viz: Viz }[] = [
       "showed a price or a saving on the page that didn't match what you're charged or get. A judgment call: between 9 and 11, depending on the borderline cases.",
     viz: {
       kind: "dots",
+      ariaLabel: "About 10 of 28 products",
       layers: [
         {
           count: 10,
@@ -157,9 +159,15 @@ const SEVERITY: { value: number; tone: Tone; label: string }[] = [
 const FACTS: { id: string; text: string }[] = [
   { id: "products-tested", text: "28 products tested" },
   { id: "findings-filed", text: "381 findings filed" },
-  { id: "valid-findings", text: "363 of 381 still valid after our re-check (95%)" },
+  {
+    id: "valid-findings",
+    text: "363 of 381 still valid after our re-check (95%)",
+  },
   { id: "median-findings", text: "Median 12 valid findings per product" },
-  { id: "products-with-high", text: "25 of 28 with at least one High still open on 19 October" },
+  {
+    id: "products-with-high",
+    text: "25 of 28 with at least one High still open on 19 October",
+  },
 ];
 
 const PUBLISHED = "2026-10-19";
@@ -173,9 +181,10 @@ const JSON_LD = [
   {
     "@context": "https://schema.org",
     "@type": "Article",
-    headline: "We signed up for 28 SaaS products as strangers. 24 had a defect in sign-up.",
+    headline:
+      "We signed up for 28 SaaS products as strangers. 24 had a defect in sign-up.",
     description:
-      "An AI testing agent signed up for 28 Czech and Slovak SaaS products and tried the ~10 flows that matter. 363 of 381 findings held up after a second pass by reviewer agents.",
+      "An AI testing agent signed up for 28 Czech and Slovak SaaS products and tried the ~10 flows that matter. 363 of 381 findings held up after our re-check.",
     datePublished: PUBLISHED,
     dateModified: UPDATED,
     author: {
@@ -187,7 +196,10 @@ const JSON_LD = [
       "@type": "Organization",
       name: "Wopee.io",
       url: "https://wopee.io/",
-      logo: { "@type": "ImageObject", url: "https://wopee.io/img/icon-512.png" },
+      logo: {
+        "@type": "ImageObject",
+        url: "https://wopee.io/img/icon-512.png",
+      },
     },
     mainEntityOfPage: PAGE_URL,
     image: `https://wopee.io${cardFor("/saas-app-health/")?.image ?? ""}`,
@@ -197,7 +209,7 @@ const JSON_LD = [
     "@type": "Dataset",
     name: "Wopee.io SaaS app health, October 2026",
     description:
-      "Aggregate results of testing 28 Czech and Slovak SaaS products as a new user between 14 and 17 October 2026: an AI agent read each website, signed up for the free trial and tried about 10 core flows, and reviewer agents re-checked the findings in a second pass. 381 findings were filed and 363 held up. Counts cover sign-up defects, pricing mismatches, tracking before consent, account enumeration, core-flow pass rates and severity. Product names are not published.",
+      "Aggregate results of testing 28 Czech and Slovak SaaS products as a new user between 14 and 17 October 2026: an AI agent read each website, tried to sign up for the free trial and tried about 10 core flows, and reviewer agents re-checked the findings in a second pass. 381 findings were filed and 363 held up. Counts cover sign-up defects, pricing mismatches, tracking before consent, account enumeration, core-flow pass rates and severity. Product names are not published.",
     url: PAGE_URL,
     creator: {
       "@type": "Organization",
@@ -265,7 +277,7 @@ const PATTERNS: {
     products: 10,
     short: "Tags fire without consent",
     seen: "10 of 28 products fired tags without consent · 18 privacy and consent findings in all, 13 of them High",
-    saw: "Ad and analytics tags fired before the visitor answered the cookie banner, in some cases even after “Reject all”.",
+    saw: "Ad and analytics tags fired before the visitor answered the cookie banner, in some cases even after “Reject all” (including pre-ticked newsletter boxes and e-mail addresses in URLs).",
     blind:
       "Marketing adds a tag through a tag manager. Nobody re-checks the network tab after the next campaign. (Observed network behaviour, not a legal opinion.)",
   },
@@ -420,7 +432,7 @@ const WRONG: { lead: string; detail: string }[] = [
   {
     lead: "15 of 381 findings were our mistake",
     detail:
-      "We misread a setting, or couldn't reproduce it. We closed them ourselves. That's 4% noise, and it's why a person reviews findings before you see them.",
+      "We misread a setting, or couldn't reproduce it. We closed them ourselves. That's 4% noise, and it's why nothing counted until it passed a second check.",
   },
   {
     lead: "Our pass/fail judge doubted 8 of 10 passes on one product",
@@ -562,11 +574,13 @@ function DotGrid({
   rest,
   columns = 14,
   legend = true,
+  ariaLabel,
 }: {
   layers: { count: number; tone: Tone; label: string }[];
   rest?: string;
   columns?: 14 | 28;
   legend?: boolean;
+  ariaLabel?: string;
 }) {
   const tones: Tone[] = [];
   layers.forEach((l) => {
@@ -578,7 +592,7 @@ function DotGrid({
     <div>
       <div
         role="img"
-        aria-label={`${filled} of 28 products`}
+        aria-label={ariaLabel ?? `${filled} of 28 products`}
         className={`grid ${
           columns === 14
             ? "max-w-[15rem] grid-cols-[repeat(14,minmax(0,1fr))] gap-1"
@@ -645,7 +659,7 @@ function StackBar({
 
 function NumberViz({ viz }: { viz: Viz }) {
   return viz.kind === "dots" ? (
-    <DotGrid layers={viz.layers} rest={viz.rest} />
+    <DotGrid layers={viz.layers} rest={viz.rest} ariaLabel={viz.ariaLabel} />
   ) : (
     <StackBar segments={viz.segments} />
   );
@@ -727,6 +741,14 @@ function RunBlock({
   const inputRef = useRef<HTMLInputElement>(null);
   const inputId = `run-url-${placement}`;
   const quiet = dark ? "text-white/80" : MUTED;
+
+  useEffect(() => {
+    const onShow = (e: PageTransitionEvent) => {
+      if (e.persisted) submitting.current = false;
+    };
+    window.addEventListener("pageshow", onShow);
+    return () => window.removeEventListener("pageshow", onShow);
+  }, []);
 
   useEffect(() => {
     if (error) inputRef.current?.focus();
@@ -893,12 +915,12 @@ function Tldr() {
 
 const METHOD_BRIEF = [
   "We picked the 28 ourselves from public lists of Czech and Slovak SaaS companies, as possible customers. It is not a random sample. We sell testing, so read this with that in mind.",
-  "An AI agent did what a new customer does on each product between 14 and 17 October 2026: read the website, signed up for the free trial, logged in and tried about 10 core flows.",
+  "An AI agent did what a new customer does on each product between 14 and 17 October 2026: read the website, tried to sign up for the free trial, logged in where it got through and tried about 10 core flows.",
   "We completed a sign-up on 20 of the 28. On the other 8 a CAPTCHA or another human check stopped us, there was no self-service sign-up, or we skipped it. We did not bypass any CAPTCHA or bot wall and used only free trials, public pages and our own e-mail addresses. We signed up under our own name and company, no fake identities.",
   "The 24 of 28 is broad. It includes copy and language slips on sign-up screens and problems in the first steps after sign-up. Counting only High and Medium it is 17 of 28.",
   "Findings were re-checked on 16 and 17 October in a second pass by separate reviewer agents in fresh sessions, supervised by one person. 341 of the 363 valid findings carry a re-check note; the other 22 were checked only when filed.",
   "363 of 381 findings are still valid (95%): 15 were our mistake and 3 looked fixed by the vendor.",
-  "Each company got a private message from us, most with a three-minute video showing two of its findings and offering the full list. It was also a sales pitch for our testing service. By 1 December, 13 of 28 had replied in writing, most to say no. One said most of its findings were wrong and, when asked, did not say which. None of the counts on this page depend on a vendor's confirmation.",
+  "Each company got a private message from us, most with a three-minute video showing two of its findings and offering the full list. It was also a sales pitch for our testing service. By 1 December, 13 of 28 had replied in writing, most to decline the offer or say not now. One said most of its findings were wrong and, when asked, did not say which. None of the counts on this page depend on a vendor's confirmation.",
   "Please don't guess at names in comments. We won't confirm or deny any.",
 ];
 
@@ -931,27 +953,16 @@ export default function SaasAppHealthPage() {
           </h1>
           <p className="mx-auto mt-5 max-w-2xl text-xl font-semibold sm:text-2xl">
             In 24 of the 28, something in sign-up, registration or the trial
-            form was still wrong. In 17 it was rated High or Medium.
+            form was still wrong. In 17 it was rated High or Medium. We got
+            through sign-up on 20 of the 28.
           </p>
           <p className="mx-auto mt-4 max-w-2xl text-sm text-gray-500 dark:text-gray-400">
             By Marcel Veselka · data from 14 to 17 October 2026 · updated{" "}
-            <time dateTime={UPDATED}>3 December 2026</time> ·{" "}
-            <a href="#method" className="underline">
-              Method
-            </a>{" "}
-            ·{" "}
-            <a
-              href={CSV_PATH}
-              download
-              onClick={() => push("saas_health_csv_download")}
-              className="underline"
-            >
-              Summary numbers (CSV)
-            </a>
+            <time dateTime={UPDATED}>3 December 2026</time>
           </p>
           <Tldr />
           <p className="mt-5 flex flex-wrap justify-center gap-x-6 gap-y-2 text-sm">
-            <a href="#method" className={TEXT_LINK}>
+            <a href="#method-in-brief" className={TEXT_LINK}>
               Read the method
             </a>
             <a
@@ -1002,7 +1013,11 @@ export default function SaasAppHealthPage() {
             className={`mt-6 flex list-none flex-wrap gap-x-5 gap-y-1 pl-0 text-sm ${MUTED}`}
           >
             {FACTS.map((f) => (
-              <li key={f.id} id={f.id} className="flex scroll-mt-24 items-center gap-2">
+              <li
+                key={f.id}
+                id={f.id}
+                className="flex scroll-mt-24 items-center gap-2"
+              >
                 <span
                   aria-hidden="true"
                   className="h-1 w-1 rounded-full bg-gray-400"
@@ -1027,11 +1042,7 @@ export default function SaasAppHealthPage() {
             </p>
           </figure>
           <p className="mt-6 text-base">
-            <a
-              href="#run"
-              id="cta-saas-health-run-tldr"
-              className={TEXT_LINK}
-            >
+            <a href="#run" id="cta-saas-health-run-tldr" className={TEXT_LINK}>
               Want this on your own app? Run the agent, free
             </a>
           </p>
@@ -1060,7 +1071,7 @@ export default function SaasAppHealthPage() {
           id="patterns"
           eyebrow="Eight patterns"
           title="What kept coming back"
-          intro="Recurring patterns, anonymised across products: never one product's exact text, amount or screen."
+          intro="Recurring patterns across products, without names, screens or quoted error texts."
         >
           <PatternChart />
           <ol className="grid list-none gap-4 pl-0 md:grid-cols-2">
@@ -1118,7 +1129,7 @@ export default function SaasAppHealthPage() {
           id="checklist"
           eyebrow="Free, without us"
           title="What you can do this week"
-          intro="Each item takes under an hour. Do 1, 2 and 3 before every release and you're ahead of most of the 28 products we tested."
+          intro="Each item takes under an hour. Do 1, 2 and 3 before every release and you catch the most common patterns in this study."
         >
           <h3 className="text-lg font-bold">
             1. Write down your 10 critical flows
@@ -1217,36 +1228,29 @@ export default function SaasAppHealthPage() {
             <div className="flex flex-col gap-5 sm:flex-row sm:items-start">
               <img
                 src={require("@site/static/img/team/marcel.jpg").default}
-                alt="Marcel Veselka, founder of Wopee.io"
+                alt="Marcel Veselka"
                 width={72}
                 height={72}
-                className="hidden h-[72px] w-[72px] shrink-0 rounded-full object-cover sm:block"
+                className="h-[72px] w-[72px] shrink-0 rounded-full object-cover"
               />
               <blockquote className="m-0 border-0 p-0">
                 <p className="text-base leading-relaxed">
                   I run a small SaaS too, and I've spent 20+ years in testing.
-                  Our own sign-up chart read zero for at least two months while
-                  people were signing up. The sign-up worked. The event fired
-                  on a page no sign-up path used. We merged the fix on 18 November. I
-                  know the “we'll test it properly after this release” feeling
-                  from the inside: we shipped 262 releases in the six weeks to
-                  early October.
+                  Our own sign-up chart read zero for weeks while people were
+                  signing up. The sign-up worked. The event fired on a page no
+                  sign-up path used. We merged the fix on 18 November. I know
+                  the “we'll test it properly after this release” feeling from
+                  the inside: we shipped 262 releases across our repositories in
+                  the six weeks to early October.
                 </p>
                 <p className="mt-3 text-lg font-bold">
                   Not careless teams. Unowned flows.
                 </p>
               </blockquote>
             </div>
-        <figcaption className="mt-4 flex sm:ml-[92px] items-center gap-3 text-sm text-gray-500 dark:text-gray-400">
-          <img
-            src={require("@site/static/img/team/marcel.jpg").default}
-            alt=""
-            width={36}
-            height={36}
-            className="h-9 w-9 rounded-full object-cover sm:hidden"
-          />
-          Marcel Veselka, founder of Wopee.io
-        </figcaption>
+            <figcaption className="mt-4 flex items-center gap-3 text-sm text-gray-500 dark:text-gray-400">
+              Marcel Veselka, founder of Wopee.io
+            </figcaption>
           </figure>
           <ul className="grid list-none gap-3 pl-0 md:grid-cols-2">
             {WRONG.map((w) => (
@@ -1258,16 +1262,6 @@ export default function SaasAppHealthPage() {
             findings with screenshots took a median of 1 hour 41 minutes (13
             products timed). 21 products got their first findings in one
             evening, with agents working in parallel and one person supervising.
-          </p>
-          <p className={`mt-4 max-w-3xl ${MUTED}`}>
-            <strong className="text-gray-900 dark:text-white">
-              What changed since October.
-            </strong>{" "}
-            The counts are still the 19 October snapshot; we have not re-run
-            the study. 13 of the 28 companies have replied in writing to our
-            private message, most to say no, and 3 findings looked fixed by the vendor within days of
-            filing (already left out of the 363). We fixed our own sign-up chart
-            on 18 November.
           </p>
         </Section>
 
@@ -1294,13 +1288,16 @@ export default function SaasAppHealthPage() {
             <li>
               Of 381 findings filed, 15 were closed as our mistake and 3 as
               apparently fixed by the vendor, which leaves 363 valid. All counts
-              come from one export taken on 19 October 2026.
+              come from one export taken on 19 October 2026, and we have not
+              re-run the study since.
             </li>
             <li>
-              Severity and validity are ours. “Valid” means it reproduced in our
-              own re-check. High means it blocks or misleads a user in a key
-              flow, or exposes data or tracking. Low means cosmetic or copy. 56%
-              of valid findings are Low.
+              Severity and validity are ours. “Valid” means we did not close it:
+              341 reproduced in our 16 and 17 October re-check, and 22 filed
+              during that re-check were checked only when filed. High means it
+              blocks or misleads a user in a key flow, or exposes data or
+              tracking. Low means cosmetic or copy. 56% of valid findings are
+              Low.
             </li>
             <li>
               Categories are ours: each finding has one primary category,
@@ -1312,7 +1309,7 @@ export default function SaasAppHealthPage() {
               We don't publish product names, screenshots of tested apps, quoted
               error texts, exact amounts or details that would identify a
               product. If you think you recognise yours, you probably recognise
-              a pattern that 10 other products share.
+              a pattern other products share too.
             </li>
           </ul>
           <div
@@ -1343,9 +1340,9 @@ export default function SaasAppHealthPage() {
 
         <Section id="how-it-works" title="If you'd rather hand it off">
           <p className={`m-0 max-w-3xl text-base leading-relaxed ${MUTED}`}>
-            We run your ~10 critical flows from
-            your CI or on demand for six weeks, and a person reviews every
-            failure before you see it. How it works:{" "}
+            We run your ~10 critical flows from your CI or on demand for six
+            weeks, and a person reviews every failure before you see it. How it
+            works:{" "}
             <Link
               to="/managed-testing/"
               onClick={() => track("managed-testing")}
