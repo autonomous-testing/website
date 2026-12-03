@@ -20,6 +20,7 @@ const OUTLINE =
   "inline-flex min-h-12 items-center justify-center gap-2 font-[inherit] rounded-lg border border-solid bg-transparent px-6 py-3 text-center text-base font-bold no-underline transition ease-out hover:no-underline motion-reduce:transition-none";
 const BUTTON_OUTLINE = `${OUTLINE} border-gray-900/30 text-gray-900 hover:border-gray-900 hover:bg-gray-900/5 hover:text-gray-900 dark:border-white/30 dark:text-white dark:hover:border-white dark:hover:bg-white/10 dark:hover:text-white ${FOCUS}`;
 const BUTTON_OUTLINE_DARK = `${OUTLINE} border-white/30 text-white hover:border-white hover:bg-white/10 hover:text-white ${FOCUS_DARK}`;
+const BUTTON_PRIMARY_DARK = `font-[inherit] inline-flex min-h-12 items-center justify-center gap-2 rounded-lg border border-solid border-primary-wopee bg-primary-wopee px-6 py-3 text-center text-base font-bold text-gray-900 no-underline transition ease-out hover:bg-[#ffd633] hover:text-gray-900 hover:no-underline motion-reduce:transition-none disabled:cursor-wait disabled:opacity-70 ${FOCUS_DARK}`;
 const LINK_DARK = `rounded-sm font-semibold text-primary-wopee underline decoration-1 underline-offset-4 hover:text-primary-wopee ${FOCUS_DARK}`;
 export const INPUT_BASE =
   "block min-h-12 w-full font-[inherit] rounded-lg border border-solid border-gray-300 bg-white px-4 text-base text-gray-900 placeholder:text-gray-500 dark:border-white/20 dark:bg-white/[0.06] dark:text-white dark:placeholder:text-gray-400";
@@ -206,7 +207,7 @@ export default function UrlCheckForm({
           <span>{successText}</span>
         </p>
         {successAction ? (
-          <p className={`m-0 mt-3 text-sm ${dark ? MUTED_DARK : MUTED}`}>{successAction(url)}</p>
+          <p className={`mb-0 mt-3 text-sm ${dark ? MUTED_DARK : MUTED}`}>{successAction(url)}</p>
         ) : null}
       </div>
     );
@@ -221,7 +222,7 @@ export default function UrlCheckForm({
   return (
     <div className={`${card} px-5 py-5 ${className}`}>
       <p
-        className={`m-0 mb-3 font-mono text-xs font-bold uppercase tracking-[0.18em] ${dark ? "text-gray-300" : ACCENT}`}
+        className={`mt-0 mb-3 font-mono text-xs font-bold uppercase tracking-[0.18em] ${dark ? "text-gray-300" : ACCENT}`}
       >
         Step {step} of 2
       </p>
@@ -250,7 +251,7 @@ export default function UrlCheckForm({
             <p
               id={errorId}
               role="alert"
-              className={`m-0 mt-2 text-sm font-semibold ${errorClass}`}
+              className={`mb-0 mt-2 text-sm font-semibold ${errorClass}`}
             >
               {fieldError}
             </p>
@@ -266,7 +267,7 @@ export default function UrlCheckForm({
         </form>
       ) : (
         <form onSubmit={submit} noValidate>
-          <p className={`m-0 mb-4 break-all text-base sm:text-sm ${muted}`}>
+          <p className={`mt-0 mb-4 break-all text-base sm:text-sm ${muted}`}>
             Checking{" "}
             <strong className={dark ? "text-white" : "text-gray-900 dark:text-white"}>
               {url.replace(/^https?:\/\//, "").replace(/\/$/, "")}
@@ -303,7 +304,7 @@ export default function UrlCheckForm({
             <p
               id={errorId}
               role="alert"
-              className={`m-0 mt-2 text-sm font-semibold ${errorClass}`}
+              className={`mb-0 mt-2 text-sm font-semibold ${errorClass}`}
             >
               {fieldError}
             </p>
@@ -311,7 +312,7 @@ export default function UrlCheckForm({
           <p
             id={hintId}
             aria-live="polite"
-            className={`m-0 mt-2 text-sm ${muted}`}
+            className={`mb-0 mt-2 text-sm ${muted}`}
           >
             {FREE_MAIL.test(email)
               ? "A work e-mail helps us match the findings to your team. A personal one works too."
@@ -321,7 +322,7 @@ export default function UrlCheckForm({
             type="submit"
             id={`${ctaId}-url-send`}
             disabled={status === "sending"}
-            className={`${BUTTON_PRIMARY} mt-4 w-full sm:w-auto`}
+            className={`${dark ? BUTTON_PRIMARY_DARK : BUTTON_PRIMARY} mt-4 w-full sm:w-auto`}
           >
             {status === "sending" ? "Sending…" : submitLabel}
           </button>
@@ -349,7 +350,7 @@ export default function UrlCheckForm({
           ) : null}
         </form>
       )}
-      <p className={`m-0 mt-4 text-xs leading-relaxed ${muted}`}>{consent}</p>
+      <p className={`mb-0 mt-4 text-xs leading-relaxed ${muted}`}>{consent}</p>
     </div>
   );
 }

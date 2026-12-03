@@ -169,7 +169,7 @@ const JSON_LD = [
     headline:
       "We tried to sign up for 28 SaaS products as strangers. 24 had a defect in sign-up.",
     description:
-      "An AI testing agent tried to sign up for 28 Czech and Slovak SaaS products and tried the ~10 flows that matter. 363 of 381 findings held up after our re-check.",
+      "An AI testing agent tried to sign up for 28 Czech and Slovak SaaS products and tried the ~10 flows that matter. 363 of 381 findings are still valid (not closed by us); 341 of them were re-checked in a second pass.",
     datePublished: PUBLISHED,
     dateModified: UPDATED,
     author: {
@@ -194,7 +194,7 @@ const JSON_LD = [
     "@type": "Dataset",
     name: "Wopee.io SaaS app health, October 2026",
     description:
-      "Aggregate results of testing 28 Czech and Slovak SaaS products as a new user between 14 and 17 October 2026: an AI agent read each website, tried to sign up for the free trial and tried about 10 core flows, and reviewer agents re-checked 341 of the 363 valid findings in a second pass. 381 findings were filed and 363 held up. Counts cover sign-up defects, pricing mismatches, tracking before consent, account enumeration, core-flow pass rates and severity. Product names are not published.",
+      "Aggregate results of testing 28 Czech and Slovak SaaS products as a new user between 14 and 17 October 2026: an AI agent read each website, tried to sign up for the free trial and tried about 10 core flows, and reviewer agents re-checked 341 of the 363 valid findings in a second pass. 381 findings were filed and 363 are still valid (not closed by us). Counts cover sign-up defects, pricing mismatches, tracking before consent, account enumeration, core-flow pass rates and severity. Product names are not published.",
     url: PAGE_URL,
     creator: {
       "@type": "Organization",
@@ -527,7 +527,7 @@ function Legend({
 }) {
   return (
     <ul
-      className={`m-0 mt-3 flex list-none gap-x-4 gap-y-1 pl-0 text-xs ${MUTED} ${
+      className={`mb-0 mt-3 flex list-none gap-x-4 gap-y-1 pl-0 text-xs ${MUTED} ${
         row ? "flex-wrap" : "flex-col"
       }`}
     >
@@ -672,7 +672,7 @@ function StackBar({
 
 function PatternChart() {
   return (
-    <figure className={`${CARD} m-0 mb-10 px-5 py-5 sm:px-6`}>
+    <figure className={`${CARD} mx-0 mt-0 mb-10 px-5 py-5 sm:px-6`}>
       <figcaption className="mb-4 flex flex-wrap items-baseline justify-between gap-2">
         <span className="font-bold">
           How many of the 28 products each pattern hit
@@ -702,7 +702,7 @@ function PatternChart() {
           >
             <a
               href={`#pattern-${i + 1}`}
-              className="py-1 text-sm font-medium text-inherit no-underline hover:text-inherit hover:underline"
+              className={`rounded-sm py-1 text-sm font-medium text-inherit no-underline hover:text-inherit hover:underline ${FOCUS}`}
             >
               <span className={`mr-2 font-extrabold tabular-nums ${LABEL}`}>
                 #{i + 1}
@@ -804,11 +804,11 @@ function RunBlock() {
       <h2 className="m-0 text-3xl font-bold leading-[1.1] tracking-tight text-white sm:text-[40px]">
         Run the agent on your own sign-up
       </h2>
-      <p className={`m-0 mt-4 max-w-2xl text-base leading-relaxed ${quiet}`}>
+      <p className={`mb-0 mt-4 max-w-2xl text-base leading-relaxed ${quiet}`}>
         Sign in with GitHub, GitLab or Google. No credit card. We read your
         name, e-mail and avatar, not your code.
       </p>
-      <p className={`m-0 mt-2 max-w-2xl text-base leading-relaxed ${quiet}`}>
+      <p className={`mb-0 mt-2 max-w-2xl text-base leading-relaxed ${quiet}`}>
         The agent opens your URL and tries your sign-up and core flows as a new
         visitor, then reports what broke.
       </p>
@@ -859,12 +859,12 @@ function RunBlock() {
         <p
           id="run-url-error"
           role="alert"
-          className="m-0 mt-2 text-sm font-semibold text-red-300"
+          className="mb-0 mt-2 text-sm font-semibold text-red-300"
         >
           {error}
         </p>
       ) : null}
-      <p className={`m-0 mt-3 max-w-2xl text-sm leading-relaxed ${quiet}`}>
+      <p className={`mb-0 mt-3 max-w-2xl text-sm leading-relaxed ${quiet}`}>
         Unlike the study, nobody re-checks this run. Read its findings
         critically.
       </p>
@@ -894,7 +894,7 @@ function RunBlock() {
           </button>
         ) : (
           <>
-            <p className="m-0 mb-3 text-sm leading-relaxed text-gray-300">
+            <p className="mt-0 mb-3 text-sm leading-relaxed text-gray-300">
               Send your URL below. I'll tell you which of the eight patterns I'd
               check first on your product.
             </p>
@@ -907,7 +907,7 @@ function RunBlock() {
 
       <p
         id="how-it-works"
-        className="m-0 mt-8 scroll-mt-24 border-0 border-t border-solid border-white/10 pt-6 text-sm leading-loose text-gray-300"
+        className="mb-0 mt-8 scroll-mt-24 border-0 border-t border-solid border-white/10 pt-6 text-sm leading-loose text-gray-300"
       >
         Rather hand it off?{" "}
         <Link
@@ -985,7 +985,7 @@ function SendUrl({ initialUrl }: { initialUrl: string }) {
 function Tldr() {
   const items = [
     "56% of valid findings are Low. The point is how many pile up where nobody owns the flow.",
-    "10 of 28 fired ad or analytics tags without consent, and about 10 of 28 showed a price that didn't match what you pay.",
+    "10 of 28 fired ad or analytics tags without consent, and about 10 of 28 showed a price or saving that didn't match what you pay.",
     "About 55% of the 363 valid findings are visible before a user logs in. Most of it never crashes: an uptime check sees a green page.",
   ];
   return (
@@ -997,7 +997,7 @@ function Tldr() {
       <p className="m-0 text-xs font-semibold uppercase tracking-widest text-gray-500 dark:text-gray-400">
         In short
       </p>
-      <ul className="m-0 mt-3 list-none space-y-3 pl-0 text-base leading-relaxed">
+      <ul className="mb-0 mt-3 list-none space-y-3 pl-0 text-base leading-relaxed">
         {items.map((t) => (
           <li key={t} className="m-0 flex gap-3">
             <span
@@ -1054,7 +1054,7 @@ const METHOD_FULL: { lead: string; text: React.ReactNode }[] = [
   },
   {
     lead: "Outreach.",
-    text: "Each company got a private message from us, most with a three-minute video showing two of its findings and offering the full list. It was also a sales pitch for our testing service. By 1 December, 13 of 28 had replied in writing, most to decline the offer or say not now. One said most of its findings were wrong and, when asked, did not say which. None of the counts on this page depend on a vendor's confirmation.",
+    text: "Each company got a private message from us, most with a short video showing two of its findings and offering the full list. It was also a sales pitch for our testing service. By 1 December, 13 of 28 had replied in writing, most to decline the offer or say not now. One said most of its findings were wrong and, when asked, did not say which. None of the counts on this page depend on a vendor's confirmation.",
   },
   {
     lead: "Anonymity.",
@@ -1130,7 +1130,7 @@ export default function SaasAppHealthPage() {
           <p className="m-0 text-xs font-semibold uppercase tracking-widest text-gray-500 dark:text-gray-400">
             Research · October 2026
           </p>
-          <h1 className="m-0 mt-4 text-[40px] font-bold leading-[1.05] tracking-tight text-gray-900 dark:text-white lg:text-[56px]">
+          <h1 className="mb-0 mt-4 text-[40px] font-bold leading-[1.05] tracking-tight text-gray-900 dark:text-white lg:text-[56px]">
             We tried to sign up for 28 SaaS products as strangers.{" "}
             <span className={MARKER}>
               24 had a defect in{" "}
@@ -1138,14 +1138,14 @@ export default function SaasAppHealthPage() {
             </span>
           </h1>
           <p
-            className={`m-0 mt-6 text-lg font-normal leading-relaxed sm:text-xl ${MUTED}`}
+            className={`mb-0 mt-6 text-lg font-normal leading-relaxed sm:text-xl ${MUTED}`}
           >
             An AI agent, 28 Czech and Slovak SaaS products, 14 to 17 October
             2026. The 24 counts anything wrong in sign-up, registration or the
             trial form when we checked; in 17 it was rated High or Medium. We
             got through sign-up on 20 of the 28.
           </p>
-          <p className="m-0 mt-4 text-sm text-gray-500 dark:text-gray-400">
+          <p className="mb-0 mt-4 text-sm text-gray-500 dark:text-gray-400">
             By{" "}
             <Link to="/marcel/" className={TEXT_LINK}>
               Marcel Veselka
@@ -1206,7 +1206,7 @@ export default function SaasAppHealthPage() {
                 <a
                   href={`#${n.id}`}
                   title="Link to this number"
-                  className="block text-gray-900 hover:text-gray-900 hover:no-underline dark:text-white dark:hover:text-white"
+                  className={`block rounded-sm text-gray-900 hover:text-gray-900 hover:no-underline dark:text-white dark:hover:text-white ${FOCUS}`}
                 >
                   <span className="text-4xl font-extrabold tabular-nums">
                     {n.value}
@@ -1229,18 +1229,18 @@ export default function SaasAppHealthPage() {
               </li>
             ))}
           </ul>
-          <dl className="m-0 mt-8 grid grid-cols-2 gap-x-6 gap-y-5 sm:grid-cols-3 lg:grid-cols-5">
+          <dl className="mb-0 mt-8 grid grid-cols-2 gap-x-6 gap-y-5 sm:grid-cols-3 lg:grid-cols-5">
             {FACTS.map((f) => (
               <div key={f.id} id={f.id} className="scroll-mt-24">
                 <dt className="text-lg font-bold tabular-nums">
                   <a
                     href={`#${f.id}`}
-                    className="text-inherit hover:text-inherit hover:underline"
+                    className={`rounded-sm text-inherit hover:text-inherit hover:underline ${FOCUS}`}
                   >
                     {f.figure}
                   </a>
                 </dt>
-                <dd className={`m-0 mt-0.5 text-sm leading-snug ${MUTED}`}>
+                <dd className={`mb-0 mt-0.5 text-sm leading-snug ${MUTED}`}>
                   {f.label}
                 </dd>
               </div>
@@ -1248,7 +1248,7 @@ export default function SaasAppHealthPage() {
           </dl>
           <figure
             id="severity"
-            className={`${CARD} m-0 mt-8 scroll-mt-24 px-5 py-5 sm:px-6`}
+            className={`${CARD} mb-0 mt-8 scroll-mt-24 px-5 py-5 sm:px-6`}
           >
             <figcaption className="mb-3 font-bold">
               The 363 valid findings by severity
@@ -1273,7 +1273,7 @@ export default function SaasAppHealthPage() {
               </li>
             ))}
           </ul>
-          <p className="m-0 mt-2">
+          <p className="mb-0 mt-2">
             <a href="#method" className={LINK}>
               Full method and caveats
             </a>
@@ -1302,16 +1302,16 @@ export default function SaasAppHealthPage() {
                   <h3 className="m-0 text-xl font-bold leading-snug text-gray-900 dark:text-white">
                     {p.title}
                   </h3>
-                  <p className="m-0 mt-1 max-w-[68ch] text-sm font-medium text-gray-500 dark:text-gray-400">
+                  <p className="mb-0 mt-1 max-w-[68ch] text-sm font-medium text-gray-500 dark:text-gray-400">
                     {p.seen}
                   </p>
                   <div className="lg:grid lg:grid-cols-2 lg:gap-x-10">
                     <p
-                      className={`m-0 mt-3 max-w-[68ch] text-base leading-relaxed ${MUTED}`}
+                      className={`mb-0 mt-3 max-w-[68ch] text-base leading-relaxed ${MUTED}`}
                     >
                       {p.saw}
                     </p>
-                    <p className="m-0 mt-3 max-w-[68ch] text-base leading-relaxed">
+                    <p className="mb-0 mt-3 max-w-[68ch] text-base leading-relaxed">
                       <span className="font-semibold text-gray-900 dark:text-white">
                         The blind spot:{" "}
                       </span>
@@ -1322,7 +1322,7 @@ export default function SaasAppHealthPage() {
               </li>
             ))}
           </ol>
-          <p className={`m-0 mt-6 ${PROSE} ${MUTED}`}>
+          <p className={`mb-0 mt-6 ${PROSE} ${MUTED}`}>
             And the small stuff that adds up: 25 of 28 had a language leftover
             or a typo. None of these will lose you a customer on its own.
             Together they tell a prospect how carefully the rest was built.
@@ -1334,7 +1334,7 @@ export default function SaasAppHealthPage() {
           title="Our own mistakes, with the numbers"
           intro="Here's what went wrong during these 28 runs, and one on our own product."
         >
-          <figure className="m-0 mb-8 max-w-3xl">
+          <figure className="mx-0 mt-0 mb-8 max-w-3xl">
             <blockquote className="m-0 border-0 border-l-2 border-solid border-gray-300 p-0 pl-4 dark:border-white/30">
               <p className="m-0 text-base leading-relaxed">
                 I run a small SaaS too, and I've spent 20+ years in testing. Our
@@ -1346,7 +1346,7 @@ export default function SaasAppHealthPage() {
                 shipped 262 releases across our repositories in the six weeks to
                 early October.
               </p>
-              <p className="m-0 mt-3 text-lg font-bold">
+              <p className="mb-0 mt-3 text-lg font-bold">
                 Not careless teams. Unowned flows.
               </p>
             </blockquote>
@@ -1373,7 +1373,7 @@ export default function SaasAppHealthPage() {
               </li>
             ))}
           </ul>
-          <p className="m-0 mt-6">
+          <p className="mb-0 mt-6">
             <a
               href="#run"
               onClick={() => track("mistakes-run-link")}
@@ -1388,7 +1388,7 @@ export default function SaasAppHealthPage() {
         <Section
           id="checklist"
           title="What you can do this week"
-          intro="Each item takes under an hour. Do 1, 2 and 3 before every release: the list, then the front door and the price, patterns 1 and 2."
+          intro="Each item takes under an hour. Start with the first three: write down your flows once, then sign up as a stranger and do the pricing math before every release. Those two check for patterns 1 and 2, the front door and the price."
         >
           <ol className="m-0 list-decimal pl-8 text-base leading-relaxed marker:font-bold marker:text-gray-500 dark:marker:text-primary-wopee lg:columns-2 lg:gap-x-12 [&>li]:mb-6 [&>li]:break-inside-avoid">
             <li className={`${PROSE} pl-2`}>
@@ -1457,7 +1457,7 @@ export default function SaasAppHealthPage() {
               </li>
             ))}
           </ol>
-          <p className={`m-0 mt-8 ${PROSE} text-base leading-relaxed ${MUTED}`}>
+          <p className={`mb-0 mt-8 ${PROSE} text-base leading-relaxed ${MUTED}`}>
             Or{" "}
             <a
               href="#run"
@@ -1490,7 +1490,7 @@ export default function SaasAppHealthPage() {
             className={`${CARD} mt-8 max-w-3xl scroll-mt-24 px-5 py-5 text-sm leading-relaxed`}
           >
             <p className="m-0 font-bold">Data and citation</p>
-            <p className={`m-0 mt-2 ${MUTED}`}>
+            <p className={`mb-0 mt-2 ${MUTED}`}>
               <a
                 href={CSV_PATH}
                 download
@@ -1499,15 +1499,15 @@ export default function SaasAppHealthPage() {
               >
                 Download the summary numbers (CSV)
               </a>{" "}
-              (the figures shown on this page, one row each, with a stable id;
+              (the figures on this page plus a few supporting counts, one row each, with a stable id;
               the headline numbers link by that id, such as{" "}
               <a href="#signup-defects" className="underline">
                 #signup-defects
               </a>
               ). There is no per-finding file, and products are not named.
             </p>
-            <p className={`m-0 mt-3 ${MUTED}`}>How to cite:</p>
-            <p className="m-0 mt-1 break-words font-mono text-xs">{CITE}</p>
+            <p className={`mb-0 mt-3 ${MUTED}`}>How to cite:</p>
+            <p className="mb-0 mt-1 break-words font-mono text-xs">{CITE}</p>
           </div>
         </Section>
 
