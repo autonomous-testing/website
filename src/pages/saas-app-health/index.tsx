@@ -25,7 +25,16 @@ const runHref = (url: string | null) =>
 
 const push = (event: string, params: Record<string, string> = {}) => {
   const w = window as typeof window & { dataLayer?: object[] };
-  w.dataLayer?.push({ event, page_path: window.location.pathname, ...params });
+  // GTM data layer variables keep the last value pushed, so every event
+  // clears the parameters it does not set itself (undefined resets them).
+  w.dataLayer?.push({
+    event,
+    placement: undefined,
+    cta: undefined,
+    has_url: undefined,
+    page_path: window.location.pathname,
+    ...params,
+  });
 };
 const track = (cta: string) => push("saas_health_cta", { cta });
 
