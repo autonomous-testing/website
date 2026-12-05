@@ -285,7 +285,7 @@ const PATTERNS: {
     products: 12,
     short: "Login tells a stranger who has an account",
     seen: "21 findings · 15 products · 12 of 28 reveal who has an account",
-    saw: "Login, sign-up or reset screens that confirm whether an e-mail has an account. Weak passwords accepted. No e-mail verification. Mostly rated Medium, not High.",
+    saw: "Login, sign-up or reset screens that confirm whether an e-mail has an account. Weak passwords accepted. No e-mail verification. All 12 findings that reveal who has an account were rated Medium, none High.",
     blind:
       "Each screen was written to be helpful. Nobody looked at all three together from an attacker's point of view.",
   },
@@ -1032,7 +1032,7 @@ const METHOD_BRIEF: { lead: string; text: string }[] = [
   },
   {
     lead: "How it was checked.",
-    text: "Findings were re-checked on 16 and 17 October in a second pass by separate reviewer agents in fresh sessions, supervised by one person. 341 of the 363 valid findings carry a note from that re-check; the other 22 were checked only when filed.",
+    text: "Findings were re-checked on 17 October in a second pass by separate reviewer agents in fresh sessions. One person started the pass and decided the borderline cases. 341 of the 363 valid findings carry a note from that re-check; the other 22 were checked only when filed.",
   },
 ];
 
@@ -1047,11 +1047,11 @@ const METHOD_FULL: { lead: string; text: React.ReactNode }[] = [
   },
   {
     lead: "Counting.",
-    text: "Of 381 findings filed, 15 were closed as our mistake and 3 as apparently fixed by the vendor, which leaves 363 valid. The 24 of 28 is broad. It includes copy and language slips on sign-up screens and problems in the first steps after sign-up. Counting only High and Medium it is 17 of 28.",
+    text: "Of 381 findings filed, 15 were closed as our mistake and 3 as apparently fixed by the vendor, which leaves 363 valid. The 24 of 28 is broad. It includes copy and language slips on sign-up screens and problems in the first steps after sign-up. The 24 include all 20 products where we completed a sign-up, plus 4 where the defect was on the sign-up form itself, before a CAPTCHA or another check stopped us. Counting only High and Medium it is 17 of 28.",
   },
   {
     lead: "Severity.",
-    text: "Severity and validity are ours. “Valid” means we did not close it: 341 of the 363 carry a note from our 16 and 17 October re-check, and the other 22 were checked only when filed. High means it blocks or misleads a user in a key flow, or exposes data or tracking. Low means cosmetic or copy. 56% of valid findings are Low.",
+    text: "Severity and validity are ours. “Valid” means we did not close it: 341 of the 363 carry a note from our 17 October re-check, and the other 22 were checked only when filed. High means it blocks or misleads a user in a key flow, or exposes data or tracking. Low means cosmetic or copy. 56% of valid findings are Low.",
   },
   {
     lead: "Categories.",
