@@ -33,7 +33,16 @@ const EMAIL_RE = /^[^\s@]+@[^\s@.]+(\.[^\s@.]+)*\.[a-z]{2,}$/i;
 
 const track = (event: string, params: Record<string, string> = {}) => {
   const w = window as typeof window & { dataLayer?: object[] };
-  w.dataLayer?.push({ event, page_path: window.location.pathname, ...params });
+  // GTM data layer variables keep the last value pushed, so every event
+  // clears the parameters it does not set itself (undefined resets them).
+  w.dataLayer?.push({
+    event,
+    placement: undefined,
+    cta: undefined,
+    has_url: undefined,
+    page_path: window.location.pathname,
+    ...params,
+  });
 };
 
 // Trim, add https:// when no scheme is given, and accept only an http(s)
