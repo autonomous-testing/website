@@ -16,7 +16,7 @@ const LINKEDIN = "https://www.linkedin.com/in/marcelveselka/";
 
 const SIGNUP_URL = "https://cmd.wopee.io/signup";
 const RUN_PROMPT =
-  "Act as a new visitor. Find the sign-up or free trial, register, log in and try the core flows. Report anything that fails, misleads or needs a second try.";
+  "Act as a new visitor. Find the sign-up or free trial, register, log in and try the core flows. Report anything that fails, misleads or needs a second try. If the form rejects your test e-mail or asks you to confirm it, report where you stopped; that is not a defect.";
 
 const runHref = (url: string | null) =>
   url
@@ -874,8 +874,11 @@ function RunBlock() {
         </p>
       ) : null}
       <p className={`mb-0 mt-3 max-w-2xl text-sm leading-relaxed ${quiet}`}>
-        Unlike the study, nobody re-checks this run. Read its findings
-        critically.
+        It creates a real account in your app, with an e-mail address it makes
+        up and can't open. So it stops where your form rejects that address or
+        asks to confirm the e-mail. Use a staging URL if you don't want test
+        accounts in production. Unlike the study, nobody re-checks this run, so
+        read its findings critically.
       </p>
       <div className="mt-5 max-w-2xl">
         <p className="m-0 text-xs font-semibold uppercase tracking-widest text-gray-400">
