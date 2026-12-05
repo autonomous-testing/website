@@ -77,6 +77,18 @@ const config = {
       tagName: "link",
       attributes: { rel: "manifest", href: `${baseUrl}manifest.webmanifest` },
     },
+    // Rubik is self-hosted (@font-face in src/css/custom.css). Preload the one file every page
+    // renders above the fold (latin, upright, all weights); the href must match the @font-face url.
+    {
+      tagName: "link",
+      attributes: {
+        rel: "preload",
+        href: `${baseUrl}fonts/rubik-latin.woff2`,
+        as: "font",
+        type: "font/woff2",
+        crossorigin: "anonymous",
+      },
+    },
   ],
 
   url: "https://wopee.io",
@@ -158,27 +170,6 @@ const config = {
           postcssOptions.plugins.push(require("tailwindcss"));
           postcssOptions.plugins.push(require("autoprefixer"));
           return postcssOptions;
-        },
-      };
-    },
-    function (_context, _options) {
-      return {
-        name: "custom-script-plugin",
-        injectHtmlTags() {
-          return {
-            bodyTags: [],
-            preBodyTags: [
-              {
-                tagName: "link",
-                attributes: {
-                  rel: "preload",
-                  href: "https://fonts.googleapis.com/css2?family=Rubik:ital,wght@0,400;0,600;0,800;1,400;1,600;1,800&display=swap",
-                  as: "style",
-                  onload: "this.onload=null;this.rel='stylesheet'",
-                },
-              },
-            ],
-          };
         },
       };
     },
