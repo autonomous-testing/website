@@ -4,7 +4,7 @@ findings-filed,numbers,Findings filed,381,,,
 valid-findings,numbers,"Findings still valid, not closed by us",363,381,95,
 closed-our-mistake,method,Findings closed as our mistake or not reproducible,15,381,4,
 closed-looked-fixed,method,Findings closed because they looked fixed by the vendor within about 3 days,3,381,,
-rechecked-findings,method,Valid findings carrying a re-check note,341,363,,"Re-checked on 16 and 17 October 2026 by separate reviewer agents in fresh sessions, supervised by one person; the other 22 were checked only when filed"
+rechecked-findings,method,Valid findings carrying a re-check note,341,363,,"Re-checked on 17 October 2026 by separate reviewer agents in fresh sessions, started by one person who decided the borderline cases; the other 22 were checked only when filed"
 median-findings,numbers,Valid findings per product (median),12,,,"Range 8 to 21"
 median-high-medium,numbers,High or Medium findings per product (median),5.5,,,
 products-with-high,numbers,Products with at least one High finding still open on 19 October 2026,25,28,,
