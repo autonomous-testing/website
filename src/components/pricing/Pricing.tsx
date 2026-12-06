@@ -123,7 +123,7 @@ const faqs: { q: string; a: React.ReactNode }[] = [
   },
   {
     q: "Can I change or cancel plans anytime?",
-    a: "Yes. Plan changes take effect immediately and don't reset your current session usage. You can downgrade or cancel at any time from the billing page.",
+    a: "Yes. A higher plan takes effect immediately and doesn't reset your current session usage. A lower plan starts when your current billing period ends, so nothing is charged or credited, and you can cancel the switch until then. To cancel your subscription, open My profile from the account menu and choose Manage subscription, or write to help@wopee.io.",
   },
   {
     q: "Do you offer discounts for startups, students, or open source?",
