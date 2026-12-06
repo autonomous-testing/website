@@ -315,7 +315,7 @@ Getting started with BDD in Robot Framework is a powerful way to align developme
 
 :::tip **Next Steps**
 
-- **Autopilot your tests**: Streamline your testing process with our guide on [autopilot your Robot Framework testing](/blog/autopilot-your-sw-testing/). Explore our [AI-Augmented BDD examples](https://github.com/autonomous-testing/rf-workshop/blob/main/7-ideas/demo-3.2.robot) to see advanced techniques in action.
+- **Autopilot your tests**: Streamline your testing process with our guide on [autopilot your Robot Framework testing](/blog/autopilot-your-sw-testing/).
 
 - **Empower your team with BDD-Copilot**: Learn about our **Robot Framework BDD-Copilot** workshop and how it can enhance your team's BDD practices. **[Contact us](mailto:help@wopee.io)** for details, or [book a demo](/book-demo/) to see the platform in action.
 
