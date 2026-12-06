@@ -161,7 +161,7 @@ If you're interested in exploring the tools mentioned in this article, here are 
 - [Launchable](https://www.launchableinc.com/predictive-test-selection/)
 - [TestBrain (by Appsurify)](https://appsurify.com/)
 - [Sealights](https://www.sealights.io/solutions/cut-end-to-end-tests-cycle-time/)
-- [Auto Test Pilot (by Orangebeard.io)](https://orangebeard.io/how-it-works/#:~:text=Auto%20Test%20Pilot,sign%20of%20trouble)
+- [Auto Test Selection (by Orangebeard.io)](https://orangebeard.io/en/our-platform/features/)
 
 :::
 
