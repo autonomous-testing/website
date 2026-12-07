@@ -40,6 +40,15 @@
     "description": "Dispatch tests, generate artifacts and fetch results without leaving the chat."
   },
   {
+    "id": "mcp-claude-chatgpt",
+    "permalink": "/mcp/claude-chatgpt/",
+    "kicker": "CLAUDE · CHATGPT",
+    "title": "Test your web app from Claude or ChatGPT",
+    "punchline": "Test from\nClaude or\nChatGPT",
+    "alt": "Test your web app from Claude or ChatGPT with Wopee.io",
+    "description": "Add Wopee.io as a connector, sign in once and ask in plain words. The verdict comes back into the chat."
+  },
+  {
     "id": "saas-app-health",
     "permalink": "/saas-app-health/",
     "kicker": "RESEARCH",

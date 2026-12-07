@@ -24,22 +24,38 @@ type CopyButtonProps = {
   onCopy?: () => void;
 };
 
+// For browsers without the async Clipboard API (plain http, older WebViews).
+function legacyCopy(value: string): boolean {
+  const area = document.createElement("textarea");
+  area.value = value;
+  area.setAttribute("readonly", "");
+  area.style.position = "fixed";
+  area.style.opacity = "0";
+  document.body.appendChild(area);
+  area.select();
+  let ok = false;
+  try {
+    ok = document.execCommand("copy");
+  } catch {
+    ok = false;
+  }
+  document.body.removeChild(area);
+  return ok;
+}
+
 /** A copy-to-clipboard button with a "Copied" state announced to screen readers. */
 export function CopyButton({ text, label, primary = false, id, className, onCopy }: CopyButtonProps) {
   const [state, setState] = useState<"idle" | "copied" | "failed">("idle");
   const copy = () => {
+    const value = typeof text === "function" ? text() : text;
     const done = (next: "copied" | "failed") => {
       setState(next);
       setTimeout(() => setState("idle"), next === "copied" ? 1600 : 4000);
+      if (next === "copied") onCopy?.();
     };
-    if (!navigator.clipboard) return done("failed");
-    navigator.clipboard.writeText(typeof text === "function" ? text() : text).then(
-      () => {
-        done("copied");
-        onCopy?.();
-      },
-      () => done("failed")
-    );
+    const fallback = () => done(legacyCopy(value) ? "copied" : "failed");
+    if (!navigator.clipboard) return fallback();
+    navigator.clipboard.writeText(value).then(() => done("copied"), fallback);
   };
   const copied = state === "copied";
   return (

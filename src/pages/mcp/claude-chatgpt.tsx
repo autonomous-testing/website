@@ -1,14 +1,16 @@
 import React from "react";
 import Link from "@docusaurus/Link";
-import Head from "@docusaurus/Head";
 import { Check } from "lucide-react";
 
 import Layout from "@theme/Layout";
+import ExplainerVideo from "@site/src/components/ui/ExplainerVideo";
+import SocialCard from "@site/src/components/seo/SocialCard";
 import AnswerFirst from "@site/src/components/ui/AnswerFirst";
 import ButtonPrimary from "@site/src/components/buttons/ButtonPrimary";
-import { CopyButton } from "@site/src/components/ui/CopyPrompt";
+import { CopyButton, focusRing } from "@site/src/components/ui/CopyPrompt";
 import { agentSetupLinkClass } from "@site/src/components/agent-setup/AgentSetupCard";
 import {
+  CHAT_LANDING_PATH,
   CONNECTOR_URL,
   ChatClientCards,
   PROMPT_PACK,
@@ -17,7 +19,7 @@ import { cmdBaseUrl } from "../../../cmdBaseUrl";
 
 type Shot = { src: string; width: number; height: number; alt: string; caption: string };
 
-// Captured on claude.ai on 1 Dec 2026 (autonomous-testing/backlog#5191); the demo project's name is blurred.
+// Captured on claude.ai on 1 Dec 2026; the demo project's name is blurred.
 const CLAUDE_SHOTS: Shot[] = [
   {
     src: "/img/mcp/claude/add-connector.webp",
@@ -42,8 +44,7 @@ const CLAUDE_SHOTS: Shot[] = [
   },
 ];
 
-// Captured on chatgpt.com (ChatGPT Plus) on 1 Dec 2026 against the Demo Shop demo project
-// (autonomous-testing/backlog#5192).
+// Captured on chatgpt.com (ChatGPT Plus) on 1 Dec 2026 against the Demo Shop demo project.
 const CHATGPT_SHOTS: Shot[] = [
   {
     src: "/img/mcp/chatgpt/add-server-dcr.webp",
@@ -74,9 +75,10 @@ const SHOT_STRIPS = [
   { client: "ChatGPT", shots: CHATGPT_SHOTS },
 ];
 
-// Unlisted until Claude and ChatGPT pass their end-to-end checks (autonomous-testing/backlog#5191,
-// #5192): noindex here, excluded from the sitemap in docusaurus.config.js, and linked from nowhere.
-// To launch: drop the robots meta and the sitemap ignore entry, link it from /mcp, add a share card.
+// HERO VIDEO SLOT: not recorded yet, so nothing renders. Once the
+// video is approved, put its files in static/video/ (see ExplainerVideo) and set this to, for example,
+// { base: "claude-chatgpt-hero", title: "Test your web app from Claude", duration: "1:15" }.
+const HERO_VIDEO: { base: string; title: string; duration: string } | null = null;
 
 const STEPS = [
   {
@@ -151,10 +153,7 @@ const ChatFromClaudeOrChatGptPage = () => (
     title="Test Your Web App from Claude or ChatGPT"
     description="Add Wopee.io as a connector in Claude or ChatGPT, sign in once and ask in plain words. Tests run in the cloud and the verdict comes back into the chat."
   >
-    <Head>
-      <meta name="robots" content="noindex, nofollow" />
-    </Head>
-
+    <SocialCard permalink={CHAT_LANDING_PATH} />
     <section className="container flex flex-col items-center gap-8 px-6 pt-12 pb-10 text-center lg:px-10 lg:pt-16">
       <span className="inline-flex items-center gap-2 rounded-full border border-solid border-gray-900/10 bg-gray-900/5 px-3 py-1.5 text-sm font-medium text-gray-700 dark:border-primary-wopee/20 dark:bg-primary-wopee/10 dark:text-primary-wopee">
         <span className="h-1.5 w-1.5 rounded-full bg-gray-900 dark:bg-primary-wopee" aria-hidden="true" />
@@ -165,8 +164,8 @@ const ChatFromClaudeOrChatGptPage = () => (
       </h1>
       <p className="m-0 max-w-2xl text-xl opacity-80 text-balance sm:text-2xl">
         Ask the chat you already use whether your app works. Add Wopee.io as a
-        connector, sign in once, and ask in plain words. The verdict comes back
-        into the chat.
+        connector, sign in once with Read and write, and ask in plain words.
+        The verdict comes back into the chat.
       </p>
       <div className="flex w-full max-w-xl flex-col gap-3 sm:flex-row sm:items-center">
         <code className="min-w-0 flex-1 overflow-x-auto whitespace-nowrap rounded-lg !border-0 bg-gray-100 px-4 py-3 text-left font-mono text-base text-gray-900 dark:bg-white/10 dark:text-white">
@@ -188,7 +187,7 @@ const ChatFromClaudeOrChatGptPage = () => (
 
     <AnswerFirst
       question="Can I test my web app from Claude or ChatGPT?"
-      lastChecked="30 November 2026"
+      lastChecked="2 December 2026"
       className="pb-12"
     >
       Yes. Add Wopee.io&apos;s hosted MCP server, {CONNECTOR_URL}, as a custom
@@ -213,11 +212,19 @@ const ChatFromClaudeOrChatGptPage = () => (
       </ol>
     </section>
 
-    <section className="container grid grid-cols-1 items-center gap-10 px-5 py-12 lg:grid-cols-2 lg:px-10 lg:py-16">
-      <div className="overflow-hidden rounded-xl text-left shadow-[0_24px_50px_rgba(76,29,149,0.14)] dark:shadow-none">
+    <section
+      className={
+        HERO_VIDEO
+          ? "container grid grid-cols-1 items-center gap-10 px-5 py-12 lg:grid-cols-2 lg:px-10 lg:py-16"
+          : "container px-5 py-12 lg:px-10 lg:py-16"
+      }
+    >
+      <div
+        className={`overflow-hidden rounded-xl text-left shadow-[0_24px_50px_rgba(76,29,149,0.14)] dark:shadow-none${HERO_VIDEO ? "" : " mx-auto max-w-3xl"}`}
+      >
         <div className="flex items-center justify-between bg-gray-900 px-4 py-3">
           <span className="font-mono text-sm text-gray-400">Example conversation</span>
-          <span className="font-mono text-xs text-gray-500">Demo Shop project</span>
+          <span className="font-mono text-xs text-gray-300">Demo Shop project</span>
         </div>
         <div className="flex flex-col gap-3 bg-gray-950 p-5 text-sm leading-relaxed sm:text-base">
           {CONVERSATION.map((line, i) => (
@@ -230,10 +237,7 @@ const ChatFromClaudeOrChatGptPage = () => (
           ))}
         </div>
       </div>
-      {/* VIDEO: the Claude hero episode (autonomous-testing/backlog#5201) replaces this box once it is recorded and approved. */}
-      <div className="flex aspect-video w-full items-center justify-center rounded-xl border-2 border-dashed border-gray-900/20 p-6 text-center dark:border-white/20">
-        <p className="m-0 text-lg opacity-70">The walkthrough video goes here once it is recorded.</p>
-      </div>
+      {HERO_VIDEO && <ExplainerVideo {...HERO_VIDEO} pendingNote="" />}
     </section>
 
     <section className="container px-5 py-12 lg:px-10 lg:py-16">
@@ -288,8 +292,9 @@ const ChatFromClaudeOrChatGptPage = () => (
       <div className="text-center">
         <h2 className="mb-4 text-4xl font-bold lg:text-5xl">Ten prompts to start with</h2>
         <p className="m-0 mx-auto max-w-2xl text-xl opacity-70">
-          Copy one into Claude or ChatGPT. Replace the example URL with your
-          staging or public URL.
+          Copy one into Claude or ChatGPT. Add &ldquo;in Wopee.io&rdquo; when
+          the chat has other tools too; in ChatGPT, start with @Wopee.io.
+          Prompts that start a run need a Read and write connection.
         </p>
       </div>
       {PROMPT_PACK.map((group) => (
@@ -302,6 +307,11 @@ const ChatFromClaudeOrChatGptPage = () => (
           </ul>
         </div>
       ))}
+      <p className="m-0 mx-auto max-w-2xl text-center text-base opacity-70">
+        Tests run against the app URL set in your Wopee.io project, so point the
+        project at your staging or public URL. Naming an environment in the
+        prompt does not change it.
+      </p>
     </section>
 
     <section id="faq" className="container px-5 py-12 lg:px-10 lg:py-16">
@@ -311,10 +321,10 @@ const ChatFromClaudeOrChatGptPage = () => (
           {FAQ.map((item) => (
             <details
               key={item.q}
-              className="rounded-xl border border-solid border-gray-900/10 bg-white p-5 text-left dark:border-white/10 dark:bg-[#181f2e]"
+              className="rounded-xl border border-solid border-gray-900/10 bg-white text-left dark:border-white/10 dark:bg-[#181f2e]"
             >
-              <summary className="cursor-pointer text-lg font-bold">{item.q}</summary>
-              <p className="m-0 mt-3 text-base opacity-80">{item.a}</p>
+              <summary className={`min-h-11 cursor-pointer rounded-xl p-5 text-lg font-bold ${focusRing}`}>{item.q}</summary>
+              <p className="m-0 px-5 pb-5 text-base opacity-80">{item.a}</p>
             </details>
           ))}
         </div>

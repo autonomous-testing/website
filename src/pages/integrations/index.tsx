@@ -1,6 +1,7 @@
 import {
   mdiApi,
   mdiChatProcessingOutline,
+  mdiForumOutline,
   mdiGithub,
   mdiGitlab,
   mdiGraphql,
@@ -20,14 +21,23 @@ import ButtonPrimary from "@site/src/components/buttons/ButtonPrimary";
 import ButtonPrimaryInverted from "@site/src/components/buttons/ButtonPrimaryInverted";
 import { cmdBaseUrl } from "../../../cmdBaseUrl";
 import AgentSetupCard from "@site/src/components/agent-setup/AgentSetupCard";
+import { CopyButton } from "@site/src/components/ui/CopyPrompt";
+import {
+  CHAT_CLIENTS,
+  CHAT_LANDING_PATH,
+  CONNECTOR_URL,
+} from "@site/src/components/mcp/ChatClients";
 
 type IntegrationLink = { label: string; href: string };
 
 type Integration = {
   name: string;
-  icon: string;
+  /** An @mdi/js path, or a ready icon element. */
+  icon: string | React.ReactElement;
   badge?: string;
   description: React.ReactNode;
+  /** Shows the hosted MCP URL with a copy button; the value makes the button id unique. */
+  connectorId?: string;
   links?: IntegrationLink[];
 };
 
@@ -96,6 +106,27 @@ const CATEGORIES: Category[] = [
         ],
       },
     ],
+  },
+  {
+    id: "chat-assistants",
+    title: "Claude and ChatGPT",
+    intro:
+      "No IDE, repository or install. Add Wopee.io as a connector in the chat you already use, sign in once and ask in plain words. Tests run in Wopee.io's cloud on your public or staging URL, and the verdict comes back into the chat.",
+    items: CHAT_CLIENTS.map((client) => ({
+      name: client.name,
+      icon: client.icon,
+      description: (
+        <>
+          {client.steps} Sign in once and choose <strong>Read and write</strong>{" "}
+          to run tests. Read only reads results.
+        </>
+      ),
+      connectorId: client.id,
+      links: [
+        { label: `${client.name} guide`, href: client.guide },
+        { label: "How it works", href: CHAT_LANDING_PATH },
+      ],
+    })),
   },
   {
     id: "chatops",
@@ -231,6 +262,7 @@ const CATEGORIES: Category[] = [
 
 const CATEGORY_ICONS: Record<string, string> = {
   "ai-coding-agents": mdiRobotOutline,
+  "chat-assistants": mdiForumOutline,
   chatops: mdiChatProcessingOutline,
   "git-ci": mdiSourceBranch,
   "test-frameworks": mdiTestTube,
@@ -256,7 +288,8 @@ const HeroSection = () => (
       <p className="text-lg sm:text-xl opacity-80 max-w-3xl mx-auto text-balance">
         Wopee.io integrations connect autonomous testing to the tools your team
         already uses: AI coding agents such as Claude Code, Cursor, VS Code, and
-        Windsurf through the Model Context Protocol (MCP); ChatOps in Slack and
+        Windsurf through the Model Context Protocol (MCP); Claude and ChatGPT
+        as a connector in the chat; ChatOps in Slack and
         Microsoft Teams; GitHub repositories and GitHub Actions for test
         execution; test frameworks including Playwright, Cypress, Robot
         Framework, WebdriverIO, Selenium, and Appium; and a GraphQL API that
@@ -292,12 +325,12 @@ const HeroSection = () => (
 const IntegrationCard = ({ item }: { item: Integration }) => (
   <div className="flex flex-col gap-3 p-6 rounded-xl border border-solid border-gray-200 dark:border-gray-700 hover:border-secondary-wopee dark:hover:border-primary-wopee transition-all hover:shadow-lg">
     <div className="flex items-center gap-3">
-      <div className="w-11 h-11 rounded-xl bg-secondary-wopee/15 dark:bg-primary-wopee/15 flex items-center justify-center flex-shrink-0">
-        <Icon
-          path={item.icon}
-          size={1.1}
-          className="text-secondary-wopee dark:text-primary-wopee"
-        />
+      <div className="w-11 h-11 rounded-xl bg-secondary-wopee/15 dark:bg-primary-wopee/15 flex items-center justify-center flex-shrink-0 text-secondary-wopee dark:text-primary-wopee">
+        {typeof item.icon === "string" ? (
+          <Icon path={item.icon} size={1.1} />
+        ) : (
+          item.icon
+        )}
       </div>
       <p className="font-bold text-lg mb-0">{item.name}</p>
       {item.badge && (
@@ -307,6 +340,19 @@ const IntegrationCard = ({ item }: { item: Integration }) => (
       )}
     </div>
     <p className="opacity-70 text-balance mb-0">{item.description}</p>
+    {item.connectorId && (
+      <div className="flex flex-col gap-3">
+        <code className="min-w-0 overflow-x-auto whitespace-nowrap rounded-lg !border-0 bg-gray-100 px-3 py-2.5 font-mono text-sm text-gray-900 dark:bg-white/10 dark:text-white">
+          {CONNECTOR_URL}
+        </code>
+        <CopyButton
+          text={CONNECTOR_URL}
+          label="Copy URL"
+          id={`copy-connector-${item.connectorId}-integrations`}
+          className="w-full"
+        />
+      </div>
+    )}
     {item.links && (
       <div className="flex flex-wrap gap-4 mt-auto pt-1">
         {item.links.map((link) => (
@@ -372,7 +418,7 @@ const IntegrationsPage = () => {
               Bring autonomous testing to your stack
             </h2>
             <h3 className="text-secondary-wopee dark:text-primary-wopee lg:text-4xl text-3xl font-bold">
-              Connect your first tool in minutes.
+              Start with the tool your team already uses.
             </h3>
           </div>
           <div className="flex flex-col sm:flex-row justify-center gap-2 items-center lg:gap-5">

@@ -713,6 +713,13 @@
     "alt": "Test from your AI chat",
     "hash": "ee138b6a6caa1747"
   },
+  "/mcp/claude-chatgpt/": {
+    "image": "/img/og/pages/mcp-claude-chatgpt.png?v=33dfad23",
+    "width": 1200,
+    "height": 630,
+    "alt": "Test your web app from Claude or ChatGPT with Wopee.io",
+    "hash": "33dfad23a4ae70a5"
+  },
   "/no-proof-no-pass/": {
     "image": "/img/og/pages/no-proof-no-pass.png?v=946632d4",
     "width": 1200,
