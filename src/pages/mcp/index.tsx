@@ -40,7 +40,7 @@ import { ORG_REF } from "@site/src/data/organization";
 import { SiOpenai } from "@icons-pack/react-simple-icons";
 import { X } from "lucide-react";
 import SocialCard from "@site/src/components/seo/SocialCard";
-import { CLAUDE_PATH, ChatClientCards } from "@site/src/components/mcp/ChatClients";
+import { CHAT_LANDING_PATH, CLAUDE_PATH, ChatClientCards } from "@site/src/components/mcp/ChatClients";
 
 const CAPABILITIES = [
   {
@@ -676,6 +676,9 @@ const ChatClientsSection = () => (
       </p>
     </div>
     <ChatClientCards placement="mcp" />
+    <Link href={CHAT_LANDING_PATH} id="link-mcp-chat-landing" className={clsx("self-center text-lg", agentSetupLinkClass)}>
+      How it works in the chat, with ten prompts to copy &rarr;
+    </Link>
   </section>
 );
 
