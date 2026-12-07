@@ -418,7 +418,7 @@ const IntegrationsPage = () => {
               Bring autonomous testing to your stack
             </h2>
             <h3 className="text-secondary-wopee dark:text-primary-wopee lg:text-4xl text-3xl font-bold">
-              Connect your first tool in minutes.
+              Start with the tool your team already uses.
             </h3>
           </div>
           <div className="flex flex-col sm:flex-row justify-center gap-2 items-center lg:gap-5">

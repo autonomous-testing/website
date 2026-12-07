@@ -20,7 +20,7 @@ export const ClaudeMark = ({ size = 26 }: { size?: number }) => (
   </svg>
 );
 
-/** The two chat clients, checked end to end on the web (autonomous-testing/backlog#5191, #5192). */
+/** The two chat clients, checked end to end on the web. */
 export const CHAT_CLIENTS = [
   {
     id: "claude",
@@ -82,7 +82,7 @@ export const ChatClientCards = ({ placement }: { placement: string }) => (
   </ul>
 );
 
-/** Ten copy-ready prompts for testers and test managers (autonomous-testing/backlog#5204). */
+/** Ten copy-ready prompts for testers and test managers. */
 export const PROMPT_PACK: { audience: string; prompts: string[] }[] = [
   {
     audience: "For testers",

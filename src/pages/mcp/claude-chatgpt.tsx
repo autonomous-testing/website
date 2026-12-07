@@ -19,7 +19,7 @@ import { cmdBaseUrl } from "../../../cmdBaseUrl";
 
 type Shot = { src: string; width: number; height: number; alt: string; caption: string };
 
-// Captured on claude.ai on 1 Dec 2026 (autonomous-testing/backlog#5191); the demo project's name is blurred.
+// Captured on claude.ai on 1 Dec 2026; the demo project's name is blurred.
 const CLAUDE_SHOTS: Shot[] = [
   {
     src: "/img/mcp/claude/add-connector.webp",
@@ -44,8 +44,7 @@ const CLAUDE_SHOTS: Shot[] = [
   },
 ];
 
-// Captured on chatgpt.com (ChatGPT Plus) on 1 Dec 2026 against the Demo Shop demo project
-// (autonomous-testing/backlog#5192).
+// Captured on chatgpt.com (ChatGPT Plus) on 1 Dec 2026 against the Demo Shop demo project.
 const CHATGPT_SHOTS: Shot[] = [
   {
     src: "/img/mcp/chatgpt/add-server-dcr.webp",
@@ -76,7 +75,7 @@ const SHOT_STRIPS = [
   { client: "ChatGPT", shots: CHATGPT_SHOTS },
 ];
 
-// HERO VIDEO SLOT (autonomous-testing/backlog#5201): not recorded yet, so nothing renders. Once the
+// HERO VIDEO SLOT: not recorded yet, so nothing renders. Once the
 // video is approved, put its files in static/video/ (see ExplainerVideo) and set this to, for example,
 // { base: "claude-chatgpt-hero", title: "Test your web app from Claude", duration: "1:15" }.
 const HERO_VIDEO: { base: string; title: string; duration: string } | null = null;
