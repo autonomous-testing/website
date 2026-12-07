@@ -54,7 +54,7 @@ export const PlanCards: PlanCardT[] = [
   },
   {
     title: "Basic",
-    tagline: "Ship faster with autonomous regression on every PR.",
+    tagline: "Regression tests on every PR.",
     monthlyPrice: 79,
     annualPrice: 790,
     stepsPerSession: "500 steps per 5 h session",

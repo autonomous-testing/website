@@ -115,7 +115,7 @@ const CATEGORIES: Category[] = [
         badge: "Beta",
         description: (
           <>
-            The same two-way agent chat, in Teams. In beta, {" "}
+            The same two-way agent chat, in Teams. In beta,{" "}
             <Link href="/book-demo/">contact us</Link> for early access.
           </>
         ),
@@ -144,8 +144,7 @@ const CATEGORIES: Category[] = [
       {
         name: "GitLab",
         icon: mdiGitlab,
-        description:
-          "Sign in to Wopee.io with your GitLab account. Agent runs execute in your CI like any other suite.",
+        description: "Sign in to Wopee.io with your GitLab account.",
       },
     ],
   },
@@ -267,7 +266,7 @@ const HeroSection = () => (
       <div className="flex flex-col sm:flex-row justify-center gap-5 items-center mt-4">
         <div className="flex flex-col items-center gap-1.5">
           <ButtonPrimary
-            label="Start free trial"
+            label="Start free"
             href={`${cmdBaseUrl}/login`}
             className="w-64 h-[54px] text-lg"
             id="cta-integrations-hero"
@@ -379,7 +378,7 @@ const IntegrationsPage = () => {
           <div className="flex flex-col sm:flex-row justify-center gap-2 items-center lg:gap-5">
             <div className="h-20">
               <ButtonPrimary
-                label="Start free trial"
+                label="Start free"
                 href={`${cmdBaseUrl}/login`}
                 className="w-60 h-[50px]"
                 id="cta-integrations-footer"
