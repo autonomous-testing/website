@@ -1,0 +1,101 @@
+WEBVTT
+
+00:00:00.400 --> 00:00:02.160
+Is checkout working?
+
+00:00:02.160 --> 00:00:03.590
+You can ask Claude.
+
+00:00:03.890 --> 00:00:07.160
+Add Wopee.io as a custom connector.
+
+00:00:07.250 --> 00:00:09.160
+Paste one URL.
+
+00:00:09.460 --> 00:00:12.010
+Claude reads the name from the server.
+
+00:00:12.310 --> 00:00:14.790
+Sign in once, pick your project, and
+
+00:00:14.790 --> 00:00:16.870
+choose Read and write, so Claude can
+
+00:00:16.870 --> 00:00:18.150
+run tests.
+
+00:00:18.150 --> 00:00:20.860
+The sign-in creates no API key.
+
+00:00:21.410 --> 00:00:23.000
+That's the whole setup.
+
+00:00:23.300 --> 00:00:25.380
+Now ask in plain words:
+
+00:00:25.380 --> 00:00:27.540
+run the checkout tests, and tell me
+
+00:00:27.540 --> 00:00:28.490
+what failed.
+
+00:00:28.790 --> 00:00:30.910
+Claude finds the eight checkout tests
+
+00:00:30.910 --> 00:00:32.940
+in your project and starts them.
+
+00:00:33.240 --> 00:00:35.680
+Wopee.io's testing agent runs them
+
+00:00:35.680 --> 00:00:37.960
+in the cloud, in a real browser, on
+
+00:00:37.960 --> 00:00:40.190
+your public or staging URL.
+
+00:00:40.490 --> 00:00:42.560
+Claude waits in the same chat.
+
+00:00:42.650 --> 00:00:44.160
+No second prompt.
+
+00:00:44.460 --> 00:00:46.330
+Then the verdict comes back.
+
+00:00:46.460 --> 00:00:49.020
+Six passed, two failed, and for each
+
+00:00:49.020 --> 00:00:51.260
+failure, the step where it broke and
+
+00:00:51.260 --> 00:00:52.050
+why.
+
+00:00:52.900 --> 00:00:55.620
+Every run keeps its report and its history
+
+00:00:55.620 --> 00:00:57.450
+in Wopee.io.
+
+00:00:57.750 --> 00:01:00.300
+It even tells you which passes it doesn't
+
+00:01:00.390 --> 00:01:01.020
+trust.
+
+00:01:01.320 --> 00:01:04.510
+Ask what failed last night, and why.
+
+00:01:04.810 --> 00:01:07.360
+What matters most to your customers?
+
+00:01:07.370 --> 00:01:08.960
+Ask Claude to check it.
+
+00:01:09.260 --> 00:01:11.780
+Wopee.io has a free plan.
+
+00:01:11.780 --> 00:01:13.010
+The link is below.
+
