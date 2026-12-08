@@ -19,7 +19,7 @@ import { cmdBaseUrl } from "../../../cmdBaseUrl";
 
 type Shot = { src: string; width: number; height: number; alt: string; caption: string };
 
-// Captured on claude.ai on 1 Dec 2026; the demo project's name is blurred.
+// Captured on claude.ai on 1 Dec 2026 (tool list on 8 Dec 2026); the demo project's name is blurred.
 const CLAUDE_SHOTS: Shot[] = [
   {
     src: "/img/mcp/claude/add-connector.webp",
@@ -37,9 +37,9 @@ const CLAUDE_SHOTS: Shot[] = [
   },
   {
     src: "/img/mcp/claude/permissions.webp",
-    width: 300,
-    height: 377,
-    alt: "The Wopee.io write tools in Claude: create blank analysis suite, create GitHub issue, dispatch autonomous testing agent, dispatch analysis crawl, generate and update test artifacts, update run-time variables",
+    width: 268,
+    height: 360,
+    alt: "The Wopee.io write tools in Claude: Create an empty analysis, Create GitHub issue, Run tests, Analyze the app, Generate analysis content, Edit analysis content, Update run variables",
     caption: "With Read and write, Claude also gets the tools that start runs. Choose per tool whether it may run without asking.",
   },
 ];
