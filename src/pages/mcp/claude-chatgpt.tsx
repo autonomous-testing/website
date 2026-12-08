@@ -3,6 +3,7 @@ import Link from "@docusaurus/Link";
 import { Check } from "lucide-react";
 
 import Layout from "@theme/Layout";
+import Head from "@docusaurus/Head";
 import ExplainerVideo from "@site/src/components/ui/ExplainerVideo";
 import SocialCard from "@site/src/components/seo/SocialCard";
 import AnswerFirst from "@site/src/components/ui/AnswerFirst";
@@ -75,10 +76,25 @@ const SHOT_STRIPS = [
   { client: "ChatGPT", shots: CHATGPT_SHOTS },
 ];
 
-// HERO VIDEO SLOT: not recorded yet, so nothing renders. Once the
-// video is approved, put its files in static/video/ (see ExplainerVideo) and set this to, for example,
-// { base: "claude-chatgpt-hero", title: "Test your web app from Claude", duration: "1:15" }.
-const HERO_VIDEO: { base: string; title: string; duration: string } | null = null;
+// HERO VIDEO: the Claude episode (backlog#5201), files in static/video/claude-chatgpt-hero*
+// (see ExplainerVideo). Recorded on claude.ai with the Demo Shop project on 8 Dec 2026.
+const HERO_VIDEO: { base: string; title: string; duration: string } | null = {
+  base: "claude-chatgpt-hero",
+  title: "Test your web app from Claude",
+  duration: "1:16",
+};
+
+const JSON_LD_VIDEO = HERO_VIDEO && {
+  "@context": "https://schema.org",
+  "@type": "VideoObject",
+  name: HERO_VIDEO.title,
+  description:
+    "Add Wopee.io to Claude as a custom connector, sign in once and choose Read and write, then ask Claude to run the checkout tests. Wopee.io's testing agent runs them in the cloud and the verdict comes back into the same chat.",
+  thumbnailUrl: `https://wopee.io/video/${HERO_VIDEO.base}-poster.jpg`,
+  uploadDate: "2026-12-08T21:30:00+01:00",
+  duration: "PT1M16S",
+  contentUrl: `https://wopee.io/video/${HERO_VIDEO.base}.mp4`,
+};
 
 const STEPS = [
   {
@@ -154,6 +170,11 @@ const ChatFromClaudeOrChatGptPage = () => (
     description="Add Wopee.io as a connector in Claude or ChatGPT, sign in once and ask in plain words. Tests run in the cloud and the verdict comes back into the chat."
   >
     <SocialCard permalink={CHAT_LANDING_PATH} />
+    {JSON_LD_VIDEO && (
+      <Head>
+        <script type="application/ld+json">{JSON.stringify(JSON_LD_VIDEO)}</script>
+      </Head>
+    )}
     <section className="container flex flex-col items-center gap-8 px-6 pt-12 pb-10 text-center lg:px-10 lg:pt-16">
       <span className="inline-flex items-center gap-2 rounded-full border border-solid border-gray-900/10 bg-gray-900/5 px-3 py-1.5 text-sm font-medium text-gray-700 dark:border-primary-wopee/20 dark:bg-primary-wopee/10 dark:text-primary-wopee">
         <span className="h-1.5 w-1.5 rounded-full bg-gray-900 dark:bg-primary-wopee" aria-hidden="true" />
