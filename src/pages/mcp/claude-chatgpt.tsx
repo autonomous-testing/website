@@ -119,7 +119,6 @@ const TRUE_FACTS = [
   "No IDE, repository or install.",
   "Tests run in Wopee.io's cloud on your public or staging URL. Apps on localhost can't be reached.",
   "You choose whether the chat asks before it starts a run: per tool in Claude, per plugin in ChatGPT.",
-  "You can disconnect at any time, in the chat client or in Commander.",
   "The sign-in creates no API key.",
 ];
 
@@ -149,7 +148,7 @@ const FAQ: { q: string; a: React.ReactNode }[] = [
   },
   {
     q: "Is a key stored somewhere?",
-    a: "The sign-in creates no API key. Claude or ChatGPT holds a token for the project you picked, and you can disconnect it at any time under More › Settings › MCP Connections in Commander.",
+    a: "The sign-in creates no API key. Claude or ChatGPT holds a token for the project you picked, and the connection is listed under More › Settings › MCP Connections in Commander.",
   },
   {
     q: "Why not let the chat's own browser agent click through my app?",
