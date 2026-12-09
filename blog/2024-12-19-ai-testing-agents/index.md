@@ -189,6 +189,8 @@ The canonical loop has four stages, and the fourth is the one most products skip
 
 The integration layer that ties the loop together in 2026 is the [Model Context Protocol](https://modelcontextprotocol.io/). Anthropic open-sourced it in November 2024, OpenAI adopted it in March 2025, and in December 2025 it moved to the Linux Foundation's [Agentic AI Foundation](https://blog.modelcontextprotocol.io/posts/2025-12-09-mcp-joins-agentic-ai-foundation/), which now owns the spec. The [July 2026 revision](https://aaif.io/blog/mcp-2026-07-28-whats-changing-and-how-to-migrate) made OAuth 2.1 mandatory for remote servers, which matters the moment your security team reviews the integration. The repo-level pattern that stuck is a `.vscode/mcp.json` pre-configuring [Playwright MCP](https://github.com/microsoft/playwright-mcp) for browser actuation, the Atlassian server for Jira, and a vendor-specific test MCP. See [Wopee.io MCP integration](/mcp/) for ours.
 
+*December 2026: VS Code now calls `.vscode/mcp.json` an older format, and GitHub Copilot reads `.mcp.json` instead. Current setup: [Add the Wopee.io MCP server to GitHub Copilot](https://docs.wopee.io/guides/wopee-mcp/github-copilot/).*
+
 ### Three ways to trigger the loop
 
 Where the loop runs is a buyer-relevant axis, because each topology serves a different person.

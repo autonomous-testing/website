@@ -21,7 +21,7 @@ const STEPS: [string, string][] = [
 
 const CHANGES = [
   "WOPEE_API_KEY and WOPEE_PROJECT_UUID in a .env file, written by the command, and .env in .gitignore",
-  "One MCP server entry named wopee, with no key in it (.mcp.json, .cursor/mcp.json, .vscode/mcp.json, opencode.json or ~/.codex/config.toml). Claude Code gets the hosted server and signs in through your browser, where you pick the project and Read only or Read and write",
+  "One MCP server entry named wopee, with no key in it (.mcp.json for Claude Code and VS Code, .cursor/mcp.json, opencode.json or ~/.codex/config.toml). Claude Code gets the hosted server and signs in through your browser, where you pick the project and Read only or Read and write",
   "A new key in Commander named wopee-init · <agent> · <machine> · <date>, which you can revoke at any time",
 ];
 
