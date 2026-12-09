@@ -203,6 +203,11 @@ const ChatFromClaudeOrChatGptPage = () => (
           ChatGPT guide
         </Link>
       </p>
+      {HERO_VIDEO && (
+        <div className="w-full max-w-4xl text-left">
+          <ExplainerVideo {...HERO_VIDEO} pendingNote="" />
+        </div>
+      )}
     </section>
 
     <AnswerFirst
@@ -232,16 +237,8 @@ const ChatFromClaudeOrChatGptPage = () => (
       </ol>
     </section>
 
-    <section
-      className={
-        HERO_VIDEO
-          ? "container grid grid-cols-1 items-center gap-10 px-5 py-12 lg:grid-cols-2 lg:px-10 lg:py-16"
-          : "container px-5 py-12 lg:px-10 lg:py-16"
-      }
-    >
-      <div
-        className={`overflow-hidden rounded-xl text-left shadow-[0_24px_50px_rgba(76,29,149,0.14)] dark:shadow-none${HERO_VIDEO ? "" : " mx-auto max-w-3xl"}`}
-      >
+    <section className="container px-5 py-12 lg:px-10 lg:py-16">
+      <div className="mx-auto max-w-3xl overflow-hidden rounded-xl text-left shadow-[0_24px_50px_rgba(76,29,149,0.14)] dark:shadow-none">
         <div className="flex items-center justify-between bg-gray-900 px-4 py-3">
           <span className="font-mono text-sm text-gray-400">Example conversation</span>
           <span className="font-mono text-xs text-gray-300">Demo Shop project</span>
@@ -257,7 +254,6 @@ const ChatFromClaudeOrChatGptPage = () => (
           ))}
         </div>
       </div>
-      {HERO_VIDEO && <ExplainerVideo {...HERO_VIDEO} pendingNote="" />}
     </section>
 
     <section className="container px-5 py-12 lg:px-10 lg:py-16">
