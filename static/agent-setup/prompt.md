@@ -2,7 +2,7 @@
 title: Set up Wopee.io for your coding agent
 version: 2026-12-09.1
 wopee_mcp: ">=1.35.0"
-wopee_init: ">=1.4.0"
+wopee_init: ">=1.5.0"
 canonical: https://wopee.io/agent-setup/prompt.md
 human_readable: https://wopee.io/agent-setup/
 ---
