@@ -358,7 +358,7 @@ const InstallSnippet = () => (
     <CopyBlock
       label="Claude Code, hosted server"
       text={REMOTE_MCP_COMMAND}
-      note="No API key needed: Claude Code signs in through your browser, where you pick the project and whether it may change anything. Disconnect it any time in the project's settings."
+      note="No API key needed: Claude Code signs in through your browser, where you pick the project and whether it may change anything."
     />
     <CopyBlock
       label="mcp-config.json"
