@@ -7,7 +7,7 @@
     "generate:pseo": "node scripts/generate-pseo.js",
     "brand:kit": "node scripts/brand-kit.cjs",
     "start": "cp DESIGN.md static/brand/DESIGN.md && node scripts/brand-kit.cjs && node scripts/generate-pseo.js && docusaurus start",
-    "build": "cp DESIGN.md static/brand/DESIGN.md && node scripts/brand-kit.cjs && node scripts/generate-pseo.js && docusaurus build",
+    "build": "cp DESIGN.md static/brand/DESIGN.md && node scripts/brand-kit.cjs && node scripts/generate-pseo.js && docusaurus build && node scripts/build-redirects.cjs",
     "swizzle": "docusaurus swizzle",
     "deploy": "docusaurus deploy",
     "clear": "docusaurus clear",
@@ -17,7 +17,8 @@
     "typecheck": "tsc",
     "test": "node --test 'src/**/*.test.mjs'",
     "optimize-images": "node scripts/optimize-images.js",
-    "og:cards": "node scripts/og-cards/generate.cjs"
+    "og:cards": "node scripts/og-cards/generate.cjs",
+    "check:redirects": "node scripts/check-redirects.cjs"
   },
   "dependencies": {
     "@docusaurus/core": "^3.10.2",

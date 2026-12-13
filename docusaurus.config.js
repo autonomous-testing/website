@@ -227,9 +227,9 @@ const config = {
         // URL redirects are NOT handled here. plugin-client-redirects emitted
         // HTML pages with a window.location hop, which Google reads as HTTP 200
         // with a self-canonical, so retired URLs kept ranking and competing with
-        // their replacements. Redirects are now real 301s at the edge
-        // (Cloudflare Bulk Redirects, list "wopee_retired_urls").
-        // redirects.csv in this repo is the version-controlled copy of that list.
+        // their replacements. Retired URLs are real 301s instead: redirects.csv
+        // is the source of truth, and scripts/build-redirects.cjs turns it into
+        // build/_redirects, which Cloudflare Pages serves for wopee.io (backlog#5344).
         sitemap: {
           // Generated pSEO routes live in a gitignored folder, so Docusaurus finds
           // no git date for them and emits no <lastmod>. Fill those in from the
