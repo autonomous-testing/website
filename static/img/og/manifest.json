@@ -307,6 +307,13 @@
     "alt": "The agent can see",
     "hash": "97c678ab27b2bce9"
   },
+  "/changelog/an-analysis-says-why-it-made-no-tests/": {
+    "image": "/img/og/changelog/an-analysis-says-why-it-made-no-tests.png?v=9ab5b447",
+    "width": 1200,
+    "height": 630,
+    "alt": "No tests? Here's why",
+    "hash": "9ab5b447082c5970"
+  },
   "/changelog/answer-the-agent-in-one-click/": {
     "image": "/img/og/changelog/answer-the-agent-in-one-click.png?v=eff536e2",
     "width": 1200,
@@ -412,6 +419,13 @@
     "alt": "Drag and drop, tested",
     "hash": "8dc358d409525831"
   },
+  "/changelog/export-your-tests-to-excel-csv-or-json/": {
+    "image": "/img/og/changelog/export-your-tests-to-excel-csv-or-json.png?v=5fc28dcd",
+    "width": 1200,
+    "height": 630,
+    "alt": "Tests, exported",
+    "hash": "5fc28dcd48cf5dda"
+  },
   "/changelog/faker-pattern-variables/": {
     "image": "/img/og/changelog/faker-pattern-variables.png?v=dd98f598",
     "width": 1200,
@@ -433,6 +447,13 @@
     "alt": "No reaction, no count",
     "hash": "cbc7df257e9d88bd"
   },
+  "/changelog/generated-tests-stick-to-what-is-on-screen/": {
+    "image": "/img/og/changelog/generated-tests-stick-to-what-is-on-screen.png?v=a1f57757",
+    "width": 1200,
+    "height": 630,
+    "alt": "Only what it saw",
+    "hash": "a1f577572a250ed7"
+  },
   "/changelog/generation-updates-not-replaces/": {
     "image": "/img/og/changelog/generation-updates-not-replaces.png?v=3e7f7228",
     "width": 1200,
@@ -446,6 +467,13 @@
     "height": 630,
     "alt": "Bug → GitHub issue",
     "hash": "e7f6218d469fdd6b"
+  },
+  "/changelog/give-every-test-an-owner/": {
+    "image": "/img/og/changelog/give-every-test-an-owner.png?v=50127c95",
+    "width": 1200,
+    "height": 630,
+    "alt": "Every test, an owner",
+    "hash": "50127c9520953d79"
   },
   "/changelog/interactive-cockpit/": {
     "image": "/img/og/changelog/interactive-cockpit.png?v=2f678b62",
@@ -566,6 +594,20 @@
     "alt": "Bug reports with proof",
     "hash": "7edec35cd9418985"
   },
+  "/changelog/run-copy-or-delete-a-test-from-its-title/": {
+    "image": "/img/og/changelog/run-copy-or-delete-a-test-from-its-title.png?v=d19e52d5",
+    "width": 1200,
+    "height": 630,
+    "alt": "One menu per test",
+    "hash": "d19e52d5b5bc789b"
+  },
+  "/changelog/run-tests-in-parallel-on-any-plan/": {
+    "image": "/img/og/changelog/run-tests-in-parallel-on-any-plan.png?v=9d445106",
+    "width": 1200,
+    "height": 630,
+    "alt": "Parallel on every plan",
+    "hash": "9d44510630469c13"
+  },
   "/changelog/run-these-tests-from-your-coding-agent/": {
     "image": "/img/og/changelog/run-these-tests-from-your-coding-agent.png?v=dfb387e0",
     "width": 1200,
@@ -587,6 +629,13 @@
     "alt": "Where tests stand",
     "hash": "3a5b7c34adae68e6"
   },
+  "/changelog/see-which-project-needs-you-first/": {
+    "image": "/img/og/changelog/see-which-project-needs-you-first.png?v=0c05c079",
+    "width": 1200,
+    "height": 630,
+    "alt": "What needs you, first",
+    "hash": "0c05c079f3fcc036"
+  },
   "/changelog/see-why-a-run-failed/": {
     "image": "/img/og/changelog/see-why-a-run-failed.png?v=2aca2b71",
     "width": 1200,
@@ -607,6 +656,13 @@
     "height": 630,
     "alt": "Show it a screenshot",
     "hash": "a63123160c8d7158"
+  },
+  "/changelog/sign-up-and-connect-your-agent-in-one-go/": {
+    "image": "/img/og/changelog/sign-up-and-connect-your-agent-in-one-go.png?v=46ab31c5",
+    "width": 1200,
+    "height": 630,
+    "alt": "New here? Still one go",
+    "hash": "46ab31c5f9d3e929"
   },
   "/changelog/slack-integration/": {
     "image": "/img/og/changelog/slack-integration.png?v=bff08de3",
@@ -663,6 +719,13 @@
     "height": 630,
     "alt": "The chat asks first",
     "hash": "177c941e94a20083"
+  },
+  "/changelog/the-slack-and-teams-bot-works-as-you/": {
+    "image": "/img/og/changelog/the-slack-and-teams-bot-works-as-you.png?v=34691f12",
+    "width": 1200,
+    "height": 630,
+    "alt": "Your bot, your runs",
+    "hash": "34691f128a56fa95"
   },
   "/changelog/unified-run-logs/": {
     "image": "/img/og/changelog/unified-run-logs.png?v=8af4aecb",
