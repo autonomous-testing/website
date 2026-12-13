@@ -17,6 +17,9 @@ permissions:
 
 jobs:
   check:
+    # wopee.io is served by Cloudflare Pages since 13 Dec 2026 (backlog#5344), which manages its own
+    # certificate, so website-prod's GitHub Pages certificate is no longer in the request path.
+    if: github.repository != 'autonomous-testing/website-prod'
     runs-on: ubuntu-latest
     steps:
       - name: Read the Pages certificate state
