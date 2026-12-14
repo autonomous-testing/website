@@ -1,7 +1,7 @@
 {
-  "api": "5.264.1",
-  "cmd": "4.19.0",
+  "api": "5.274.0",
+  "cmd": "4.32.1",
   "agent": "3.147.11",
-  "deployed": "2026-12-08",
-  "source": "autonomous-testing/infra main environment/default/versions.env + runners/default/versions.env at c4c3ed9"
+  "deployed": "2026-12-14",
+  "source": "autonomous-testing/infra main environment/default/versions.env + runners/default/versions.env at 92d51f0"
 }

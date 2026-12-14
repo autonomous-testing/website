@@ -300,6 +300,13 @@
     "alt": "Cheaper routine lookups",
     "hash": "e67a91dd8f97685a"
   },
+  "/changelog/a-flagged-pass-says-what-it-did-not-prove/": {
+    "image": "/img/og/changelog/a-flagged-pass-says-what-it-did-not-prove.png?v=795c3611",
+    "width": 1200,
+    "height": 630,
+    "alt": "What a pass did not prove",
+    "hash": "795c3611c892d9dc"
+  },
   "/changelog/agent-vision-on-by-default/": {
     "image": "/img/og/changelog/agent-vision-on-by-default.png?v=97c678ab",
     "width": 1200,
@@ -391,6 +398,13 @@
     "alt": "Sign in, no key",
     "hash": "f3ef7ab5f8300842"
   },
+  "/changelog/connect-your-coding-agent-from-the-overview/": {
+    "image": "/img/og/changelog/connect-your-coding-agent-from-the-overview.png?v=279f0c10",
+    "width": 1200,
+    "height": 630,
+    "alt": "Your agent, step by step",
+    "hash": "279f0c1082864dd1"
+  },
   "/changelog/crawls-flag-what-they-never-saw/": {
     "image": "/img/og/changelog/crawls-flag-what-they-never-saw.png?v=a1a3cce1",
     "width": 1200,
@@ -440,6 +454,13 @@
     "alt": "Fewer false alarms",
     "hash": "67c381bacf5d5afa"
   },
+  "/changelog/find-anything-with-cmd-k/": {
+    "image": "/img/og/changelog/find-anything-with-cmd-k.png?v=76731976",
+    "width": 1200,
+    "height": 630,
+    "alt": "Cmd+K finds it",
+    "hash": "76731976671cad1b"
+  },
   "/changelog/game-keys-count-when-the-screen-moves/": {
     "image": "/img/og/changelog/game-keys-count-when-the-screen-moves.png?v=cbc7df25",
     "width": 1200,
@@ -481,6 +502,13 @@
     "height": 630,
     "alt": "Steer live runs",
     "hash": "2f678b620edc6087"
+  },
+  "/changelog/let-teammates-look-without-editing/": {
+    "image": "/img/og/changelog/let-teammates-look-without-editing.png?v=f9e53376",
+    "width": 1200,
+    "height": 630,
+    "alt": "View-only members",
+    "hash": "f9e53376c67f7e7c"
   },
   "/changelog/live-view-resilience/": {
     "image": "/img/og/changelog/live-view-resilience.png?v=ae736ddf",
@@ -601,6 +629,13 @@
     "alt": "One menu per test",
     "hash": "d19e52d5b5bc789b"
   },
+  "/changelog/run-results-link-back-to-the-run/": {
+    "image": "/img/og/changelog/run-results-link-back-to-the-run.png?v=070f36fc",
+    "width": 1200,
+    "height": 630,
+    "alt": "Every result links back",
+    "hash": "070f36fcf8ac451e"
+  },
   "/changelog/run-tests-in-parallel-on-any-plan/": {
     "image": "/img/og/changelog/run-tests-in-parallel-on-any-plan.png?v=9d445106",
     "width": 1200,
@@ -628,6 +663,13 @@
     "height": 630,
     "alt": "Where tests stand",
     "hash": "3a5b7c34adae68e6"
+  },
+  "/changelog/see-what-the-agent-works-from/": {
+    "image": "/img/og/changelog/see-what-the-agent-works-from.png?v=a642a418",
+    "width": 1200,
+    "height": 630,
+    "alt": "What the agent reads",
+    "hash": "a642a4186e71b0b8"
   },
   "/changelog/see-which-project-needs-you-first/": {
     "image": "/img/og/changelog/see-which-project-needs-you-first.png?v=0c05c079",
