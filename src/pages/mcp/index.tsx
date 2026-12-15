@@ -41,6 +41,15 @@ import { SiOpenai } from "@icons-pack/react-simple-icons";
 import { X } from "lucide-react";
 import SocialCard from "@site/src/components/seo/SocialCard";
 import { CHAT_LANDING_PATH, CLAUDE_PATH, ChatClientCards } from "@site/src/components/mcp/ChatClients";
+import { CopyButton } from "@site/src/components/ui/CopyPrompt";
+import {
+  ISSUE_TRACKERS,
+  ISSUE_TRACKERS_DOCS_URL,
+  TRACKER_SHORT_PROMPT,
+  architectureLine,
+  trackerLink,
+  trackerPath,
+} from "@site/src/data/issue-trackers";
 
 const CAPABILITIES = [
   {
@@ -682,6 +691,52 @@ const ChatClientsSection = () => (
   </section>
 );
 
+const TrackersSection = () => (
+  <section id="issue-trackers" className="container flex flex-col gap-10 px-5 pb-16 text-center lg:px-10 lg:pb-24">
+    <div>
+      <h2 className="text-3xl lg:text-5xl font-bold mb-4 text-balance">
+        Test from your tracker
+      </h2>
+      <p className="m-0 text-xl opacity-70 max-w-2xl mx-auto">
+        Name a ticket. Your coding agent reads its acceptance criteria,
+        Wopee.io runs one test per criterion in a real browser, and the
+        verdict goes back on the same ticket: a comment, the screenshots, a
+        label and a status. A person decides what happens next.
+      </p>
+    </div>
+    <div className="mx-auto flex w-full max-w-3xl flex-col gap-3 rounded-2xl border border-solid border-gray-900/10 bg-white p-5 text-left sm:flex-row sm:items-center sm:p-6 dark:border-white/10 dark:bg-[#181f2e]">
+      <p className="m-0 flex-1 font-mono text-base">{TRACKER_SHORT_PROMPT}</p>
+      <CopyButton text={TRACKER_SHORT_PROMPT} label="Copy prompt" id="copy-mcp-tracker-prompt" />
+    </div>
+    <ul className="m-0 mx-auto grid w-full max-w-3xl list-none grid-cols-1 gap-4 p-0">
+      {ISSUE_TRACKERS.map((tracker) => (
+        <li
+          key={tracker.slug}
+          className="flex flex-col gap-3 rounded-2xl border border-solid border-gray-900/10 bg-white p-5 text-left sm:p-6 dark:border-white/10 dark:bg-[#181f2e]"
+        >
+          <span className="text-xl font-bold">{tracker.name}</span>
+          <p className="m-0 text-base opacity-80">{architectureLine(tracker.name)}</p>
+          <div className="flex flex-wrap gap-x-6 gap-y-2">
+            <Link href={trackerPath(tracker)} id={`link-mcp-tracker-${tracker.slug}`} className={agentSetupLinkClass}>
+              Test {tracker.name} issues with Wopee.io &rarr;
+            </Link>
+            <Link href={trackerLink(tracker.docsUrl, tracker)} className={agentSetupLinkClass}>
+              Docs recipe &rarr;
+            </Link>
+          </div>
+        </li>
+      ))}
+    </ul>
+    <p className="m-0 mx-auto max-w-2xl text-base text-gray-900/70 dark:text-white/70">
+      Another tracker with an MCP server? The{" "}
+      <Link href={trackerLink(ISSUE_TRACKERS_DOCS_URL)} className={agentSetupLinkClass}>
+        recipe for every tracker
+      </Link>{" "}
+      has the prompt and the steps.
+    </p>
+  </section>
+);
+
 const TOOL_GROUPS = [
   {
     label: "Analyze & generate",
@@ -885,6 +940,7 @@ const McpPage = () => {
       <HowItWorksSection />
       <CompatibleToolsSection />
       <ChatClientsSection />
+      <TrackersSection />
       <CapabilitiesSection />
       <VideoCallout text="An AI QA agent in Cursor combines the Wopee.io, Playwright and Atlassian MCP servers to retest a Jira bug and post the report back." />
       <OpenSourceSection />
