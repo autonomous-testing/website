@@ -1,0 +1,262 @@
+// Issue trackers: one entry per tracker, added when its episode ships.
+// An entry feeds the card on /integrations/, the "Test from your tracker"
+// block on /mcp/ and the tracker's own page, /integrations/<slug>/
+// (src/components/integrations/IssueTrackerPage.tsx).
+//
+// Every page needs its own recipe: the prompt, the screenshots and the FAQ
+// are written per tracker and come from its docs recipe, never from a fill-in.
+
+export type TrackerShot = {
+  src: string;
+  width: number;
+  height: number;
+  alt: string;
+  caption: string;
+};
+
+/** `label` names what is copied and follows "Copy " on the button. */
+export type TrackerCommand = { label: string; command: string };
+
+export type TrackerStep = {
+  title: string;
+  text: string;
+  /** Shell commands or a prompt for this step, each with its own copy button. */
+  commands?: TrackerCommand[];
+  note?: string;
+};
+
+export type TrackerFaq = { q: string; a: string; link?: { label: string; href: string } };
+
+export type IssueTracker = {
+  slug: string;
+  /** The tracker's name as the vendor writes it, in text only. */
+  name: string;
+  /** Meta title, without the " | Wopee.io" the layout appends (49 characters at most). */
+  metaTitle: string;
+  /** Meta description, 110 to 160 characters. */
+  metaDescription: string;
+  /** Short text for the card on /integrations/ and the block on /mcp/. */
+  cardText: string;
+  lede: string;
+  shortAnswer: { question: string; answer: string };
+  /** Date the vendor facts on the page were last checked against the docs recipe. */
+  lastChecked: string;
+  /** The tracker's docs recipe on docs.wopee.io, without query parameters. */
+  docsUrl: string;
+  /** The public example repository, without query parameters. */
+  repoUrl: string;
+  repoLabel: string;
+  steps: [TrackerStep, TrackerStep, TrackerStep];
+  /** The one-sentence prompt, for an agent that has the example skill. */
+  shortPrompt: string;
+  /** The whole procedure, for an agent without the skill. */
+  prompt: string;
+  promptNote: string;
+  /** A caution shown next to the full prompt, in the wording of its FAQ answer. */
+  promptWarning?: string;
+  /** What lands on the ticket, one line each. */
+  posted: { label: string; text: string }[];
+  postedNote: string;
+  /** The "what gets posted" screenshot. */
+  postedShot: TrackerShot;
+  /** Hero still, shown until the write-back GIF exists. */
+  still: TrackerShot;
+  /**
+   * WRITE-BACK GIF SLOT. Null until the episode's GIF is cut from the new
+   * recording; the hero then shows `still` instead. Put the file under
+   * static/img/integrations/<slug>/ and fill this in.
+   */
+  writeBackGif: TrackerShot | null;
+  /**
+   * VIDEO SLOT. Null until the episode's video has its watch page: add the
+   * entry at the end of src/data/videos.ts, create src/pages/videos/<slug>/
+   * and put that slug here. While it is null the page shows no video and no
+   * video link.
+   */
+  videoSlug: string | null;
+  /** One line for the video callout, used once `videoSlug` is set. */
+  videoText: string;
+  faq: TrackerFaq[];
+  /** Trademark notice for the vendor's names. */
+  trademarkNote: string;
+};
+
+const CAMPAIGN = "integrations-ticketing";
+
+/**
+ * A docs or repository link with the campaign's UTM parameters; a #hash stays at the end.
+ * utm_content is <tool>-page, or issue-trackers-page for a link that belongs to no single tracker.
+ */
+export const trackerLink = (url: string, tracker?: IssueTracker): string => {
+  const [base, hash] = url.split("#");
+  const utm = `utm_source=wopee.io&utm_medium=landing-page&utm_campaign=${CAMPAIGN}&utm_content=${tracker?.slug ?? "issue-trackers"}-page`;
+  return `${base}${base.includes("?") ? "&" : "?"}${utm}${hash ? `#${hash}` : ""}`;
+};
+
+export const trackerPath = (tracker: IssueTracker) => `/integrations/${tracker.slug}/`;
+
+/** The recipe that holds for every tracker. */
+export const ISSUE_TRACKERS_DOCS_URL = "https://docs.wopee.io/guides/wopee-mcp/issue-trackers/";
+
+/** The one-sentence ticket prompt every tracker recipe starts from. */
+export const TRACKER_SHORT_PROMPT = "Test DEMO-42 with Wopee.io and post the result on the ticket.";
+
+/** The architecture line, the same on every page. */
+export const architectureLine = (trackerName?: string) =>
+  `Works with ${trackerName ? `${trackerName}'s` : "your tracker's"} official MCP server. Your tracker's MCP posts the result, and Wopee.io creates and runs the tests.`;
+
+// Source for every Jira fact below: docs.wopee.io/guides/wopee-mcp/issue-trackers/jira/
+// (Atlassian facts and tool names checked there on 15 Dec 2026).
+const JIRA_PROMPT = `Test Jira work item DEMO-42 with Wopee.io and post the result on the work item. The app is deployed at https://staging.example.com.
+
+1. Read the work item. Take the acceptance criteria and any test data from its description. If it has no acceptance criteria, stop and tell me.
+2. Run wopee_setup_check. If the project's app URL is not the app above, stop and ask me.
+3. In Wopee.io, add the work item as one user story named "DEMO-42 <summary>", with one test case per acceptance criterion named "DEMO-42 AC1", "DEMO-42 AC2" and so on. Read the USER_STORIES artifact first and keep every existing user story in what you save. In each test case give the objective (quote the criterion), the preconditions, the steps and the expected result, with the exact values from the work item. Write what the work item asks for, not what the app does today.
+4. Start the runs with wopee_dispatch_agent, then call wopee_wait_for_execution again until every run has a verdict. Never report a verdict before the run has one.
+5. Download each run's screenshot right away and attach the file to the work item, named DEMO-42-run-<first 8 characters of the run UUID>.jpg.
+6. Add one new comment in Markdown: a line with the count ("2 of 3 acceptance criteria passed"), where it was tested, and a table with the criterion, the verdict and one sentence on what you saw. Link each run in Commander (runUrl) and name the attached files. Do not paste a screenshotUrl. Do not edit an older comment.
+7. If everything passed, set the label wopee-passed and move the work item to "QA passed". Otherwise set wopee-failed and move it to "QA failed". Remove the other of the two labels and keep every other label. If the status is not available, leave the status and say so in the comment.
+
+Do not close the work item or move it to Done. A run that ended INCOMPLETE or was flagged by a verdict gate is not a pass: report it as it is.`;
+
+const JIRA_SERVICE_PROJECT_CAUTION =
+  "on a service project the results comment is visible to the customer. The commentVisibility parameter does not make a comment internal there. For an internal note the agent sets jsmCommentType to internalNote. Ask the agent to show the input schema of addOrEditJiraIssueComment before the first run on a service project.";
+
+export const JIRA: IssueTracker = {
+  slug: "jira",
+  name: "Jira",
+  metaTitle: "Test Jira Issues with Your Coding Agent",
+  metaDescription:
+    "Your coding agent reads a Jira issue, Wopee.io runs a test per acceptance criterion and the verdict lands on the issue. Works with Jira's official MCP server.",
+  cardText:
+    "Ask your coding agent to test a Jira issue. It reads the acceptance criteria, Wopee.io runs one test per criterion in a real browser, and the verdict lands on the issue: a comment, the screenshots, a label and a status.",
+  lede: "Ask your coding agent to test a Jira issue. It reads the acceptance criteria, Wopee.io runs one test per criterion in a real browser, and the verdict lands on the same issue: a results comment, the screenshots, a label and a status.",
+  shortAnswer: {
+    question: "Can a coding agent test a Jira issue and post the result back?",
+    answer:
+      "Yes. Connect two MCP servers to Claude Code, Cursor or Codex: the Atlassian MCP server and the Wopee.io MCP server. Name the issue. The agent reads its acceptance criteria, Wopee.io runs one test per criterion in a real browser, and the agent posts a results comment, attaches the screenshots, sets the label wopee-passed or wopee-failed and moves the issue to \"QA passed\" or \"QA failed\". It does not close the issue. This covers Jira Cloud.",
+  },
+  lastChecked: "15 December 2026",
+  docsUrl: "https://docs.wopee.io/guides/wopee-mcp/issue-trackers/jira/",
+  repoUrl: "https://github.com/Wopee-io/jira-qa-loop",
+  repoLabel: "Wopee-io/jira-qa-loop",
+  steps: [
+    {
+      title: "Connect both MCP servers",
+      text: "Add the Atlassian MCP server and the Wopee.io MCP server to your coding agent, then sign in to each. For Wopee.io, pick the project and choose Read and write, which needs a project administrator. In Claude Code:",
+      commands: [
+        {
+          label: "Atlassian command",
+          command: 'claude mcp add --transport http atlassian "https://mcp.atlassian.com/v2/mcp?tools=all"',
+        },
+        {
+          label: "Wopee.io command",
+          command: "claude mcp add --transport http wopee https://mcp.wopee.io/mcp",
+        },
+      ],
+      note: "Cursor and OpenAI Codex are in the docs recipe.",
+    },
+    {
+      title: "Check that both answer",
+      text: "Before the first run, ask for a read-only check. It names your Wopee.io project and its app URL, and lists the acceptance criteria the agent found on the issue.",
+      commands: [
+        {
+          label: "check prompt",
+          command:
+            "Run wopee_setup_check and tell me the project and its app URL. Then read Jira work item DEMO-42 and list its acceptance criteria. Do not change anything.",
+        },
+      ],
+    },
+    {
+      title: "Ask for the test",
+      text: "Paste the prompt below with your issue key and app URL. The agent starts the runs, waits until every run has a verdict and posts the result on the issue. A person decides what happens next.",
+    },
+  ],
+  shortPrompt: TRACKER_SHORT_PROMPT,
+  prompt: JIRA_PROMPT,
+  promptNote:
+    "Replace the key, the URL and the status names with yours. The runs open the app URL set in your Wopee.io project, so that URL must be the app the issue is about. Jira calls an issue a work item, and so does the prompt.",
+  promptWarning: `Jira Service Management: ${JIRA_SERVICE_PROJECT_CAUTION}`,
+  posted: [
+    {
+      label: "A comment",
+      text: "The count (\"2 of 3 acceptance criteria passed\"), where it was tested, one row per criterion and a link to each run in Commander.",
+    },
+    {
+      label: "The screenshots",
+      text: "As attachments: the failing step of a failed run, or the last screen of a passed run.",
+    },
+    { label: "A label", text: "wopee-passed or wopee-failed." },
+    { label: "A status", text: "\"QA passed\" or \"QA failed\", when your workflow has them." },
+  ],
+  postedNote:
+    "The agent does not close the issue, and it does not edit an older results comment. Every round gets a new comment, so the history stays on the issue.",
+  postedShot: {
+    src: "/img/integrations/jira/results-comment.webp",
+    width: 655,
+    height: 737,
+    alt: "A Jira comment titled Wopee.io test results: 0 of 3 acceptance criteria passed, with a table of the three criteria, each verdict and what happened, a link to the runs, the names of the attached screenshots, the status QA failed and the label wopee-failed",
+    caption:
+      "The results comment from the first round on a demo issue, 14 Dec 2026. The demo shop had seeded defects, so all three criteria failed and the comment says what the agent saw. The picture comes from an earlier run of the recipe, so the file names and the link layout differ slightly.",
+  },
+  still: {
+    src: "/img/integrations/jira/work-item.webp",
+    width: 1175,
+    height: 970,
+    alt: "A Jira issue, Checkout: apply promo code, with three acceptance criteria and a table of promo codes, the status QA passed, the label wopee-passed and six attached screenshots",
+    caption:
+      "A demo issue after the fix and the retest: status \"QA passed\", the label wopee-passed and the attached screenshots.",
+  },
+  writeBackGif: null,
+  videoSlug: null,
+  videoText:
+    "One prompt in a coding agent takes a Jira issue from its acceptance criteria to a results comment, screenshots, a label and a status.",
+  faq: [
+    {
+      q: "Which Atlassian MCP server URL do I use?",
+      a: "https://mcp.atlassian.com/v2/mcp. v2 is the current endpoint, and Atlassian's setup pages use it. For this loop, add ?tools=all to the URL.",
+    },
+    {
+      q: "Why add ?tools=all?",
+      a: "With the plain v2 URL the agent sees only the tools Atlassian marks as Primary, plus discover, executeRead and executeWrite. The tools that attach a file, list the transitions and add a web link are not Primary (as of 15 Dec 2026). With ?tools=all the server lists every tool directly. Without it, the agent calls discover and then executeRead or executeWrite.",
+    },
+    {
+      q: "How do I sign in?",
+      a: "To Atlassian with OAuth 2.1 in the browser, which is the default: you act with your own Jira permissions. An API token works only if an organization admin turned it on, and a service account with OAuth 2.0 client credentials is for CI. To Wopee.io in the browser too: pick the project and choose Read and write, which needs a project administrator. The sign-in creates no API key.",
+    },
+    {
+      q: "Does Wopee.io connect to Jira directly?",
+      a: "No. Wopee.io has no connector to Jira. Your coding agent uses two MCP servers: the Atlassian MCP server to read the issue and post the result, and the Wopee.io MCP server to create and run the tests. The agent carries the data between the two.",
+    },
+    {
+      q: "Will the agent close the issue?",
+      a: "No. It stops at \"QA passed\" or \"QA failed\" and does not move the issue to Done unless you ask. If your workflow has no such status, it leaves the status and says so in the comment.",
+    },
+    {
+      q: "Does it work on Jira Service Management?",
+      a: `Yes, with care: ${JIRA_SERVICE_PROJECT_CAUTION}`,
+    },
+    {
+      q: "Does it work with Jira Data Center?",
+      a: "The setup on this page is for Jira Cloud. For Jira Data Center, the community project sooperset/mcp-atlassian supports Jira Server and Data Center 8.14 or newer with a personal access token. It is not an Atlassian product, its tool names differ, and we have not run this recipe with it. The Wopee.io side of the loop stays the same.",
+    },
+    {
+      q: "Does it write results to Xray or Zephyr?",
+      a: "No. The loop writes to the Jira issue only: a comment, attachments, a label and a status. It does not create test executions or results in Xray or Zephyr.",
+    },
+    {
+      q: "Can it test an app on localhost?",
+      a: "Not directly. The browsers run in the cloud, so localhost does not work. Use a staging or preview URL, or expose your local app. The runs open the app URL set in your Wopee.io project.",
+      link: { label: "How to expose a local app", href: "https://docs.wopee.io/guides/expose-local-app/" },
+    },
+    {
+      q: "What changes on 1 March 2027?",
+      a: "Atlassian says that from that day existing use of the v1 endpoint automatically starts to expose and use the v2 tools, and clients that are not compatible must clear their cached clientIds or .well-known credentials to keep signing in. v2 is a separate OAuth resource, so v1 credentials do not carry over: sign in again after you switch.",
+    },
+  ],
+  trademarkNote:
+    "Jira and Atlassian are trademarks of Atlassian. Wopee.io is not affiliated with or endorsed by Atlassian.",
+};
+
+/** Trackers with a published page, in release order. */
+export const ISSUE_TRACKERS: IssueTracker[] = [JIRA];
