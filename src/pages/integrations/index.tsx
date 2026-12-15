@@ -1,6 +1,7 @@
 import {
   mdiApi,
   mdiChatProcessingOutline,
+  mdiClipboardCheckOutline,
   mdiForumOutline,
   mdiGithub,
   mdiGitlab,
@@ -27,6 +28,12 @@ import {
   CHAT_LANDING_PATH,
   CONNECTOR_URL,
 } from "@site/src/components/mcp/ChatClients";
+import {
+  ISSUE_TRACKERS,
+  architectureLine,
+  trackerLink,
+  trackerPath,
+} from "@site/src/data/issue-trackers";
 
 type IntegrationLink = { label: string; href: string };
 
@@ -125,6 +132,20 @@ const CATEGORIES: Category[] = [
       links: [
         { label: `${client.name} guide`, href: client.guide },
         { label: "How it works", href: CHAT_LANDING_PATH },
+      ],
+    })),
+  },
+  {
+    id: "issue-trackers",
+    title: "Issue trackers",
+    intro: `Name a ticket and your coding agent tests it and puts the verdict back on it. ${architectureLine()}`,
+    items: ISSUE_TRACKERS.map((tracker) => ({
+      name: tracker.name,
+      icon: mdiClipboardCheckOutline,
+      description: tracker.cardText,
+      links: [
+        { label: "How it works", href: trackerPath(tracker) },
+        { label: "Docs", href: trackerLink(tracker.docsUrl, tracker) },
       ],
     })),
   },
@@ -263,6 +284,7 @@ const CATEGORIES: Category[] = [
 const CATEGORY_ICONS: Record<string, string> = {
   "ai-coding-agents": mdiRobotOutline,
   "chat-assistants": mdiForumOutline,
+  "issue-trackers": mdiClipboardCheckOutline,
   chatops: mdiChatProcessingOutline,
   "git-ci": mdiSourceBranch,
   "test-frameworks": mdiTestTube,
@@ -289,7 +311,8 @@ const HeroSection = () => (
         Wopee.io integrations connect autonomous testing to the tools your team
         already uses: AI coding agents such as Claude Code, Cursor, VS Code, and
         Windsurf through the Model Context Protocol (MCP); Claude and ChatGPT
-        as a connector in the chat; ChatOps in Slack and
+        as a connector in the chat; issue trackers such as Jira through the
+        tracker's own MCP server; ChatOps in Slack and
         Microsoft Teams; GitHub repositories and GitHub Actions for test
         execution; test frameworks including Playwright, Cypress, Robot
         Framework, WebdriverIO, Selenium, and Appium; and a GraphQL API that
@@ -308,11 +331,11 @@ const HeroSection = () => (
         </div>
       </div>
 
-      <div className="flex flex-wrap justify-center gap-3 mt-2 text-sm opacity-60">
+      <div className="flex flex-wrap justify-center gap-3 mt-2 text-sm">
         {CATEGORIES.map((category, index) => (
           <React.Fragment key={category.id}>
-            {index > 0 && <span>&#x2022;</span>}
-            <a href={`#${category.id}`} className="hover:opacity-100">
+            {index > 0 && <span className="opacity-60">&#x2022;</span>}
+            <a href={`#${category.id}`}>
               {category.title}
             </a>
           </React.Fragment>
@@ -370,7 +393,7 @@ const IntegrationCard = ({ item }: { item: Integration }) => (
 );
 
 const CategorySection = ({ category }: { category: Category }) => (
-  <div id={category.id} className="container my-14 lg:my-20 px-5 lg:px-10">
+  <div id={category.id} className="container my-14 lg:my-20 px-5 lg:px-10 scroll-mt-24">
     <div className="mb-8 lg:mb-10 max-w-3xl">
       <div className="flex items-center gap-3 mb-3">
         <div className="w-10 h-10 rounded-xl bg-secondary-wopee/15 dark:bg-primary-wopee/15 flex items-center justify-center flex-shrink-0">
@@ -405,7 +428,7 @@ const IntegrationsPage = () => {
   return (
     <Layout
       title="Integrations: MCP, Slack, GitHub, Playwright"
-      description="Wopee.io integrations: Claude Code, Cursor, Slack, GitHub Actions, Playwright, Cypress, Robot Framework, Selenium, and Appium via MCP, ChatOps, and GraphQL API."
+      description="Wopee.io integrations: Claude Code, Cursor, Jira, Slack, GitHub Actions, Playwright, Cypress, Robot Framework, Selenium and Appium via MCP, ChatOps and API."
     >
       <HeroSection />
       {CATEGORIES.map((category) => (
