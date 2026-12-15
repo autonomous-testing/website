@@ -91,6 +91,15 @@
     "description": "Seven questions to ask any AI testing tool before you trust its green."
   },
   {
+    "id": "integrations-jira",
+    "permalink": "/integrations/jira/",
+    "kicker": "ISSUE TRACKERS · JIRA",
+    "title": "Test Jira issues with Wopee.io",
+    "punchline": "Test Jira\nissues",
+    "alt": "Test Jira issues with Wopee.io",
+    "description": "Your coding agent reads the issue, Wopee.io runs the tests, and the verdict lands on the issue."
+  },
+  {
     "id": "marcel",
     "permalink": "/marcel/",
     "kicker": "LET'S TALK",
