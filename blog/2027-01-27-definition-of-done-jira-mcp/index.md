@@ -91,12 +91,12 @@ Two details are easy to miss:
 For the demo, FoodDash runs with one seeded defect switched on. The round ends like this on the ticket:
 
 ```markdown
-**Wopee.io: 2 of 3 acceptance criteria passed**
+**Wopee.io QA result: 1 of 3 acceptance criteria passed**
 ```
 
 - **AC1 failed.** FREESHIP was accepted and shown as a promo line, but the discount was $0.00 and the total stayed $17.44. The ticket expects $14.45.
 - **AC2 passed.** SUMMER15 was refused with "This code has expired".
-- **AC3 passed.** Upper case and lower case behaved the same.
+- **AC3 failed.** "freeship" and "FREESHIP" behaved alike, but both took $0.00 off.
 
 The ticket gets the label `wopee-failed` and the status "QA failed". Each row of the comment links to its run in Commander, and the screenshots are attached as files, because a Wopee.io screenshot link works for one hour.
 
@@ -112,7 +112,7 @@ After the fix is deployed, the prompt is one sentence again:
 Re-test DEMO-4 with Wopee.io and post the result on the ticket.
 ```
 
-The agent finds the tests by the ticket key in their names and runs them again. It adds a new comment and leaves the old one, so the history stays on the ticket. In the demo the re-test ends with 3 of 3, the label `wopee-passed` and the status "QA passed". Then a person moves the ticket to Done.
+The agent finds the tests by the ticket key in their names and runs them again. It adds a new comment and leaves the old one, so the history stays on the ticket. In the demo the re-test ends with 3 of 3. The one-sentence prompt only asks for the result, so the agent asks before it changes the status; one reply, and it sets the label `wopee-passed` and the status "QA passed". There it stops: shipping is a person's call.
 
 ## A pass has to be confirmed
 
