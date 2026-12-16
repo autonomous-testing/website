@@ -2,8 +2,8 @@
 slug: definition-of-done-jira-mcp
 title: "Definition of Done, enforced by an agent: testing Jira tickets with two MCP servers"
 og_punchline: "Done means tested."
-title_meta: "Test Jira Tickets with AI: Atlassian MCP + Wopee.io MCP"
-description: "A coding agent reads a Jira ticket through the Atlassian MCP server, Wopee.io tests each acceptance criterion in a real browser, and the result goes back on the ticket: comment, screenshots, label, status."
+title_meta: "Test Jira Tickets with AI via Atlassian MCP"
+description: "A coding agent reads a Jira ticket through Atlassian MCP, Wopee.io tests each acceptance criterion in a real browser, and the result lands on the ticket."
 tags:
   [ai-testing, ai-testing-agents, mcp, jira, test-automation, getting-started]
 image: ./hero.webp
