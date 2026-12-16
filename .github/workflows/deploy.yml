@@ -20,12 +20,10 @@ jobs:
   deploy:
     environment:
       name: github-pages
-      url: ${{ steps.deployment.outputs.page_url || steps.deployment_retry.outputs.page_url }}
+      url: ${{ steps.deployment.outputs.page_url || steps.deployment_retry.outputs.page_url || (steps.cloudflare.outcome == 'success' && 'https://wopee.io/') || '' }}
     runs-on: ubuntu-latest
-    env:
-      # wopee.io moves from GitHub Pages to Cloudflare Pages (backlog#5344). The Cloudflare
-      # deploy runs only in website-prod and only once its secrets exist.
-      HAS_CLOUDFLARE_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN != '' }}
+    # wopee.io is served by Cloudflare Pages since 13 Dec 2026 (backlog#5344): website-prod deploys
+    # there only. website and website-demo stay on GitHub Pages.
     steps:
       - uses: actions/checkout@v6
         with:
@@ -59,14 +57,17 @@ jobs:
         run: yarn build
 
       - name: Setup Pages
+        if: github.repository != 'autonomous-testing/website-prod'
         uses: actions/configure-pages@v6
       - name: Upload artifact
+        if: github.repository != 'autonomous-testing/website-prod'
         uses: actions/upload-pages-artifact@v5
         with:
           # Upload entire repository
           path: "./build"
       - name: Deploy to GitHub Pages
         id: deployment
+        if: github.repository != 'autonomous-testing/website-prod'
         uses: actions/deploy-pages@v5
         # The Pages backend finalizes a deployment asynchronously after the
         # action returns, so a deploy that closely follows another can hit
@@ -87,7 +88,8 @@ jobs:
       # certificate, so the wopee.io apex needs neither the proxy nor GitHub's renewal (backlog#5344).
       # The first run creates the project; on later runs `create` fails because it exists, which is fine.
       - name: Deploy to Cloudflare Pages
-        if: github.repository == 'autonomous-testing/website-prod' && env.HAS_CLOUDFLARE_TOKEN == 'true'
+        id: cloudflare
+        if: github.repository == 'autonomous-testing/website-prod'
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
@@ -99,7 +101,7 @@ jobs:
       # IndexNow: tell Bing and Yandex which pages changed, instead of waiting for their crawl.
       # Google ignores IndexNow. Production only; the key file lives in static/.
       - name: Submit changed pages to IndexNow
-        if: github.repository == 'autonomous-testing/website-prod' && (steps.deployment.outcome == 'success' || steps.deployment_retry.outcome == 'success')
+        if: github.repository == 'autonomous-testing/website-prod' && steps.cloudflare.outcome == 'success'
         continue-on-error: true
         run: |
           KEY=e7780840a47ed6825300aa66a0cf8e98
