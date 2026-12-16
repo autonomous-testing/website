@@ -104,6 +104,13 @@
     "alt": "Beyond test automation",
     "hash": "ca74c03411247c9a"
   },
+  "/blog/definition-of-done-jira-mcp/": {
+    "image": "/img/og/blog/definition-of-done-jira-mcp.png?v=7c991b80",
+    "width": 1200,
+    "height": 630,
+    "alt": "Done means tested.",
+    "hash": "7c991b808aee1d47"
+  },
   "/blog/flaky-tests-complete-guide/": {
     "image": "/img/og/blog/flaky-tests-complete-guide.png?v=9c9f9d71",
     "width": 1200,
