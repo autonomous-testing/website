@@ -6,14 +6,9 @@ title_meta: "Test Jira Tickets with AI: Atlassian MCP + Wopee.io MCP"
 description: "A coding agent reads a Jira ticket through the Atlassian MCP server, Wopee.io tests each acceptance criterion in a real browser, and the result goes back on the ticket: comment, screenshots, label, status."
 tags:
   [ai-testing, ai-testing-agents, mcp, jira, test-automation, getting-started]
+image: ./hero.webp
 authors: marcel
-draft: true
 ---
-
-{/* DRAFT for autonomous-testing/backlog#5226, written 15 Dec 2026 in the format of the website's blog (blog/<date>-<slug>/index.md).
-`draft: true` keeps it out of production builds. Before publishing: Marcel's OK; the folder date set to the publish date; a hero image;
-the pictures named in the comments below taken from the recording; the Atlassian facts re-read on the publish day;
-the YouTube embed once the long-form is public. Links to docs carry utm_content=jira-blog. */}
 
 A Definition of Done that says "acceptance criteria are tested" is as strong as the person who ticks the box. A coding agent can do the checking for you: it reads the Jira ticket through the Atlassian MCP server, Wopee.io tests each acceptance criterion in a real browser, and the result goes back on the same ticket as a comment, screenshots, a label and a status. A person still moves the ticket to Done.
 
@@ -50,7 +45,7 @@ The demo ticket is DEMO-4, "Checkout: apply promo code", for FoodDash, our demo 
 
 The test data says what each code should do. FREESHIP takes the delivery fee off the total: $2.99 off $17.44 gives $14.45. SUMMER15 is expired and must be refused with "This code has expired".
 
-{/* PICTURE: the ticket in "Ready for QA" with the acceptance criteria (shot R1/R2). */}
+![Jira ticket DEMO-4 "Checkout: apply promo code" with three acceptance criteria and a test data table for TESENA10, FREESHIP and SUMMER15](./ac-ticket.webp)
 
 ## The prompt
 
@@ -68,7 +63,7 @@ Without a skill, you paste the procedure as seven steps. The full text is in the
 
 ## What happens, tool by tool
 
-Atlassian tool names are the v2 names as of 15 Dec 2026. Atlassian changes them, so check the docs page when something does not match.
+Atlassian tool names are the v2 names as of 16 Dec 2026. Atlassian changes them, so check the docs page when something does not match.
 
 | Step | Server    | Tool                                                                           | What happens                                                                                                       |
 | ---- | --------- | ------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------ |
@@ -83,7 +78,7 @@ Atlassian tool names are the v2 names as of 15 Dec 2026. Atlassian changes them,
 
 Two details are easy to miss:
 
-- **Connect with `?tools=all`.** With the plain v2 URL the agent sees the tools Atlassian marks as Primary. `uploadAttachmentToJiraIssue` and `listJiraIssueTransitions` are not among them (as of 15 Dec 2026), so the agent would have to find them with `discover`.
+- **Connect with `?tools=all`.** With the plain v2 URL the agent sees the tools Atlassian marks as Primary. `uploadAttachmentToJiraIssue` and `listJiraIssueTransitions` are not among them (as of 16 Dec 2026), so the agent would have to find them with `discover`.
 - **`editJiraIssue` replaces the whole label list.** The agent reads the current labels and sends the full list back, or the ticket loses its other labels.
 
 ## Round 1: a real failure
@@ -102,7 +97,7 @@ The ticket gets the label `wopee-failed` and the status "QA failed". Each row of
 
 A check that asks "is the code accepted?" passes on this bug. A test written from the acceptance criterion reads the total, and fails.
 
-{/* PICTURE: the order summary with "Promo FREESHIP -$0.00" next to the Jira comment (shots V2 and P4). */}
+![The FoodDash order summary with "Promo FREESHIP -$0.00" and a total of $17.44, next to the Jira comment "Wopee.io QA result: 1 of 3 acceptance criteria passed" with AC1 failed](./freeship-comment.webp)
 
 ## Round 2: the re-test
 
