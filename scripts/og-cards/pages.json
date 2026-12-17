@@ -100,6 +100,15 @@
     "description": "Your coding agent reads the issue, Wopee.io runs the tests, and the verdict lands on the issue."
   },
   {
+    "id": "integrations-github-issues",
+    "permalink": "/integrations/github-issues/",
+    "kicker": "ISSUE TRACKERS · GITHUB",
+    "title": "Test GitHub issues with Wopee.io",
+    "punchline": "Test GitHub\nissues",
+    "alt": "Test GitHub issues with Wopee.io",
+    "description": "Your coding agent reads the issue, Wopee.io runs the tests, and the verdict lands on the issue."
+  },
+  {
     "id": "marcel",
     "permalink": "/marcel/",
     "kicker": "LET'S TALK",

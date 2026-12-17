@@ -258,5 +258,154 @@ export const JIRA: IssueTracker = {
     "Jira and Atlassian are trademarks of Atlassian. Wopee.io is not affiliated with or endorsed by Atlassian.",
 };
 
+// Source for every GitHub fact below: docs.wopee.io/guides/wopee-mcp/issue-trackers/github-issues/
+// (GitHub facts and tool names checked there on 17 Dec 2026, github-mcp-server v2.4.1).
+const GITHUB_PROMPT = `Test GitHub issue acme/shop#42 with Wopee.io and post the result on the issue. The app is deployed at https://staging.example.com.
+
+1. Read the issue with issue_read. Take the acceptance criteria and the test data from its body. If it has no acceptance criteria, stop and tell me.
+2. Run wopee_setup_check. If the project's app URL is not the app above, stop and ask me.
+3. In Wopee.io, add the issue as one user story named "GH-42 <title>", with one test case per acceptance criterion named "GH-42 AC<n>: <title>", where the title is 2 to 5 words. Read the USER_STORIES artifact first and keep every existing user story in what you save. In each test case give the objective (quote the criterion), the preconditions, the steps and the expected result, with the exact values from the issue. Write what the issue asks for, not what the app does today. Do not write a URL into a test case.
+4. Start the runs with wopee_dispatch_agent, then call wopee_wait_for_execution again until every run has a verdict. Never report a verdict before the run has one.
+5. Post one comment with add_issue_comment: a hidden marker line <!-- wopee-results issue=42 -->, the count ("1 of 4 acceptance criteria passed"), a table with the criterion, the verdict and one sentence on what you saw, and the run links (runUrl). Do not paste a screenshotUrl. If a comment with the marker exists, change it with update_issue_comment instead of adding a new one.
+6. Read the issue's labels with issue_read, then set them with issue_write: every existing label, plus wopee-failed or wopee-passed, without the other of the two.
+7. Set the issue's Project status with projects_write (update_project_item): "QA failed" or "QA passed". If the issue is not on a Project, say so in the comment.
+8. For every failed test case, file a bug with wopee_create_github_issue and its executedTestCaseUuid, read the bug with issue_read to get its id, then link it under this issue with sub_issue_write (method add; sub_issue_id is the bug's id, not its number).
+
+Do not close the issue. A run that ended INCOMPLETE or was flagged by a verdict gate is not a pass: report it as it is.`;
+
+export const GITHUB: IssueTracker = {
+  slug: "github-issues",
+  name: "GitHub",
+  metaTitle: "Test GitHub Issues with Your Coding Agent",
+  metaDescription:
+    "Your coding agent reads a GitHub issue, Wopee.io runs a test per acceptance criterion and the verdict lands on the issue. Uses GitHub's official MCP server.",
+  cardText:
+    "Ask your coding agent to test a GitHub issue. It reads the acceptance criteria, Wopee.io runs one test per criterion in a real browser, and the verdict lands on the issue: a comment, labels, a Project status and a bug sub-issue with the screenshot.",
+  lede: "Ask your coding agent to test a GitHub issue. It reads the acceptance criteria, Wopee.io runs one test per criterion in a real browser, and the verdict lands on the same issue: a results comment, labels, a Project status and a bug sub-issue with the screenshot for every criterion that failed.",
+  shortAnswer: {
+    question: "Can a coding agent test a GitHub issue and post the result back?",
+    answer:
+      "Yes. Connect two MCP servers to Claude Code, Cursor or Codex: GitHub's MCP server and the Wopee.io MCP server. Name the issue. The agent reads its acceptance criteria, Wopee.io runs one test per criterion in a real browser, and the agent posts a results comment, sets the label wopee-passed or wopee-failed, moves the issue to \"QA passed\" or \"QA failed\" on its GitHub Project and files a bug sub-issue with the screenshot for each criterion that failed. A person decides what happens next.",
+  },
+  lastChecked: "17 December 2026",
+  docsUrl: "https://docs.wopee.io/guides/wopee-mcp/issue-trackers/github-issues/",
+  repoUrl: "https://github.com/Wopee-io/github-qa-loop",
+  repoLabel: "Wopee-io/github-qa-loop",
+  steps: [
+    {
+      title: "Connect both MCP servers",
+      text: "Add GitHub's MCP server with a token for your repository, and the Wopee.io MCP server, to your coding agent. For Wopee.io, sign in, pick the project and choose Read and write, which needs a project administrator. The Project status needs the projects toolset, so GitHub's server gets the header X-MCP-Toolsets: default,projects. In Claude Code:",
+      commands: [
+        {
+          label: "GitHub command",
+          command:
+            "claude mcp add-json github '{\"type\":\"http\",\"url\":\"https://api.githubcopilot.com/mcp\",\"headers\":{\"Authorization\":\"Bearer '\"$GITHUB_PAT\"'\",\"X-MCP-Toolsets\":\"default,projects\"}}'",
+        },
+        {
+          label: "Wopee.io command",
+          command: "claude mcp add --transport http wopee https://mcp.wopee.io/mcp",
+        },
+      ],
+      note: "Cursor and OpenAI Codex are in the docs recipe.",
+    },
+    {
+      title: "Check that both answer",
+      text: "Before the first run, ask for a read-only check. It names your Wopee.io project and its app URL, and lists the acceptance criteria the agent found on the issue.",
+      commands: [
+        {
+          label: "check prompt",
+          command:
+            "Run wopee_setup_check and tell me the project and its app URL. Then read GitHub issue acme/shop#42 and list its acceptance criteria. Do not change anything.",
+        },
+      ],
+    },
+    {
+      title: "Ask for the test",
+      text: "Paste the prompt below with your issue and app URL. The agent starts the runs, waits until every run has a verdict and posts the result on the issue. A person decides what happens next.",
+    },
+  ],
+  shortPrompt: "Test acme/shop#42 with Wopee.io and post the result on the issue.",
+  prompt: GITHUB_PROMPT,
+  promptNote:
+    "Replace the repository, the issue number and the URL with yours. The runs open the app URL set in your Wopee.io project, so that URL must be the app the issue is about, and the project must be linked to the repository.",
+  promptWarning:
+    "in a public repository the bug sub-issue and its screenshot are public. Use a demo app and synthetic data only. GitHub's lockdown mode can also hide issues and comments written by people without push access.",
+  posted: [
+    {
+      label: "A comment",
+      text: "The count (\"1 of 4 acceptance criteria passed\"), where it was tested, one row per criterion and a link to each run in Commander. A second round edits it, and GitHub keeps the edit history.",
+    },
+    { label: "A label", text: "wopee-passed or wopee-failed." },
+    { label: "A Project status", text: "\"QA passed\" or \"QA failed\", when the issue is on a Project that has them." },
+    {
+      label: "A bug sub-issue",
+      text: "One for every criterion that failed, with the failing step, expected versus actual, the screenshot and a link to the run.",
+    },
+  ],
+  postedNote:
+    "GitHub has no API to attach a file to an issue, so the screenshot reaches GitHub through the bug sub-issue. The agent does not close the issue.",
+  // PLACEHOLDER: replace with the picture of the recorded round (file under static/img/integrations/github-issues/) before this page is merged.
+  postedShot: {
+    src: "/img/integrations/github-issues/results-comment.webp",
+    width: 1200,
+    height: 900,
+    alt: "A GitHub issue comment titled Wopee.io: 1 of 4 acceptance criteria passed, with a table of the four criteria, each verdict and what the agent saw, and the links to the runs",
+    caption: "The results comment on the demo issue after the first round.",
+  },
+  // PLACEHOLDER: replace with the picture of the recorded round before this page is merged.
+  still: {
+    src: "/img/integrations/github-issues/issue.webp",
+    width: 1200,
+    height: 900,
+    alt: "A GitHub issue with a results comment, the label wopee-failed, the Project status QA failed and a bug sub-issue with a screenshot",
+    caption: "The demo issue after the first round: the comment, the label, the Project status and the bug sub-issue.",
+  },
+  writeBackGif: null,
+  videoSlug: null,
+  videoText:
+    "One prompt in a coding agent takes a GitHub issue from its acceptance criteria to a results comment, labels, a Project status and bug sub-issues with screenshots.",
+  faq: [
+    {
+      q: "Which GitHub MCP server URL do I use?",
+      a: "https://api.githubcopilot.com/mcp/, GitHub's hosted server. It signs in with a token in the Authorization header, not in the browser. Use a fine-grained token for the repository with Issues and Projects (read and write).",
+    },
+    {
+      q: "Why add the header X-MCP-Toolsets?",
+      a: "The default toolsets are context, repos, issues, pull_requests and users. The Project status is written by projects_write, which is in the projects toolset. Send X-MCP-Toolsets: default,projects to get both. Without it the agent has no Project tool and says so.",
+    },
+    {
+      q: "Does Wopee.io connect to GitHub directly?",
+      a: "Wopee.io has no connector to read or update your issue. Your coding agent uses two MCP servers: GitHub's to read the issue and write the comment, labels and status, and the Wopee.io MCP server to create and run the tests. The one place Wopee.io writes to GitHub is the bug it files for a failed criterion, in the repository linked to the project.",
+    },
+    {
+      q: "Why are the screenshots on a bug and not on the comment?",
+      a: "GitHub has no API to attach a file to an issue or a comment, and a Wopee.io screenshot link works for 1 hour only. The bug that wopee_create_github_issue files carries the failing step, expected versus actual, the screenshot and a link to the run, and the agent links it under the issue as a sub-issue.",
+    },
+    {
+      q: "Will the agent close the issue?",
+      a: "No. It stops at \"QA passed\" or \"QA failed\" and does not close the issue unless you ask.",
+    },
+    {
+      q: "What does a second round do?",
+      a: "It edits the results comment, found by a hidden marker line, instead of adding a new one, and GitHub keeps the edit history. It swaps the label, moves the Project status and files bugs only for criteria that have none yet.",
+    },
+    {
+      q: "What is lockdown mode?",
+      a: "A GitHub MCP server setting that hides issues and comments written by people without push access in public repositories, as a best-effort filter against prompt injection. When it is on, the agent can fail to read such an issue. It is not an access control.",
+    },
+    {
+      q: "Does it work with GitHub Enterprise?",
+      a: "The recipe was run on github.com. GitHub Enterprise Cloud with data residency and GitHub Enterprise Server use a different server URL, described in the github-mcp-server README. We have not run this recipe there.",
+    },
+    {
+      q: "Can it test an app on localhost?",
+      a: "Not directly. The browsers run in the cloud, so localhost does not work. Use a staging or preview URL, or expose your local app. The runs open the app URL set in your Wopee.io project.",
+      link: { label: "How to expose a local app", href: "https://docs.wopee.io/guides/expose-local-app/" },
+    },
+  ],
+  trademarkNote:
+    "GitHub is a trademark of GitHub, Inc. Wopee.io is not affiliated with or endorsed by GitHub.",
+};
+
 /** Trackers with a published page, in release order. */
-export const ISSUE_TRACKERS: IssueTracker[] = [JIRA];
+export const ISSUE_TRACKERS: IssueTracker[] = [JIRA, GITHUB];
