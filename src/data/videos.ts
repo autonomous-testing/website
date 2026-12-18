@@ -53,6 +53,16 @@ export const videos: VideoEntry[] = [
     thumbnailAlt:
       "Video thumbnail: OpenAI Codex using the Wopee.io MCP server to write and run a test",
   },
+  {
+    slug: "test-jira-issues-with-ai-claude-code-mcp",
+    youtubeId: "L0QHaeMGdz8",
+    title: "Test Jira issues with AI: Claude Code + Wopee.io MCP",
+    summary:
+      "Claude Code reads a Jira ticket, Wopee.io tests each acceptance criterion in a real browser, and the result goes back on the ticket with a comment, screenshots, a label and a status.",
+    duration: "8:47",
+    thumbnailAlt:
+      "Video thumbnail: testing a Jira ticket with Claude Code and the Wopee.io MCP server",
+  },
 ];
 
 export const videoPath = (v: VideoEntry) => `/videos/${v.slug}/`;

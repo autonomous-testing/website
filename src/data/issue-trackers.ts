@@ -208,7 +208,7 @@ export const JIRA: IssueTracker = {
       "A demo issue after the fix and the retest: status \"QA passed\", the label wopee-passed and the attached screenshots.",
   },
   writeBackGif: null,
-  videoSlug: null,
+  videoSlug: "test-jira-issues-with-ai-claude-code-mcp",
   videoText:
     "One prompt in a coding agent takes a Jira issue from its acceptance criteria to a results comment, screenshots, a label and a status.",
   faq: [
