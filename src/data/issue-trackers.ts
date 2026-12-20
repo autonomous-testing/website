@@ -259,7 +259,7 @@ export const JIRA: IssueTracker = {
 };
 
 // Source for every GitHub fact below: docs.wopee.io/guides/wopee-mcp/issue-trackers/github-issues/
-// (GitHub facts and tool names checked there on 17 Dec 2026, github-mcp-server v2.4.1).
+// (GitHub facts and tool names checked there on 20 Dec 2026, github-mcp-server v2.4.1).
 const GITHUB_PROMPT = `Test GitHub issue acme/shop#42 with Wopee.io and post the result on the issue. The app is deployed at https://staging.example.com.
 
 1. Read the issue with issue_read. Take the acceptance criteria and the test data from its body. If it has no acceptance criteria, stop and tell me.
@@ -269,7 +269,7 @@ const GITHUB_PROMPT = `Test GitHub issue acme/shop#42 with Wopee.io and post the
 5. Post one comment with add_issue_comment: a hidden marker line <!-- wopee-results issue=42 -->, the count ("1 of 4 acceptance criteria passed"), a table with the criterion, the verdict and one sentence on what you saw, and the run links (runUrl). Do not paste a screenshotUrl. If a comment with the marker exists, change it with update_issue_comment instead of adding a new one.
 6. Read the issue's labels with issue_read, then set them with issue_write: every existing label, plus wopee-failed or wopee-passed, without the other of the two.
 7. Set the issue's Project status with projects_write (update_project_item): "QA failed" or "QA passed". If the issue is not on a Project, say so in the comment.
-8. For every failed test case, file a bug with wopee_create_github_issue and its executedTestCaseUuid, read the bug with issue_read to get its id, then link it under this issue with sub_issue_write (method add; sub_issue_id is the bug's id, not its number).
+8. For every failed test case, file a bug with issue_write (method create): the repro steps, the failed criterion, the run link (runUrl) and the screenshot reference (the failing step it shows). Take the new issue's id from the create response, then link it under this issue with sub_issue_write (method add; sub_issue_id is that id, not the issue number).
 
 Do not close the issue. A run that ended INCOMPLETE or was flagged by a verdict gate is not a pass: report it as it is.`;
 
@@ -280,14 +280,14 @@ export const GITHUB: IssueTracker = {
   metaDescription:
     "Your coding agent reads a GitHub issue, Wopee.io runs a test per acceptance criterion and the verdict lands on the issue. Uses GitHub's official MCP server.",
   cardText:
-    "Ask your coding agent to test a GitHub issue. It reads the acceptance criteria, Wopee.io runs one test per criterion in a real browser, and the verdict lands on the issue: a comment, labels, a Project status and a bug sub-issue with the screenshot.",
-  lede: "Ask your coding agent to test a GitHub issue. It reads the acceptance criteria, Wopee.io runs one test per criterion in a real browser, and the verdict lands on the same issue: a results comment, labels, a Project status and a bug sub-issue with the screenshot for every criterion that failed.",
+    "Ask your coding agent to test a GitHub issue. It reads the acceptance criteria, Wopee.io runs one test per criterion in a real browser, and the verdict lands on the issue: a comment, labels, a Project status and a bug sub-issue with the run link.",
+  lede: "Ask your coding agent to test a GitHub issue. It reads the acceptance criteria, Wopee.io runs one test per criterion in a real browser, and the verdict lands on the same issue: a results comment, labels, a Project status and a bug sub-issue with the run link for every criterion that failed.",
   shortAnswer: {
     question: "Can a coding agent test a GitHub issue and post the result back?",
     answer:
-      "Yes. Connect two MCP servers to Claude Code, Cursor or Codex: GitHub's MCP server and the Wopee.io MCP server. Name the issue. The agent reads its acceptance criteria, Wopee.io runs one test per criterion in a real browser, and the agent posts a results comment, sets the label wopee-passed or wopee-failed, moves the issue to \"QA passed\" or \"QA failed\" on its GitHub Project and files a bug sub-issue with the screenshot for each criterion that failed. A person decides what happens next.",
+      "Yes. Connect two MCP servers to Claude Code, Cursor or Codex: GitHub's MCP server and the Wopee.io MCP server. Name the issue. The agent reads its acceptance criteria, Wopee.io runs one test per criterion in a real browser, and the agent posts a results comment, sets the label wopee-passed or wopee-failed, moves the issue to \"QA passed\" or \"QA failed\" on its GitHub Project and files a bug sub-issue with the failing step and the run link for each criterion that failed. A person decides what happens next.",
   },
-  lastChecked: "17 December 2026",
+  lastChecked: "20 December 2026",
   docsUrl: "https://docs.wopee.io/guides/wopee-mcp/issue-trackers/github-issues/",
   repoUrl: "https://github.com/Wopee-io/github-qa-loop",
   repoLabel: "Wopee-io/github-qa-loop",
@@ -327,9 +327,9 @@ export const GITHUB: IssueTracker = {
   shortPrompt: "Test acme/shop#42 with Wopee.io and post the result on the issue.",
   prompt: GITHUB_PROMPT,
   promptNote:
-    "Replace the repository, the issue number and the URL with yours. The runs open the app URL set in your Wopee.io project, so that URL must be the app the issue is about, and the project must be linked to the repository.",
+    "Replace the repository, the issue number and the URL with yours. The runs open the app URL set in your Wopee.io project, so that URL must be the app the issue is about. The project does not need a linked repository: the agent files the bugs through GitHub's MCP server.",
   promptWarning:
-    "in a public repository the bug sub-issue and its screenshot are public. Use a demo app and synthetic data only. GitHub's lockdown mode can also hide issues and comments written by people without push access.",
+    "in a public repository the results comment and the bug sub-issues are public, with the failing step, the screenshot caption and the values the app showed. Use a demo app and synthetic data only. GitHub's lockdown mode can also hide issues and comments written by people without push access.",
   posted: [
     {
       label: "A comment",
@@ -339,11 +339,11 @@ export const GITHUB: IssueTracker = {
     { label: "A Project status", text: "\"QA passed\" or \"QA failed\", when the issue is on a Project that has them." },
     {
       label: "A bug sub-issue",
-      text: "One for every criterion that failed, with the failing step, expected versus actual, the screenshot and a link to the run.",
+      text: "One for every criterion that failed, filed by the agent through GitHub's MCP server, with the failing step, expected versus actual, a caption of the screenshot and a link to the run.",
     },
   ],
   postedNote:
-    "GitHub has no API to attach a file to an issue, so the screenshot reaches GitHub through the bug sub-issue. The agent does not close the issue.",
+    "GitHub has no API to attach a file to an issue and GitHub's MCP server has no upload tool, so the screenshots stay in the Wopee.io run: the comment and the bug link to it. The agent does not close the issue.",
   // PLACEHOLDER: replace with the picture of the recorded round (file under static/img/integrations/github-issues/) before this page is merged.
   postedShot: {
     src: "/img/integrations/github-issues/results-comment.webp",
@@ -357,13 +357,13 @@ export const GITHUB: IssueTracker = {
     src: "/img/integrations/github-issues/issue.webp",
     width: 1200,
     height: 900,
-    alt: "A GitHub issue with a results comment, the label wopee-failed, the Project status QA failed and a bug sub-issue with a screenshot",
+    alt: "A GitHub issue with a results comment, the label wopee-failed, the Project status QA failed and a bug sub-issue",
     caption: "The demo issue after the first round: the comment, the label, the Project status and the bug sub-issue.",
   },
   writeBackGif: null,
   videoSlug: null,
   videoText:
-    "One prompt in a coding agent takes a GitHub issue from its acceptance criteria to a results comment, labels, a Project status and bug sub-issues with screenshots.",
+    "One prompt in a coding agent takes a GitHub issue from its acceptance criteria to a results comment, labels, a Project status and bug sub-issues with the run links.",
   faq: [
     {
       q: "Which GitHub MCP server URL do I use?",
@@ -375,11 +375,11 @@ export const GITHUB: IssueTracker = {
     },
     {
       q: "Does Wopee.io connect to GitHub directly?",
-      a: "Wopee.io has no connector to read or update your issue. Your coding agent uses two MCP servers: GitHub's to read the issue and write the comment, labels and status, and the Wopee.io MCP server to create and run the tests. The one place Wopee.io writes to GitHub is the bug it files for a failed criterion, in the repository linked to the project.",
+      a: "Wopee.io has no connector to read or update your issue. Your coding agent uses two MCP servers: GitHub's to read the issue and write the comment, labels and status, and the Wopee.io MCP server to create and run the tests. The bug for a failed criterion is filed by the agent through GitHub's MCP server too, so the Wopee.io project does not need a linked repository.",
     },
     {
-      q: "Why are the screenshots on a bug and not on the comment?",
-      a: "GitHub has no API to attach a file to an issue or a comment, and a Wopee.io screenshot link works for 1 hour only. The bug that wopee_create_github_issue files carries the failing step, expected versus actual, the screenshot and a link to the run, and the agent links it under the issue as a sub-issue.",
+      q: "Where are the screenshots?",
+      a: "In the Wopee.io run. GitHub has no API to attach a file to an issue or a comment, GitHub's MCP server has no upload tool, and a Wopee.io screenshot link works for 1 hour only. So the bug the agent files with issue_write carries the failing step, expected versus actual, a caption of the screenshot and a link to the run, where the screenshots, the video and the trace stay. The agent links the bug under the issue as a sub-issue.",
     },
     {
       q: "Will the agent close the issue?",
