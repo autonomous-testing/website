@@ -43,8 +43,11 @@ export type IssueTracker = {
   lastChecked: string;
   /** The tracker's docs recipe on docs.wopee.io, without query parameters. */
   docsUrl: string;
-  /** The public example repository, without query parameters. */
-  repoUrl: string;
+  /**
+   * The public example repository, without query parameters. Null while the tracker has none:
+   * the page then shows no one-sentence prompt and no repository card.
+   */
+  repoUrl: string | null;
   repoLabel: string;
   /** What the example repository holds, for its card under "Go deeper". */
   repoText: string;
@@ -87,6 +90,13 @@ export type IssueTracker = {
   faq: TrackerFaq[];
   /** Trademark notice for the vendor's names. */
   trademarkNote: string;
+  /**
+   * DRAFT SWITCH. Set while the page is not ready to be found: the page gets
+   * <meta name="robots" content="noindex, nofollow"> and shows this note at the top.
+   * Keep the tracker out of ISSUE_TRACKERS (no card on /integrations/) and its path in
+   * the sitemap's ignorePatterns (docusaurus.config.js) while it is set.
+   */
+  draftNote?: string;
 };
 
 const CAMPAIGN = "integrations-ticketing";
@@ -406,5 +416,138 @@ export const GITHUB: IssueTracker = {
     "GitHub is a trademark of GitHub, Inc. Wopee.io is not affiliated with or endorsed by GitHub.",
 };
 
+// Source for every Linear fact below: the draft docs recipe, docs.wopee.io/guides/wopee-mcp/issue-trackers/linear/
+// (autonomous-testing/docs#141; Linear docs read on 21 Dec 2026). DRAFT: the Linear tool names were
+// recorded on 30 Nov 2026 (backlog#5229) and are not verified until tools/list is read from the live
+// server. Keep `draftNote` set, and LINEAR out of ISSUE_TRACKERS, until they are and the stills exist.
+const LINEAR_PROMPT = `Test Linear issue QAL-12 with Wopee.io and post the result on the issue. The app is deployed at https://fooddash-demo.vercel.app.
+
+1. Read the issue with get_issue. Take the acceptance criteria and the test data from its description. If it has no acceptance criteria, stop and tell me.
+2. Run wopee_setup_check. If the project's app URL is not the app above, stop and ask me.
+3. In Wopee.io, add the issue as one user story named "QAL-12 <title>", with one test case per acceptance criterion named "QAL-12 AC<n>: <title>", where the title is 2 to 5 words. Read the USER_STORIES artifact first and keep every existing user story in what you save. In each test case give the objective (quote the criterion), the preconditions, the steps and the expected result, with the exact values from the issue. Write what the issue asks for, not what the app does today. Do not write a URL into a test case.
+4. Start the runs with wopee_dispatch_agent, then call wopee_wait_for_execution again until every run has a verdict. Never report a verdict before the run has one.
+5. Read the issue's comments with list_comments. Post one comment with save_comment: a hidden marker line <!-- wopee-results issue=QAL-12 -->, the count ("<n> of 3 acceptance criteria passed"), a table with the criterion, the verdict and one sentence on what you saw, and the run links (runUrl). Do not paste a screenshotUrl. If a comment with the marker exists, edit it with save_comment and that comment's id instead of adding a new one.
+6. Read the issue's labels with get_issue, then set them with save_issue: every existing label, plus wopee-failed or wopee-passed, without the other of the two.
+7. Read the team's statuses with list_issue_statuses and set the status by name with save_issue: "QA failed" or "QA passed". If the team has no such status, leave the status and say so in the comment.
+8. For every failed test case, file a bug with save_issue in the same team, with parentId set to this issue: the repro steps, the failed criterion, the failing step, expected versus actual and the run link (runUrl). Do not paste a screenshotUrl.
+
+Do not close the issue. A run that ended INCOMPLETE or was flagged by a verdict gate is not a pass: report it as not confirmed.`;
+
+export const LINEAR: IssueTracker = {
+  slug: "linear",
+  name: "Linear",
+  metaTitle: "Test Linear Issues with Your Coding Agent",
+  metaDescription:
+    "Your coding agent reads a Linear issue, Wopee.io runs a test per acceptance criterion and the verdict lands on the issue. Uses Linear's official MCP server.",
+  cardText:
+    "Ask your coding agent to test a Linear issue. It reads the acceptance criteria, Wopee.io runs one test per criterion in a real browser, and the verdict lands on the issue: a comment, a label, a status and a bug sub-issue with the run link.",
+  lede: "Ask your coding agent to test a Linear issue. It reads the acceptance criteria, Wopee.io runs one test per criterion in a real browser, and the verdict lands on the same issue: a results comment, a label, a status and a bug sub-issue with the run link for every criterion that failed.",
+  shortAnswer: {
+    question: "Can a coding agent test a Linear issue and post the result back?",
+    answer:
+      "Yes, with two MCP servers in Claude Code, Cursor or Codex: Linear's MCP server and the Wopee.io MCP server. Name the issue. The agent reads its acceptance criteria, Wopee.io runs one test per criterion in a real browser, and the agent posts a results comment, sets the label wopee-passed or wopee-failed, moves the issue to \"QA passed\" or \"QA failed\" and files a bug sub-issue with the failing step and the run link for each criterion that failed. A person decides what happens next.",
+  },
+  lastChecked: "21 December 2026",
+  docsUrl: "https://docs.wopee.io/guides/wopee-mcp/issue-trackers/linear/",
+  // No example repository for Linear yet: the page shows the full prompt only and no repository card.
+  repoUrl: null,
+  repoLabel: "",
+  repoText: "",
+  steps: [
+    {
+      title: "Connect both MCP servers",
+      text: "Add Linear's MCP server and the Wopee.io MCP server to your coding agent, then sign in to each in the browser. For Wopee.io, pick the project and choose Read and write, which needs a project administrator. In Claude Code:",
+      commands: [
+        {
+          label: "Linear command",
+          command: "claude mcp add --transport http linear-server https://mcp.linear.app/mcp",
+        },
+        {
+          label: "Wopee.io command",
+          command: "claude mcp add --transport http wopee https://mcp.wopee.io/mcp",
+        },
+      ],
+      note: "Then run /mcp to sign in. Cursor, OpenAI Codex and the API key sign-in are in the docs recipe.",
+    },
+    {
+      title: "Check that both answer",
+      text: "Before the first run, ask for a read-only check. It names your Wopee.io project and its app URL, lists the tools of Linear's server and the acceptance criteria the agent found on the issue.",
+      commands: [
+        {
+          label: "check prompt",
+          command:
+            "Run wopee_setup_check and tell me the project and its app URL. Then list the tools of the Linear MCP server, read Linear issue QAL-12 and list its acceptance criteria. Do not change anything.",
+        },
+      ],
+    },
+    {
+      title: "Ask for the test",
+      text: "Paste the prompt below with your issue key and app URL. The agent starts the runs, waits until every run has a verdict and posts the result on the issue. A person decides what happens next.",
+    },
+  ],
+  shortPrompt: "Test QAL-12 with Wopee.io and post the result on the issue.",
+  prompt: LINEAR_PROMPT,
+  promptNote:
+    "Replace the issue key and the URL with yours. The runs open the app URL set in your Wopee.io project, so that URL must be the app the issue is about. The statuses \"QA passed\" and \"QA failed\" must exist for the issue's team.",
+  posted: [
+    {
+      label: "A comment",
+      text: "The count (\"<n> of 3 acceptance criteria passed\"), where it was tested, one row per criterion and a link to each run in Commander. A second round edits it instead of adding a new one.",
+    },
+    { label: "A label", text: "wopee-passed or wopee-failed, with the issue's other labels kept." },
+    { label: "A status", text: "\"QA passed\" or \"QA failed\", when the issue's team has them." },
+    {
+      label: "A bug sub-issue",
+      text: "One for every criterion that failed, filed by the agent through Linear's MCP server, with the failing step, expected versus actual and a link to the run.",
+    },
+  ],
+  postedNote:
+    "An image in Linear is stored on uploads.linear.app and needs a sign-in to open, and a Linear attachment is a link card, not a picture. So the screenshots stay in the Wopee.io run, and the comment and the bug link to it. The agent does not close the issue.",
+  // Both pictures come from the recorded round and are null until it exists. Put the files under
+  // static/img/integrations/linear/ and fill these in, each with src, width, height, alt and caption,
+  // the way the Jira entry does.
+  postedShot: null,
+  still: null,
+  writeBackGif: null,
+  videoSlug: null,
+  videoText:
+    "One prompt in a coding agent takes a Linear issue from its acceptance criteria to a results comment, a label, a status and bug sub-issues with the run links.",
+  faq: [
+    {
+      q: "Which Linear MCP server URL do I use?",
+      a: "https://mcp.linear.app/mcp, Linear's official server, which reads and writes. The read-only server at https://mcp.linear.app/mcp/readonly is enough for the check, but not for the loop.",
+    },
+    {
+      q: "How do I sign in?",
+      a: "In the browser with OAuth 2.1, which is the default, and you can limit the connection to teams when you authorize it. Linear's server also takes a Linear API key or OAuth token in an Authorization: Bearer header. An API key can be limited to permissions and to teams. Never put a key into a prompt or a committed file.",
+    },
+    {
+      q: "Does Wopee.io connect to Linear directly?",
+      a: "No. Wopee.io has no connector to Linear. Your coding agent uses two MCP servers: Linear's to read the issue and write the comment, the label, the status and the bugs, and the Wopee.io MCP server to create and run the tests.",
+    },
+    {
+      q: "Where are the screenshots?",
+      a: "In the Wopee.io run. An image in Linear is a Markdown image stored on uploads.linear.app, which needs a sign-in, and a Wopee.io screenshot link works for 1 hour only. So the comment and the bug link the run, where the screenshots, the video and the trace stay.",
+    },
+    {
+      q: "Will the agent close the issue?",
+      a: "No. It stops at \"QA passed\" or \"QA failed\" and does not close the issue unless you ask. A run that ended INCOMPLETE or was flagged is reported as not confirmed.",
+    },
+    {
+      q: "Does it work with Linear Agent or Automations?",
+      a: "Not yet tested. Linear Agent can use custom MCP connectors, and Automations can use MCP connectors and run on a status, but we have not run the Wopee.io MCP server from either. The recipe uses a coding agent.",
+    },
+    {
+      q: "Can it test an app on localhost?",
+      a: "Not directly. The browsers run in the cloud, so localhost does not work. Use a staging or preview URL, or expose your local app. The runs open the app URL set in your Wopee.io project.",
+      link: { label: "How to expose a local app", href: "https://docs.wopee.io/guides/expose-local-app/" },
+    },
+  ],
+  trademarkNote: "Linear is a trademark of its owner. Wopee.io is not affiliated with or endorsed by Linear.",
+  draftNote:
+    "The Linear tool names in the prompt are not verified until tools/list is read from Linear's live MCP server, and the recipe has not been run end to end yet. Ask your agent to list the tools of Linear's server and use the names it shows.",
+};
+
 /** Trackers with a published page, in release order. */
 export const ISSUE_TRACKERS: IssueTracker[] = [JIRA, GITHUB];
+// LINEAR is a draft (draftNote): not listed here until its tool names are verified and the stills exist.

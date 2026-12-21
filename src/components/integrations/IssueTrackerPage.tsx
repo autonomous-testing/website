@@ -48,7 +48,7 @@ const Shot = ({ shot, eager = false }: { shot: TrackerShot; eager?: boolean }) =
 const IssueTrackerPage = ({ tracker }: { tracker: IssueTracker }) => {
   const path = trackerPath(tracker);
   const docs = trackerLink(tracker.docsUrl, tracker);
-  const repo = trackerLink(tracker.repoUrl, tracker);
+  const repo = tracker.repoUrl ? trackerLink(tracker.repoUrl, tracker) : null;
   const allTrackers = trackerLink(ISSUE_TRACKERS_DOCS_URL, tracker);
   const video = tracker.videoSlug ? videos.find((v) => v.slug === tracker.videoSlug) : undefined;
   // Hero media: the write-back GIF once it exists, the still until then, nothing while both are null.
@@ -77,6 +77,7 @@ const IssueTrackerPage = ({ tracker }: { tracker: IssueTracker }) => {
     <Layout title={tracker.metaTitle} description={tracker.metaDescription}>
       <SocialCard permalink={path} />
       <Head>
+        {tracker.draftNote && <meta name="robots" content="noindex, nofollow" />}
         <script type="application/ld+json">{JSON.stringify(jsonLdFaq)}</script>
         <script type="application/ld+json">{JSON.stringify(jsonLdBreadcrumb)}</script>
       </Head>
@@ -105,6 +106,14 @@ const IssueTrackerPage = ({ tracker }: { tracker: IssueTracker }) => {
             </li>
           </ol>
         </nav>
+        {tracker.draftNote && (
+          <p
+            role="note"
+            className="m-0 max-w-3xl rounded-xl border border-solid border-gray-900/10 bg-gray-900/5 px-5 py-3 text-left text-base dark:border-white/15 dark:bg-white/[0.06]"
+          >
+            <strong>Draft.</strong> {tracker.draftNote}
+          </p>
+        )}
         <h1 className="m-0 max-w-4xl text-[40px] leading-tight sm:text-6xl lg:text-[64px]">
           <span className="hero-key">Test {tracker.name} issues</span> with Wopee.io
         </h1>
@@ -172,21 +181,31 @@ const IssueTrackerPage = ({ tracker }: { tracker: IssueTracker }) => {
         <div className="mx-auto flex max-w-4xl flex-col gap-6">
           <div className="text-center">
             <h2 className="mb-4 text-4xl font-bold lg:text-5xl">The prompt</h2>
-            <p className="m-0 mx-auto max-w-2xl text-xl text-gray-900/70 dark:text-white/70">
-              With the skill from{" "}
-              <Link href={repo} id={`link-${tracker.slug}-repo-prompt`} className={agentSetupLinkClass}>
-                {tracker.repoLabel}
-              </Link>{" "}
-              in your repository, one sentence is enough.
-            </p>
+            {repo ? (
+              <p className="m-0 mx-auto max-w-2xl text-xl text-gray-900/70 dark:text-white/70">
+                With the skill from{" "}
+                <Link href={repo} id={`link-${tracker.slug}-repo-prompt`} className={agentSetupLinkClass}>
+                  {tracker.repoLabel}
+                </Link>{" "}
+                in your repository, one sentence is enough.
+              </p>
+            ) : (
+              <p className="m-0 mx-auto max-w-2xl text-xl text-gray-900/70 dark:text-white/70">
+                Paste the whole procedure into your coding agent, or save it as a skill or a rule in your repository.
+              </p>
+            )}
           </div>
-          <div className={`${CARD} flex flex-col gap-3 p-5 text-left sm:flex-row sm:items-center`}>
-            <p className="m-0 flex-1 font-mono text-base">{tracker.shortPrompt}</p>
-            <CopyButton text={tracker.shortPrompt} label="Copy short prompt" id={`copy-${tracker.slug}-prompt-short`} />
-          </div>
-          <p className="m-0 text-center text-lg opacity-70">
-            In an agent without the skill, paste the whole procedure.
-          </p>
+          {repo && (
+            <>
+              <div className={`${CARD} flex flex-col gap-3 p-5 text-left sm:flex-row sm:items-center`}>
+                <p className="m-0 flex-1 font-mono text-base">{tracker.shortPrompt}</p>
+                <CopyButton text={tracker.shortPrompt} label="Copy short prompt" id={`copy-${tracker.slug}-prompt-short`} />
+              </div>
+              <p className="m-0 text-center text-lg opacity-70">
+                In an agent without the skill, paste the whole procedure.
+              </p>
+            </>
+          )}
           <div className="overflow-hidden rounded-xl text-left shadow-[0_24px_50px_rgba(76,29,149,0.14)] dark:shadow-none">
             <div className="flex flex-col items-start gap-3 bg-gray-900 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
               <span className="font-mono text-sm text-gray-300">Prompt for your coding agent</span>
@@ -287,15 +306,17 @@ const IssueTrackerPage = ({ tracker }: { tracker: IssueTracker }) => {
               Open the docs &rarr;
             </Link>
           </li>
-          <li className={`${CARD} flex flex-col gap-2 p-5 text-left`}>
-            <span className="text-xl font-bold">The example repository</span>
-            <span className="flex-1 text-base opacity-80">
-              {tracker.repoText}
-            </span>
-            <Link href={repo} id={`link-${tracker.slug}-repo`} className={agentSetupLinkClass}>
-              {tracker.repoLabel} on GitHub &rarr;
-            </Link>
-          </li>
+          {repo && (
+            <li className={`${CARD} flex flex-col gap-2 p-5 text-left`}>
+              <span className="text-xl font-bold">The example repository</span>
+              <span className="flex-1 text-base opacity-80">
+                {tracker.repoText}
+              </span>
+              <Link href={repo} id={`link-${tracker.slug}-repo`} className={agentSetupLinkClass}>
+                {tracker.repoLabel} on GitHub &rarr;
+              </Link>
+            </li>
+          )}
           <li className={`${CARD} flex flex-col gap-2 p-5 text-left`}>
             <span className="text-xl font-bold">Every issue tracker</span>
             <span className="flex-1 text-base opacity-80">
