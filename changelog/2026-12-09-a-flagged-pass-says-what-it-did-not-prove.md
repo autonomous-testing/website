@@ -9,7 +9,7 @@ When a run passes but the verdict checks flag it, a banner above the report now 
 
 {/* changelog-clip:start */}
 <figure className="changelog-clip">
-  <img src="/img/changelog/a-flagged-pass-says-what-it-did-not-prove.gif" alt="A passed run flagged 'Passed, but 1 thing is not proven', with Explain and Suggest a fix buttons and the Assistant explaining which price the run did not verify" width="960" height="540" decoding="async" />
+  <img src="/img/changelog/a-flagged-pass-says-what-it-did-not-prove.webp" alt="A passed run flagged 'Passed, but 1 thing is not proven', with Explain and Suggest a fix buttons and the Assistant explaining which price the run did not verify" width="960" height="540" decoding="async" />
   <figcaption>{"The banner says what the pass did not prove, and Explain asks the Assistant for you."}</figcaption>
 </figure>
 {/* changelog-clip:end */}
