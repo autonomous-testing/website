@@ -853,6 +853,13 @@
     "alt": "Trust the green?",
     "hash": "fbe127d957ffa878"
   },
+  "/integrations/github-issues/": {
+    "image": "/img/og/pages/integrations-github-issues.png?v=45067c52",
+    "width": 1200,
+    "height": 630,
+    "alt": "Test GitHub issues with Wopee.io",
+    "hash": "45067c52625101f6"
+  },
   "/integrations/jira/": {
     "image": "/img/og/pages/integrations-jira.png?v=a98a5eb4",
     "width": 1200,
