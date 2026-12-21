@@ -278,7 +278,7 @@ const GITHUB_PROMPT = `Test GitHub issue acme/shop#42 with Wopee.io and post the
 5. Post one comment with add_issue_comment: a hidden marker line <!-- wopee-results issue=42 -->, the count ("1 of 4 acceptance criteria passed"), a table with the criterion, the verdict and one sentence on what you saw, and the run links (runUrl). Do not paste a screenshotUrl. If a comment with the marker exists, change it with update_issue_comment instead of adding a new one.
 6. Read the issue's labels with issue_read, then set them with issue_write: every existing label, plus wopee-failed or wopee-passed, without the other of the two.
 7. Set the issue's Project status with projects_write (update_project_item): "QA failed" or "QA passed". If the issue is not on a Project, say so in the comment.
-8. For every failed test case, file a bug with issue_write (method create): the repro steps, the failed criterion, the run link (runUrl) and the screenshot reference (the failing step it shows). Take the new issue's id from the create response, then link it under this issue with sub_issue_write (method add; sub_issue_id is that id, not the issue number).
+8. File one bug per defect, not per failed test case: issue_write (method create) with the repro steps, every failed criterion the defect explains, the run links (runUrl) and the screenshot references (the failing step each run shows). Take the new issue's id from the create response, then link it under this issue with sub_issue_write (method add; sub_issue_id is that id, not the issue number).
 
 Do not close the issue. A run that ended INCOMPLETE or was flagged by a verdict gate is not a pass: report it as it is.`;
 
@@ -290,11 +290,11 @@ export const GITHUB: IssueTracker = {
     "Your coding agent reads a GitHub issue, Wopee.io runs a test per acceptance criterion and the verdict lands on the issue. Uses GitHub's official MCP server.",
   cardText:
     "Ask your coding agent to test a GitHub issue. It reads the acceptance criteria, Wopee.io runs one test per criterion in a real browser, and the verdict lands on the issue: a comment, labels, a Project status and a bug sub-issue with the run link.",
-  lede: "Ask your coding agent to test a GitHub issue. It reads the acceptance criteria, Wopee.io runs one test per criterion in a real browser, and the verdict lands on the same issue: a results comment, labels, a Project status and a bug sub-issue with the run link for every criterion that failed.",
+  lede: "Ask your coding agent to test a GitHub issue. It reads the acceptance criteria, Wopee.io runs one test per criterion in a real browser, and the verdict lands on the same issue: a results comment, labels, a Project status and, for each defect, one bug sub-issue that lists the criteria it fails, with the run links.",
   shortAnswer: {
     question: "Can a coding agent test a GitHub issue and post the result back?",
     answer:
-      "Yes. Connect two MCP servers to Claude Code, Cursor or Codex: GitHub's MCP server and the Wopee.io MCP server. Name the issue. The agent reads its acceptance criteria, Wopee.io runs one test per criterion in a real browser, and the agent posts a results comment, sets the label wopee-passed or wopee-failed, moves the issue to \"QA passed\" or \"QA failed\" on its GitHub Project and files a bug sub-issue with the failing step and the run link for each criterion that failed. A person decides what happens next.",
+      "Yes. Connect two MCP servers to Claude Code, Cursor or Codex: GitHub's MCP server and the Wopee.io MCP server. Name the issue. The agent reads its acceptance criteria, Wopee.io runs one test per criterion in a real browser, and the agent posts a results comment, sets the label wopee-passed or wopee-failed, moves the issue to \"QA passed\" or \"QA failed\" on its GitHub Project and files one bug sub-issue per defect, listing the criteria it fails, with the failing steps and the run links. A person decides what happens next.",
   },
   lastChecked: "20 December 2026",
   docsUrl: "https://docs.wopee.io/guides/wopee-mcp/issue-trackers/github-issues/",
@@ -349,7 +349,7 @@ export const GITHUB: IssueTracker = {
     { label: "A Project status", text: "\"QA passed\" or \"QA failed\", when the issue is on a Project that has them." },
     {
       label: "A bug sub-issue",
-      text: "One for every criterion that failed, filed by the agent through GitHub's MCP server, with the failing step, expected versus actual, a caption of the screenshot and a link to the run.",
+      text: "One for each defect, listing every criterion it fails, filed by the agent through GitHub's MCP server, with the failing step, expected versus actual, a caption of the screenshot and a link to each run.",
     },
   ],
   postedNote:
@@ -362,7 +362,7 @@ export const GITHUB: IssueTracker = {
   writeBackGif: null,
   videoSlug: null,
   videoText:
-    "One prompt in a coding agent takes a GitHub issue from its acceptance criteria to a results comment, labels, a Project status and bug sub-issues with the run links.",
+    "One prompt in a coding agent takes a GitHub issue from its acceptance criteria to a results comment, labels, a Project status and a bug sub-issue with the run links.",
   faq: [
     {
       q: "Which GitHub MCP server URL do I use?",
@@ -386,7 +386,7 @@ export const GITHUB: IssueTracker = {
     },
     {
       q: "What does a second round do?",
-      a: "It edits the results comment, found by a hidden marker line, instead of adding a new one, and GitHub keeps the edit history. It swaps the label, moves the Project status and files bugs only for criteria that have none yet.",
+      a: "It edits the results comment, found by a hidden marker line, instead of adding a new one, and GitHub keeps the edit history. It swaps the label, moves the Project status and files a bug only for a defect that has none yet.",
     },
     {
       q: "What is lockdown mode?",
