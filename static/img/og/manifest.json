@@ -314,6 +314,13 @@
     "alt": "What a pass did not prove",
     "hash": "795c3611c892d9dc"
   },
+  "/changelog/a-stopped-run-stays-stopped/": {
+    "image": "/img/og/changelog/a-stopped-run-stays-stopped.png?v=5b579f45",
+    "width": 1200,
+    "height": 630,
+    "alt": "Stop means stop",
+    "hash": "5b579f45a21a4be9"
+  },
   "/changelog/agent-vision-on-by-default/": {
     "image": "/img/og/changelog/agent-vision-on-by-default.png?v=97c678ab",
     "width": 1200,
@@ -440,6 +447,13 @@
     "alt": "Drag and drop, tested",
     "hash": "8dc358d409525831"
   },
+  "/changelog/every-analysis-opens-on-its-overview/": {
+    "image": "/img/og/changelog/every-analysis-opens-on-its-overview.png?v=b83a7db9",
+    "width": 1200,
+    "height": 630,
+    "alt": "Start from the Overview",
+    "hash": "b83a7db9c4388539"
+  },
   "/changelog/export-your-tests-to-excel-csv-or-json/": {
     "image": "/img/og/changelog/export-your-tests-to-excel-csv-or-json.png?v=5fc28dcd",
     "width": 1200,
@@ -467,6 +481,13 @@
     "height": 630,
     "alt": "Cmd+K finds it",
     "hash": "76731976671cad1b"
+  },
+  "/changelog/fold-scenario-groups-and-see-their-counts/": {
+    "image": "/img/og/changelog/fold-scenario-groups-and-see-their-counts.png?v=4c62243a",
+    "width": 1200,
+    "height": 630,
+    "alt": "Fold the board",
+    "hash": "4c62243a86a70af6"
   },
   "/changelog/game-keys-count-when-the-screen-moves/": {
     "image": "/img/og/changelog/game-keys-count-when-the-screen-moves.png?v=cbc7df25",
@@ -502,6 +523,13 @@
     "height": 630,
     "alt": "Every test, an owner",
     "hash": "50127c9520953d79"
+  },
+  "/changelog/give-the-assistant-a-markdown-or-text-file/": {
+    "image": "/img/og/changelog/give-the-assistant-a-markdown-or-text-file.png?v=4fe4b364",
+    "width": 1200,
+    "height": 630,
+    "alt": "Attach a document",
+    "hash": "4fe4b364d9f240f2"
   },
   "/changelog/interactive-cockpit/": {
     "image": "/img/og/changelog/interactive-cockpit.png?v=2f678b62",
@@ -608,6 +636,13 @@
     "alt": "Effort per model",
     "hash": "04aa24bd2ed26253"
   },
+  "/changelog/repair-a-test-that-no-longer-passes/": {
+    "image": "/img/og/changelog/repair-a-test-that-no-longer-passes.png?v=5d9532e1",
+    "width": 1200,
+    "height": 630,
+    "alt": "Repair, then rerun",
+    "hash": "5d9532e1c0589b0f"
+  },
   "/changelog/repeat-counts-mean-what-they-say/": {
     "image": "/img/og/changelog/repeat-counts-mean-what-they-say.png?v=3d752aeb",
     "width": 1200,
@@ -642,6 +677,13 @@
     "height": 630,
     "alt": "Every result links back",
     "hash": "070f36fcf8ac451e"
+  },
+  "/changelog/run-saved-steps-exactly-as-written/": {
+    "image": "/img/og/changelog/run-saved-steps-exactly-as-written.png?v=dcb2b9a8",
+    "width": 1200,
+    "height": 630,
+    "alt": "Strict runs, no model",
+    "hash": "dcb2b9a8477063db"
   },
   "/changelog/run-tests-in-parallel-on-any-plan/": {
     "image": "/img/og/changelog/run-tests-in-parallel-on-any-plan.png?v=9d445106",
@@ -775,6 +817,13 @@
     "height": 630,
     "alt": "Your bot, your runs",
     "hash": "34691f128a56fa95"
+  },
+  "/changelog/turn-verdict-checks-off-for-a-project/": {
+    "image": "/img/og/changelog/turn-verdict-checks-off-for-a-project.png?v=ebffaf1c",
+    "width": 1200,
+    "height": 630,
+    "alt": "Verdict checks: Off",
+    "hash": "ebffaf1c52423fc8"
   },
   "/changelog/unified-run-logs/": {
     "image": "/img/og/changelog/unified-run-logs.png?v=8af4aecb",

@@ -137,6 +137,10 @@ Atlassian's server has a v2 endpoint, and this recipe uses it. Atlassian says th
 
 Wopee.io has a free plan with no credit card: [see the plans](/pricing/). The same recipe for other trackers is on the [Issue trackers](https://docs.wopee.io/guides/wopee-mcp/issue-trackers/?utm_source=blog&utm_medium=referral&utm_campaign=integrations-ticketing&utm_content=jira-blog) page.
 
-{/* EMBED: the long-form video once it is public. */}
+Watch the full walkthrough, from the ticket to the result on the ticket, in 9 minutes: [Test Jira issues with AI: Claude Code + Wopee.io MCP](/videos/test-jira-issues-with-ai-claude-code-mcp/).
+
+<div style={{ width: '100%', aspectRatio: '16 / 9', margin: '1.5rem 0', borderRadius: '12px', overflow: 'hidden', background: '#000' }}>
+<iframe style={{ width: '100%', height: '100%', border: 0, display: 'block' }} src="https://www.youtube.com/embed/L0QHaeMGdz8" title="Test Jira issues with AI: Claude Code + Wopee.io MCP" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerPolicy="strict-origin-when-cross-origin" allowFullScreen></iframe>
+</div>
 
 More on the Jira integration: [Wopee.io for Jira](/integrations/jira/).
