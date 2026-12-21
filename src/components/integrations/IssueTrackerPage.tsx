@@ -51,7 +51,7 @@ const IssueTrackerPage = ({ tracker }: { tracker: IssueTracker }) => {
   const repo = trackerLink(tracker.repoUrl, tracker);
   const allTrackers = trackerLink(ISSUE_TRACKERS_DOCS_URL, tracker);
   const video = tracker.videoSlug ? videos.find((v) => v.slug === tracker.videoSlug) : undefined;
-  // Hero media: the write-back GIF once it exists, the still until then.
+  // Hero media: the write-back GIF once it exists, the still until then, nothing while both are null.
   const heroMedia = tracker.writeBackGif ?? tracker.still;
 
   const jsonLdFaq = {
@@ -124,9 +124,11 @@ const IssueTrackerPage = ({ tracker }: { tracker: IssueTracker }) => {
             Read the {tracker.name} recipe &rarr;
           </Link>
         </div>
-        <div className="w-full max-w-4xl">
-          <Shot shot={heroMedia} eager />
-        </div>
+        {heroMedia && (
+          <div className="w-full max-w-4xl">
+            <Shot shot={heroMedia} eager />
+          </div>
+        )}
       </section>
 
       <AnswerFirst
@@ -220,7 +222,11 @@ const IssueTrackerPage = ({ tracker }: { tracker: IssueTracker }) => {
         <h2 className="mb-10 text-center text-4xl font-bold lg:text-5xl">
           What gets posted on the issue
         </h2>
-        <div className="mx-auto grid max-w-5xl grid-cols-1 items-start gap-10 lg:grid-cols-2">
+        <div
+          className={`mx-auto grid grid-cols-1 items-start gap-10 ${
+            tracker.postedShot ? "max-w-5xl lg:grid-cols-2" : "max-w-3xl"
+          }`}
+        >
           <div className="flex flex-col gap-6 text-left">
             <ul className="m-0 flex list-none flex-col gap-4 p-0 text-lg">
               {tracker.posted.map((item) => (
@@ -233,7 +239,7 @@ const IssueTrackerPage = ({ tracker }: { tracker: IssueTracker }) => {
               {tracker.postedNote}
             </p>
           </div>
-          <Shot shot={tracker.postedShot} />
+          {tracker.postedShot && <Shot shot={tracker.postedShot} />}
         </div>
       </section>
 
@@ -284,7 +290,7 @@ const IssueTrackerPage = ({ tracker }: { tracker: IssueTracker }) => {
           <li className={`${CARD} flex flex-col gap-2 p-5 text-left`}>
             <span className="text-xl font-bold">The example repository</span>
             <span className="flex-1 text-base opacity-80">
-              The skill your agent follows and a script that attaches the screenshots. MIT licence.
+              {tracker.repoText}
             </span>
             <Link href={repo} id={`link-${tracker.slug}-repo`} className={agentSetupLinkClass}>
               {tracker.repoLabel} on GitHub &rarr;

@@ -46,6 +46,8 @@ export type IssueTracker = {
   /** The public example repository, without query parameters. */
   repoUrl: string;
   repoLabel: string;
+  /** What the example repository holds, for its card under "Go deeper". */
+  repoText: string;
   steps: [TrackerStep, TrackerStep, TrackerStep];
   /** The one-sentence prompt, for an agent that has the example skill. */
   shortPrompt: string;
@@ -57,10 +59,16 @@ export type IssueTracker = {
   /** What lands on the ticket, one line each. */
   posted: { label: string; text: string }[];
   postedNote: string;
-  /** The "what gets posted" screenshot. */
-  postedShot: TrackerShot;
-  /** Hero still, shown until the write-back GIF exists. */
-  still: TrackerShot;
+  /**
+   * The "what gets posted" screenshot. Null until the picture of a recorded
+   * round exists; the section then shows the list alone.
+   */
+  postedShot: TrackerShot | null;
+  /**
+   * Hero still, shown until the write-back GIF exists. Null until the picture
+   * of a recorded round exists; the hero then shows no picture.
+   */
+  still: TrackerShot | null;
   /**
    * WRITE-BACK GIF SLOT. Null until the episode's GIF is cut from the new
    * recording; the hero then shows `still` instead. Put the file under
@@ -140,6 +148,7 @@ export const JIRA: IssueTracker = {
   docsUrl: "https://docs.wopee.io/guides/wopee-mcp/issue-trackers/jira/",
   repoUrl: "https://github.com/Wopee-io/jira-qa-loop",
   repoLabel: "Wopee-io/jira-qa-loop",
+  repoText: "The skill your agent follows and a script that attaches the screenshots. MIT licence.",
   steps: [
     {
       title: "Connect both MCP servers",
@@ -291,6 +300,7 @@ export const GITHUB: IssueTracker = {
   docsUrl: "https://docs.wopee.io/guides/wopee-mcp/issue-trackers/github-issues/",
   repoUrl: "https://github.com/Wopee-io/github-qa-loop",
   repoLabel: "Wopee-io/github-qa-loop",
+  repoText: "The skill your agent follows and the demo issue it reads. MIT licence.",
   steps: [
     {
       title: "Connect both MCP servers",
@@ -329,7 +339,7 @@ export const GITHUB: IssueTracker = {
   promptNote:
     "Replace the repository, the issue number and the URL with yours. The runs open the app URL set in your Wopee.io project, so that URL must be the app the issue is about. The project does not need a linked repository: the agent files the bugs through GitHub's MCP server.",
   promptWarning:
-    "in a public repository the results comment and the bug sub-issues are public, with the failing step, the screenshot caption and the values the app showed. Use a demo app and synthetic data only. GitHub's lockdown mode can also hide issues and comments written by people without push access.",
+    "In a public repository the results comment and the bug sub-issues are public, with the failing step, the screenshot caption and the values the app showed. Use a demo app and synthetic data only. GitHub's lockdown mode can also hide issues and comments written by people without push access.",
   posted: [
     {
       label: "A comment",
@@ -344,22 +354,11 @@ export const GITHUB: IssueTracker = {
   ],
   postedNote:
     "GitHub has no API to attach a file to an issue and GitHub's MCP server has no upload tool, so the screenshots stay in the Wopee.io run: the comment and the bug link to it. The agent does not close the issue.",
-  // PLACEHOLDER: replace with the picture of the recorded round (file under static/img/integrations/github-issues/) before this page is merged.
-  postedShot: {
-    src: "/img/integrations/github-issues/results-comment.webp",
-    width: 1200,
-    height: 900,
-    alt: "A GitHub issue comment titled Wopee.io: 1 of 4 acceptance criteria passed, with a table of the four criteria, each verdict and what the agent saw, and the links to the runs",
-    caption: "The results comment on the demo issue after the first round.",
-  },
-  // PLACEHOLDER: replace with the picture of the recorded round before this page is merged.
-  still: {
-    src: "/img/integrations/github-issues/issue.webp",
-    width: 1200,
-    height: 900,
-    alt: "A GitHub issue with a results comment, the label wopee-failed, the Project status QA failed and a bug sub-issue",
-    caption: "The demo issue after the first round: the comment, the label, the Project status and the bug sub-issue.",
-  },
+  // Both pictures come from the recorded round and are null until it exists. Put the files under
+  // static/img/integrations/github-issues/ (results-comment.webp, issue.webp) and fill these in,
+  // each with src, width, height, alt and caption, the way the Jira entry does.
+  postedShot: null,
+  still: null,
   writeBackGif: null,
   videoSlug: null,
   videoText:
@@ -395,7 +394,7 @@ export const GITHUB: IssueTracker = {
     },
     {
       q: "Does it work with GitHub Enterprise?",
-      a: "The recipe was run on github.com. GitHub Enterprise Cloud with data residency and GitHub Enterprise Server use a different server URL, described in the github-mcp-server README. We have not run this recipe there.",
+      a: "The recipe is written for github.com. GitHub Enterprise Cloud with data residency and GitHub Enterprise Server use a different server URL, described in the github-mcp-server README. We have not run this recipe there.",
     },
     {
       q: "Can it test an app on localhost?",
