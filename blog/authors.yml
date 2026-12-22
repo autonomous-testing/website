@@ -2,10 +2,10 @@ marcel:
   name: Marcel Veselka
   title: CEO, Wopee.io
   url: https://www.linkedin.com/in/marcelveselka/
-  image_url: https://github.com/marcel-veselka.png
+  image_url: /img/team/marcel-avatar.webp
 
 jan:
   name: Jan Beránek
   title: CXO, Wopee.io
   url: https://github.com/jan-beranek
-  image_url: https://github.com/jan-beranek.png
+  image_url: /img/team/jan-avatar.webp
