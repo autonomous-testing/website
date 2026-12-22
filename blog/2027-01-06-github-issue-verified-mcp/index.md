@@ -2,8 +2,8 @@
 slug: github-issue-verified-mcp
 title: 'The agent files the bug: testing GitHub issues with two MCP servers'
 og_punchline: 'The issue gets the evidence.'
-title_meta: 'Test GitHub Issues with AI: GitHub MCP + Wopee.io MCP'
-description: "A coding agent reads a GitHub issue through GitHub's MCP server, Wopee.io tests each acceptance criterion in a real browser, and the result goes back on the issue: a comment, labels, a Project status and a bug filed as a sub-issue."
+title_meta: 'Test GitHub Issues with AI via GitHub MCP'
+description: "A coding agent reads a GitHub issue through GitHub's MCP server, Wopee.io tests each acceptance criterion in a real browser, and the result lands on the issue."
 tags: [ai-testing, ai-testing-agents, mcp, github, test-automation, getting-started]
 image: ./hero.webp
 authors: marcel
