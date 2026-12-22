@@ -111,7 +111,7 @@ export const TRACKER_SHORT_PROMPT = "Test DEMO-42 with Wopee.io and post the res
 
 /** The architecture line, the same on every page. */
 export const architectureLine = (trackerName?: string) =>
-  `Works with ${trackerName ? `${trackerName}'s` : "your tracker's"} official MCP server. Your tracker's MCP posts the result, and Wopee.io creates and runs the tests.`;
+  `Works with ${trackerName ? `${trackerName}'s` : "your tracker's"} official MCP server. Your tracker's MCP posts the result. The agent writes the tests in Wopee.io, and Wopee.io runs them.`;
 
 // Source for every Jira fact below: docs.wopee.io/guides/wopee-mcp/issue-trackers/jira/
 // (Atlassian facts and tool names checked there on 15 Dec 2026).

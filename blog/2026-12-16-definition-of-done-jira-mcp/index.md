@@ -31,7 +31,7 @@ The agent does not decide that a ticket is done. It does the part of the Definit
 | Atlassian MCP server (v2, `https://mcp.atlassian.com/v2/mcp`) | Read the ticket. Post the comment, the attachments, the label and the status                          |
 | Wopee.io MCP server                                           | Write one test case per acceptance criterion, start the runs in a real browser, wait for the verdicts |
 
-Wopee.io has no connector to Jira. It works with Atlassian's official MCP server: the coding agent (Claude Code, Cursor or Codex) carries the data between the two. Your tracker's MCP posts the result, and Wopee.io creates and runs the tests.
+Wopee.io has no connector to Jira. It works with Atlassian's official MCP server: the coding agent (Claude Code, Cursor or Codex) carries the data between the two. Your tracker's MCP posts the result. The agent writes the tests in Wopee.io, and Wopee.io runs them.
 
 The setup for each agent is in the [Jira recipe in the docs](https://docs.wopee.io/guides/wopee-mcp/issue-trackers/jira/?utm_source=blog&utm_medium=referral&utm_campaign=integrations-ticketing&utm_content=jira-blog).
 
