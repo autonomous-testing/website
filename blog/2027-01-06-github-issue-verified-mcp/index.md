@@ -112,7 +112,7 @@ Around the comment, the issue gets three more things:
 
 ![The bug: Checkout accepts expired SUMMER15 and reduces the total from $17.44 to $15.50 listed as a sub-issue](./bug-sub-issue.webp)
 
-Every row in the comment links its run in Commander. The three failed rows open the same run view, so each link carries the test ID.
+Every row in the comment links its run in Commander. We later removed the run links from the public demo issues. The three failed rows open the same run view, so each link carries the test ID.
 
 A check that asks "does the page load?" passes on this bug, and so does a check that asks "is the code accepted?". A test written from the acceptance criterion reads the message and the total, and fails.
 
