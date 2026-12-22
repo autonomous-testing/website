@@ -40,7 +40,6 @@ export default function InPostCTA({
           </Link>
         </div>
         <div className="bg-white rounded-xl p-4 sm:p-5">
-          <div id="newsletter-form-container" />
           <NewsletterForm />
         </div>
       </div>
