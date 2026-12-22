@@ -1,7 +1,7 @@
 import React from "react";
 import Layout from "@theme/Layout";
+import MeetingsEmbed from "@site/src/components/hub-spot/MeetingsEmbed";
 import Head from "@docusaurus/Head";
-import { Helmet } from "react-helmet";
 
 export default function Home(): JSX.Element {
   return (
@@ -12,16 +12,7 @@ export default function Home(): JSX.Element {
       <Head>
         <meta name="robots" content="noindex, nofollow" />
       </Head>
-      <Helmet>
-        <script
-          type="text/javascript"
-          src="https://static.hsappstatic.net/MeetingsEmbed/ex/MeetingsEmbedCode.js"
-        ></script>
-      </Helmet>
-      <div
-        className="meetings-iframe-container"
-        data-src="https://meetings-eu1.hubspot.com/jan-beranek?embed=true"
-      ></div>
+      <MeetingsEmbed url="https://meetings-eu1.hubspot.com/jan-beranek" />
     </Layout>
   );
 }

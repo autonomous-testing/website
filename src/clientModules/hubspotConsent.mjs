@@ -4,7 +4,7 @@
 // Cookiebot comes from GTM, so the choice arrives through its window events.
 const SCRIPT_ID = "hs-script-loader";
 const SCRIPT_SRC = "https://js-eu1.hs-scripts.com/139620033.js";
-const COOKIEBOT_EVENTS = ["CookiebotOnConsentReady", "CookiebotOnAccept"];
+export const COOKIEBOT_EVENTS = ["CookiebotOnConsentReady", "CookiebotOnAccept"];
 
 export function hasHubSpotConsent(cookiebot) {
   const consent = cookiebot?.consent;

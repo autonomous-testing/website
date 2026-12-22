@@ -1,7 +1,6 @@
 import React from "react";
 
 import Layout from "@theme/Layout";
-import NewsletterForm from "@site/src/components/hub-spot/NewsletterForm";
 
 const NewsletterPage = () => {
   return (
@@ -14,7 +13,6 @@ const NewsletterPage = () => {
         <iframe width="540" height="605" src="https://02c03965.sibforms.com/serve/MUIFAF3Jz4xJoDu9MiweeSL7qo0c1HmPyK3TbcNuNmzrmWk4pmpbUP5H0zLvg-sTC2LgnfR8tc02o8Z8b0dzsjs6s-2WTzWtJ19Xj3Skm1NAZKE67qC913KkPowC_kEI8ow55zJ45Mbhmvs5d2v2eqvNYJNyXUrNoh2hQmQ4zXMQfP8903JxYiBCwUBEnAlN-it4TSNjVtffc5TF" frameborder="0" scrolling="auto" allowfullscreen ></iframe>
           <h1 className="sr-only">Newsletter</h1>
         </div>
-        <NewsletterForm />
       </main>
     </Layout>
   );
