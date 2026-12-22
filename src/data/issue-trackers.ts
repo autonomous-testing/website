@@ -420,13 +420,13 @@ export const GITHUB: IssueTracker = {
 // (autonomous-testing/docs#141; Linear docs read on 21 Dec 2026). DRAFT: the Linear tool names were
 // recorded on 30 Nov 2026 (backlog#5229) and are not verified until tools/list is read from the live
 // server. Keep `draftNote` set, and LINEAR out of ISSUE_TRACKERS, until they are and the stills exist.
-const LINEAR_PROMPT = `Test Linear issue QAL-12 with Wopee.io and post the result on the issue. The app is deployed at https://fooddash-demo.vercel.app.
+const LINEAR_PROMPT = `Test Linear issue QAL-2 with Wopee.io and post the result on the issue. The app is deployed at https://fooddash-demo.vercel.app.
 
 1. Read the issue with get_issue. Take the acceptance criteria and the test data from its description. If it has no acceptance criteria, stop and tell me.
 2. Run wopee_setup_check. If the project's app URL is not the app above, stop and ask me.
-3. In Wopee.io, add the issue as one user story named "QAL-12 <title>", with one test case per acceptance criterion named "QAL-12 AC<n>: <title>", where the title is 2 to 5 words. Read the USER_STORIES artifact first and keep every existing user story in what you save. In each test case give the objective (quote the criterion), the preconditions, the steps and the expected result, with the exact values from the issue. Write what the issue asks for, not what the app does today. Do not write a URL into a test case.
+3. In Wopee.io, add the issue as one user story named "QAL-2 <title>", with one test case per acceptance criterion named "QAL-2 AC<n>: <title>", where the title is 2 to 5 words. Read the USER_STORIES artifact first and keep every existing user story in what you save. In each test case give the objective (quote the criterion), the preconditions, the steps and the expected result, with the exact values from the issue. Write what the issue asks for, not what the app does today. Do not write a URL into a test case.
 4. Start the runs with wopee_dispatch_agent, then call wopee_wait_for_execution again until every run has a verdict. Never report a verdict before the run has one.
-5. Read the issue's comments with list_comments. Post one comment with save_comment: a hidden marker line <!-- wopee-results issue=QAL-12 -->, the count ("<n> of 3 acceptance criteria passed"), a table with the criterion, the verdict and one sentence on what you saw, and the run links (runUrl). Do not paste a screenshotUrl. If a comment with the marker exists, edit it with save_comment and that comment's id instead of adding a new one.
+5. Read the issue's comments with list_comments. Post one comment with save_comment: a hidden marker line <!-- wopee-results issue=QAL-2 -->, the count ("<n> of 3 acceptance criteria passed"), a table with the criterion, the verdict and one sentence on what you saw, and the run links (runUrl). Do not paste a screenshotUrl. If a comment with the marker exists, edit it with save_comment and that comment's id instead of adding a new one.
 6. Read the issue's labels with get_issue, then set them with save_issue: every existing label, plus wopee-failed or wopee-passed, without the other of the two.
 7. Read the team's statuses with list_issue_statuses and set the status by name with save_issue: "QA failed" or "QA passed". If the team has no such status, leave the status and say so in the comment.
 8. For every failed test case, file a bug with save_issue in the same team, with parentId set to this issue: the repro steps, the failed criterion, the failing step, expected versus actual and the run link (runUrl). Do not paste a screenshotUrl.
@@ -476,7 +476,7 @@ export const LINEAR: IssueTracker = {
         {
           label: "check prompt",
           command:
-            "Run wopee_setup_check and tell me the project and its app URL. Then list the tools of the Linear MCP server, read Linear issue QAL-12 and list its acceptance criteria. Do not change anything.",
+            "Run wopee_setup_check and tell me the project and its app URL. Then list the tools of the Linear MCP server, read Linear issue QAL-2 and list its acceptance criteria. Do not change anything.",
         },
       ],
     },
@@ -485,7 +485,7 @@ export const LINEAR: IssueTracker = {
       text: "Paste the prompt below with your issue key and app URL. The agent starts the runs, waits until every run has a verdict and posts the result on the issue. A person decides what happens next.",
     },
   ],
-  shortPrompt: "Test QAL-12 with Wopee.io and post the result on the issue.",
+  shortPrompt: "Test QAL-2 with Wopee.io and post the result on the issue.",
   prompt: LINEAR_PROMPT,
   promptNote:
     "Replace the issue key and the URL with yours. The runs open the app URL set in your Wopee.io project, so that URL must be the app the issue is about. The statuses \"QA passed\" and \"QA failed\" must exist for the issue's team.",
