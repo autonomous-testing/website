@@ -8,6 +8,8 @@ tags: [visual-testing, robot-framework, test-automation, webinars]
 image: ./vt-w-robot-framework.png
 ---
 
+import VideoBlock from "@site/src/components/learn/VideoBlock";
+
 In the rapidly evolving world of software testing, visual testing has become an increasingly crucial component. This blog post delves into the details of our recent webinar that explores both traditional and autonomous visual testing methods, with a focus on integrating these techniques into automated testing frameworks like Robot Framework.
 
 <!--truncate-->
@@ -49,6 +51,4 @@ For those interested in further exploring these tools and techniques, the webina
 
 **Watch the full webinar on YouTube to see live demonstrations and dive deeper into the concepts discussed in this blog post.**
 
-<div style={{ display: 'flex', justifyContent: 'center' }}>
-<iframe width="560" height="315" src="https://www.youtube.com/embed/cSyMuWnOWWw?si=8EeUJbqh-tDovtvF" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
-</div>
+<VideoBlock videoId="cSyMuWnOWWw" title="Autonomous Visual Testing with Robot Framework" className="my-6 rounded-xl border-0 shadow-none" />

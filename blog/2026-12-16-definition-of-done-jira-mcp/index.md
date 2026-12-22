@@ -10,6 +10,8 @@ image: ./hero.webp
 authors: marcel
 ---
 
+import VideoBlock from "@site/src/components/learn/VideoBlock";
+
 A Definition of Done that says "acceptance criteria are tested" is as strong as the person who ticks the box. A coding agent can do the checking for you: it reads the Jira ticket through the Atlassian MCP server, Wopee.io tests each acceptance criterion in a real browser, and the result goes back on the same ticket as a comment, screenshots, a label and a status. A person still moves the ticket to Done.
 
 This post shows the loop on one ticket, the two MCP servers behind it, the six Atlassian tools the agent uses, and the limits.
@@ -139,8 +141,6 @@ Wopee.io has a free plan with no credit card: [see the plans](/pricing/). The sa
 
 Watch the full walkthrough, from the ticket to the result on the ticket, in 9 minutes: [Test Jira issues with AI: Claude Code + Wopee.io MCP](/videos/test-jira-issues-with-ai-claude-code-mcp/).
 
-<div style={{ width: '100%', aspectRatio: '16 / 9', margin: '1.5rem 0', borderRadius: '12px', overflow: 'hidden', background: '#000' }}>
-<iframe style={{ width: '100%', height: '100%', border: 0, display: 'block' }} src="https://www.youtube.com/embed/L0QHaeMGdz8" title="Test Jira issues with AI: Claude Code + Wopee.io MCP" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerPolicy="strict-origin-when-cross-origin" allowFullScreen></iframe>
-</div>
+<VideoBlock videoId="L0QHaeMGdz8" title="Test Jira issues with AI: Claude Code + Wopee.io MCP" poster="https://i.ytimg.com/vi/L0QHaeMGdz8/maxresdefault.jpg" className="my-6 rounded-xl border-0 shadow-none" />
 
 More on the Jira integration: [Wopee.io for Jira](/integrations/jira/).

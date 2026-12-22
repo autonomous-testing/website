@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 
 import { Head, Layout, Link } from "../../../components/ui/typedDocusaurus";
+import VideoBlock from "@site/src/components/learn/VideoBlock";
 import SocialCard from "@site/src/components/seo/SocialCard";
 
 const VIDEO_ID = "9qk64KKUZJw";
@@ -114,8 +115,6 @@ const BUTTON_SECONDARY = `${BUTTON} border-gray-300 bg-transparent text-inherit 
 
 export default function AiQaAgentJiraPlaywrightVideo(): JSX.Element {
   const [start, setStart] = useState<number | null>(null);
-  const src =
-    start === null ? EMBED_URL : `${EMBED_URL}?start=${start}&autoplay=1`;
 
   const seek = (event: React.MouseEvent<HTMLAnchorElement>, seconds: number) => {
     if (event.metaKey || event.ctrlKey || event.shiftKey) return;
@@ -156,17 +155,13 @@ export default function AiQaAgentJiraPlaywrightVideo(): JSX.Element {
           {TITLE}
         </h1>
 
-        <div
-          id="player"
-          className="scroll-mt-24 aspect-video w-full overflow-hidden rounded-xl bg-black"
-        >
-          <iframe
-            className="block h-full w-full border-0"
-            src={src}
+        <div id="player" className="scroll-mt-24">
+          <VideoBlock
+            videoId={VIDEO_ID}
             title={TITLE}
-            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-            referrerPolicy="strict-origin-when-cross-origin"
-            allowFullScreen
+            poster={`https://i.ytimg.com/vi/${VIDEO_ID}/maxresdefault.jpg`}
+            start={start}
+            className="rounded-xl border-0 shadow-none"
           />
         </div>
 
