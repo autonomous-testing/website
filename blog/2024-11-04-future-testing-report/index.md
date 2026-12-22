@@ -46,13 +46,7 @@ Embrace AI-driven solutions now, or watch your competitors pass you by. Testing 
 
 ![Future Testing Report](./future-testing-report.png)
 
-Read the full report below or [download it here](https://docsend.com/view/bqdezf88sb8qjkbv).
-
-<div style={{ display: 'flex', justifyContent: 'center' }}>
-
-<iframe src="https://docsend.com/view/vj7andvinui4e3nu" allow="fullscreen" width="640" height="480"></iframe>
-
-</div>
+[Read the full report online](https://docsend.com/view/vj7andvinui4e3nu) or [download it here](https://docsend.com/view/bqdezf88sb8qjkbv). Both open on DocSend.
 
 #### The top 10 questions addressed by _The Future of Web App Testing_ report
 
