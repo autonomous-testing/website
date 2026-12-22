@@ -10,6 +10,7 @@ authors: marcel
 ---
 
 import { StatTiles, Takeaway } from "@site/src/components/blog/ai-testing-agents";
+import VideoBlock from "@site/src/components/learn/VideoBlock";
 
 Can an AI testing agent find bugs in a vibe-coded app it has never seen? On 22 October 2026 we tried it live on YouTube. We planted 5 bugs in a food-delivery demo app, added a new feature with one prompt, and pointed the Wopee.io agent at it with a 4-line ticket and the app's business rules. Not the bugs.
 
@@ -21,9 +22,7 @@ Here is the scoreboard, how it got there, and what didn't go well.
 
 <!--truncate-->
 
-<div style={{ width: '100%', aspectRatio: '16 / 9', margin: '1.5rem 0', borderRadius: '12px', overflow: 'hidden', background: '#000' }}>
-<iframe style={{ width: '100%', height: '100%', border: 0, display: 'block' }} src="https://www.youtube.com/embed/TI4AoWjwm8A" title="AI testing agent vs a vibe-coded app: 5 of 5 bugs found, live" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerPolicy="strict-origin-when-cross-origin" allowFullScreen></iframe>
-</div>
+<VideoBlock videoId="TI4AoWjwm8A" title="AI testing agent vs a vibe-coded app: 5 of 5 bugs found, live" poster="https://i.ytimg.com/vi/TI4AoWjwm8A/maxresdefault.jpg" className="my-6 rounded-xl border-0 shadow-none" />
 
 _The 19-minute replay ([youtu.be/TI4AoWjwm8A](https://youtu.be/TI4AoWjwm8A)). Every result in this post is checked on screen there._
 

@@ -9,13 +9,13 @@ image: ./hero.webp
 authors: marcel
 ---
 
+import VideoBlock from "@site/src/components/learn/VideoBlock";
+
 Your first AI test, from a URL to a verdict, in about six minutes. No code, no setup. This walkthrough shows the current Wopee.io, step by step.
 
 <!--truncate-->
 
-<div style={{ width: '100%', aspectRatio: '16 / 9', margin: '1.5rem 0', borderRadius: '12px', overflow: 'hidden', background: '#000' }}>
-<iframe style={{ width: '100%', height: '100%', border: 0, display: 'block' }} src="https://www.youtube.com/embed/o5ThjRddZfw" title="Wopee.io quick start: your first AI test in 6 minutes" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerPolicy="strict-origin-when-cross-origin" allowFullScreen></iframe>
-</div>
+<VideoBlock videoId="o5ThjRddZfw" title="Wopee.io quick start: your first AI test in 6 minutes" poster="https://i.ytimg.com/vi/o5ThjRddZfw/maxresdefault.jpg" className="my-6 rounded-xl border-0 shadow-none" />
 
 ## Chapters
 

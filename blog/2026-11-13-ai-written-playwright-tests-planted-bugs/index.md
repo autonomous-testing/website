@@ -10,6 +10,7 @@ authors: marcel
 ---
 
 import { StatTiles, Takeaway } from "@site/src/components/blog/ai-testing-agents";
+import VideoBlock from "@site/src/components/learn/VideoBlock";
 
 A coding agent can write you 100 Playwright tests in half an hour. They all pass. But do they protect you? On 10 November 2026 we measured it live on YouTube. Claude Code wrote 100 tests for a food-delivery demo app, all green. Then we shipped a refactor with 5 planted bugs and ran the same 100 tests against it.
 
@@ -19,9 +20,7 @@ Here is how the tests were written, which bugs slipped and why, and what caught 
 
 <!--truncate-->
 
-<div style={{ width: '100%', aspectRatio: '16 / 9', margin: '1.5rem 0', borderRadius: '12px', overflow: 'hidden', background: '#000' }}>
-<iframe style={{ width: '100%', height: '100%', border: 0, display: 'block' }} src="https://www.youtube.com/embed/oT34ko0m3Hc" title="100 Playwright tests, 5 planted bugs: 94 stayed green" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerPolicy="strict-origin-when-cross-origin" allowFullScreen></iframe>
-</div>
+<VideoBlock videoId="oT34ko0m3Hc" title="100 Playwright tests, 5 planted bugs: 94 stayed green" poster="https://i.ytimg.com/vi/oT34ko0m3Hc/maxresdefault.jpg" className="my-6 rounded-xl border-0 shadow-none" />
 
 _The 33-minute replay ([youtu.be/oT34ko0m3Hc](https://youtu.be/oT34ko0m3Hc)). Every result in this post is on screen there._
 

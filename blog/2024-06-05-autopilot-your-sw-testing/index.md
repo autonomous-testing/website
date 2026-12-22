@@ -8,6 +8,8 @@ tags: [basics, automation, business, efficiency]
 image: ./testing-journey.png
 ---
 
+import VideoBlock from "@site/src/components/learn/VideoBlock";
+
 Two years ago, Gartner forecasted a **30% growth in adopting autonomous testing** approaches in the subsequent year. This prediction highlighted a significant shift in the software testing landscape, where organizations began to recognize the potential of leveraging automation to enhance testing efficiency and effectiveness. Last year, Forrester's report echoed this trend, estimating a remarkable **20-30% increase in testing productivity through testing bots**. These signals point towards a growing interest in autonomous testing solutions, driven by the need for faster, more reliable, and cost-effective testing processes.
 
 <!--truncate-->
@@ -50,9 +52,7 @@ Cypress.io is a comprehensive end-to-end (E2E) testing framework for web applica
 
 Playwright is a cutting-edge E2E testing framework developed by Microsoft. It supports multiple browsers (Chromium, Firefox, and WebKit) and is designed for modern web application testing. Playwright allows for seamless parallel testing, handles multiple contexts for efficient testing, and offers network interception and geolocation testing. Like Cypress, it provides an intuitive API and robust support for debugging and automation.
 
-<div style={{ display: 'flex', justifyContent: 'center' }}>
-  <iframe width="560" height="315" src="https://www.youtube.com/embed/GGNPv-6stCU?si=aJugu7B-Tcp7hHal" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
-</div>
+<VideoBlock videoId="GGNPv-6stCU" title="Playwright Testing on Autopilot" className="my-6 rounded-xl border-0 shadow-none" />
 
 ### Robot Framework
 

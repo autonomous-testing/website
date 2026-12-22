@@ -8,6 +8,8 @@ tags: [playwright, automation, testing, AI]
 image: ./pw-bot.png
 ---
 
+import VideoBlock from "@site/src/components/learn/VideoBlock";
+
 Playwright Bot is an AI agent that generates, runs, and maintains test cases from a URL, no manual scripting required. It collects HTML and screenshots, uses an LLM to derive user flows, and adapts to cookie banners and shifting UI. Compared to Playwright codegen, which only records what you click, Playwright Bot decides what to test and rewrites scripts when your app changes.
 
 <!--truncate-->
@@ -93,9 +95,7 @@ The 2024 Playwright Bot video is retired. Today the agent explores your app, wri
 
 :::
 
-<div style={{ width: '100%', aspectRatio: '16 / 9', margin: '1.5rem 0', borderRadius: '12px', overflow: 'hidden', background: '#000' }}>
-<iframe style={{ width: '100%', height: '100%', border: 0, display: 'block' }} src="https://www.youtube.com/embed/o5ThjRddZfw" title="Wopee.io quick start: your first AI test in 6 minutes" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerPolicy="strict-origin-when-cross-origin" allowFullScreen></iframe>
-</div>
+<VideoBlock videoId="o5ThjRddZfw" title="Wopee.io quick start: your first AI test in 6 minutes" poster="https://i.ytimg.com/vi/o5ThjRddZfw/maxresdefault.jpg" className="my-6 rounded-xl border-0 shadow-none" />
 
 ## Step-by-Step: Test Creation with Playwright Bot
 

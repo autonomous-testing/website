@@ -10,6 +10,7 @@ authors: marcel
 ---
 
 import { SetupLine } from "@site/src/components/blog/one-prompt-setup";
+import VideoBlock from "@site/src/components/learn/VideoBlock";
 
 In March, AI agents opened 17% of the pull requests GitHub could attribute to them. By September it was more than 40%: 110 million pull requests in one month that started as an agent's first draft ([GitHub Octoverse 2026](https://github.blog/news-insights/octoverse/octoverse-commits-pushes-reach-new-highs-in-2026-as-developers-build-with-agents/)).
 
@@ -19,9 +20,7 @@ Writing code got cheap. Checking it did not.
 
 {/* LAUNCH DAY: YouTube embed of the launch film goes here. Replace VIDEO_ID, check the title, then uncomment the block below.
 
-<div style={{ width: '100%', aspectRatio: '16 / 9', margin: '1.5rem 0', borderRadius: '12px', overflow: 'hidden', background: '#000' }}>
-<iframe style={{ width: '100%', height: '100%', border: 0, display: 'block' }} src="https://www.youtube.com/embed/VIDEO_ID" title="One prompt: set up Wopee.io from your coding agent" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerPolicy="strict-origin-when-cross-origin" allowFullScreen></iframe>
-</div>
+<VideoBlock videoId="VIDEO_ID" title="One prompt: set up Wopee.io from your coding agent" poster="https://i.ytimg.com/vi/VIDEO_ID/maxresdefault.jpg" className="my-6 rounded-xl border-0 shadow-none" />
 
 */}
 

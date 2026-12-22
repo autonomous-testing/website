@@ -7,20 +7,25 @@ type VideoBlockProps = {
   videoId: string;
   title: string;
   poster?: string;
-  comingLabel: string;
+  /** Shown while there is no video yet. */
+  comingLabel?: string;
+  /** Set by chapter links: plays from this second. */
+  start?: number | null;
   className?: string;
 };
 
-// Click-to-load YouTube embed: no YouTube request until the viewer presses play,
-// and the privacy-enhanced youtube-nocookie.com domain after that.
+// Click-to-load YouTube embed: only the cookie-free preview image loads up front. The
+// player, which stores cookies, loads on play, from youtube-nocookie.com.
 export default function VideoBlock({
   videoId,
   title,
   poster,
-  comingLabel,
+  comingLabel = "",
+  start = null,
   className,
 }: VideoBlockProps) {
   const [playing, setPlaying] = useState(false);
+  const showPlayer = playing || start !== null;
   const posterUrl = useBaseUrl(poster || "");
   const thumb = videoId
     ? poster
@@ -37,12 +42,13 @@ export default function VideoBlock({
         className,
       )}
     >
-      {videoId && playing ? (
+      {videoId && showPlayer ? (
         <iframe
           className="absolute inset-0 h-full w-full border-0"
-          src={`https://www.youtube-nocookie.com/embed/${videoId}?autoplay=1&rel=0`}
+          src={`https://www.youtube-nocookie.com/embed/${videoId}?autoplay=1&rel=0${start ? `&start=${start}` : ""}`}
           title={title}
-          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+          referrerPolicy="strict-origin-when-cross-origin"
           allowFullScreen
         />
       ) : (
@@ -52,7 +58,7 @@ export default function VideoBlock({
               src={thumb}
               alt={title}
               loading="lazy"
-              className="absolute inset-0 h-full w-full object-cover"
+              className="absolute inset-0 !m-0 !h-full !max-h-none !w-full !rounded-none !object-cover"
             />
           ) : (
             <Placeholder />
@@ -68,6 +74,9 @@ export default function VideoBlock({
                 <svg viewBox="0 0 24 24" className="ml-1 h-8 w-8 fill-secondary-wopee" aria-hidden="true">
                   <path d="M8 5v14l11-7z" />
                 </svg>
+              </span>
+              <span className="absolute bottom-2 right-2 rounded bg-black/70 px-2 py-1 text-xs font-medium text-white">
+                Play loads YouTube
               </span>
             </button>
           ) : (
