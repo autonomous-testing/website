@@ -47,7 +47,7 @@ The demo issue is "Checkout: expired promo code is still accepted", for FoodDash
 
 The issue says that SUMMER15 expired on 30 Nov, and the test data says what each code should do. SUMMER15 is expired and must be refused with "This code has expired". FREESHIP is valid: the summary shows "Promo FREESHIP -$2.99" and the $17.44 total becomes $14.45.
 
-![GitHub issue #11 "Checkout: expired promo code is still accepted" with steps to reproduce, four acceptance criteria and a test data table](./issue.webp)
+![GitHub issue #11: Checkout: expired promo code is still accepted with steps to reproduce, four acceptance criteria and a test data table](./issue.webp)
 
 ## The prompt
 
@@ -110,7 +110,7 @@ Around the comment, the issue gets three more things:
 
 ![The issue sidebar with the labels demo and wopee-failed and the Project status QA failed](./labels-and-status.webp)
 
-![The bug "Checkout accepts expired SUMMER15 and reduces the total from $17.44 to $15.50" listed as a sub-issue](./bug-sub-issue.webp)
+![The bug: Checkout accepts expired SUMMER15 and reduces the total from $17.44 to $15.50 listed as a sub-issue](./bug-sub-issue.webp)
 
 Every row in the comment links its run in Commander. The three failed rows open the same run view, so each link carries the test ID.
 
