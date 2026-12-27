@@ -32,7 +32,7 @@ _Last updated: 27 December 2026_
 - **Project content.** The address of the app you test, instructions, variables such as a test account, uploaded files, user flows, test cases and settings.
 - **Run results.** The testing agent works in a real browser and records what it sees: screenshots, video, traces, logs and reports. If your app shows personal data during a run, the results can contain it. Use test data and a test account.
 - **Billing.** If you pay by card, Stripe processes the payment. We keep your plan and subscription status.
-- **Usage and support.** What you do in the service, such as creating a project or starting a run, and the messages you send us.
+- **Usage and support.** What you do in the service, such as creating a project or starting a run, and the messages and files you send to us or to the Assistant in Commander.
 - **Technical data.** Data your browser or client sends with each request, such as your IP address.
 
 We need your account data to give you access. Without it you cannot use Commander.
@@ -71,13 +71,17 @@ Open **More** › **Settings** › **MCP Connections** in Commander and disconne
 
 If you connected with an API key instead, delete the key under **More** › **Settings** › **API Keys**.
 
+## Forms on wopee.io
+
+When you subscribe to news, ask us to check your website or book a demo, we receive what you enter, such as your name, email address and website, and the page or campaign you came from. We use it to answer you, hold the meeting or send the news you asked for. HubSpot and Brevo process it for us.
+
 ## Cookies, analytics and session recording
 
-- **On wopee.io**, Cloudflare counts visits without cookies. Google Analytics, Google Ads, Meta (Facebook) Pixel, Microsoft Clarity, Smartlook, HubSpot and Leadfeeder load only after you allow them in the cookie banner. Leadfeeder can show us which company a visit comes from. The banner is run by Cookiebot, which stores your choice.
+- **On wopee.io**, Cloudflare counts visits without cookies. Google Analytics, Google Ads, Meta (Facebook) Pixel, Microsoft Clarity, Smartlook and Leadfeeder load only after you allow them in the cookie banner. HubSpot loads after you allow it, or when you open our booking calendar. Leadfeeder can show us which company a visit comes from. The newsletter page loads a form from Brevo, and pages with videos load images and videos from YouTube (Google). These can receive your IP address and set cookies. The banner is run by Cookiebot, which stores your choice.
 - **On docs.wopee.io**, Google Analytics loads when you open a page and sets cookies.
 - **In Commander**, including its sign-in page, we load Google Analytics, Google Ads, Meta (Facebook) Pixel, Microsoft Clarity, Smartlook and HubSpot. They set cookies or receive data such as your IP address, your browser and the pages you open. Microsoft Clarity and Smartlook are session recording tools: they can record how you use a page, including clicks, scrolling and text on the page or typed into it.
 
-You can block or delete cookies in your browser. Commander needs its own sign-in cookies to work.
+To change your choice on wopee.io, delete its cookies in your browser, and the banner appears again. You can also block cookies in your browser. Commander needs its own sign-in cookies to work.
 
 ## Who receives your data
 
@@ -87,13 +91,15 @@ We share personal data only with the companies that help us run, measure and mar
 | --- | --- |
 | Microsoft (Azure) | Hosting |
 | AI model providers, including Microsoft (Azure OpenAI) | Analyzing your app, creating and running tests, the assistant in Commander |
-| GitHub | The private repository of each project, and the runs and logs in it |
+| GitHub | The private repository of each project, and the runs and logs in it. Hosting docs.wopee.io |
 | Google, GitHub, GitLab | Sign-in |
 | Stripe | Payments |
 | HubSpot | Contact records, forms, chat and support |
 | Brevo | Sending email |
 | Google (Workspace) | Internal records of sign-ups and of what happens in the service |
-| Cloudflare, Cookiebot | Visit counts and the cookie banner on wopee.io |
+| Cloudflare | Hosting wopee.io and counting visits |
+| Cookiebot | The cookie banner on wopee.io |
+| YouTube (Google) | Videos on wopee.io |
 | Google, Meta, Microsoft Clarity, Smartlook, Leadfeeder | Analytics, marketing and session recording, see [above](#cookies-analytics-and-session-recording) |
 | Services you connect, such as Slack or an AI assistant | What you set up the connection for |
 
@@ -149,8 +155,14 @@ The lab check sends nothing to us unless you opt in with `LEARN_SHARE=1`.
 
 ## Your rights
 
-You can ask us to show, correct, delete or transfer your personal data, or to limit how we use it. You can also object to its use. You can object to direct marketing at any time, and we will stop. To delete your account, or to use any of these rights, write to [help@wopee.io](mailto:help@wopee.io).
+You can ask us to show, correct, delete or transfer your personal data, or to limit how we use it. To delete your account, or to use any of these rights, write to [help@wopee.io](mailto:help@wopee.io).
 
 If the data belongs to a company that uses Wopee.io, we may pass your request to that company.
+
+### Your right to object
+
+**You can object at any time to our use of your data for direct marketing, and we will stop.** You can also object when we rely on legitimate interests. Write to [help@wopee.io](mailto:help@wopee.io).
+
+### Complaints
 
 You can complain to the Czech data protection authority, [Úřad pro ochranu osobních údajů](https://uoou.gov.cz/), or to the authority where you live.
