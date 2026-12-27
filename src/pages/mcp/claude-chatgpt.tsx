@@ -45,15 +45,15 @@ const CLAUDE_SHOTS: Shot[] = [
   },
 ];
 
-// Captured on chatgpt.com (ChatGPT Plus) on 1 Dec 2026 against the Demo Shop demo project.
+// Captured with ChatGPT Plus: the sign-in page on 27 Dec 2026 (default OAuth settings), the verdict on 1 Dec 2026.
 const CHATGPT_SHOTS: Shot[] = [
   {
     src: "/img/mcp/chatgpt/consent-read-write.webp",
-    width: 545,
-    height: 540,
-    alt: "Wopee.io sign-in page: ChatGPT wants to connect to Wopee.io, with the Demo Shop project and Read and write selected",
+    width: 1140,
+    height: 1000,
+    alt: "Wopee.io sign-in page: ChatGPT wants to connect to Wopee.io, with a project picked and Read and write selected",
     caption:
-      "Plugins › Add › Add custom MCP server, paste the URL and connect. Then sign in to Wopee.io, pick the project and choose Read and write.",
+      "Plugins › Add › Add custom MCP server, paste the URL, then Create as a plugin and Connect. Sign in to Wopee.io, pick the project and choose Read and write.",
   },
   {
     src: "/img/mcp/chatgpt/verdict.webp",
