@@ -1,4 +1,5 @@
 import React from "react";
+import Head from "@docusaurus/Head";
 import Link from "@docusaurus/Link";
 import Layout from "@theme/Layout";
 import GradientCard from "@site/src/components/ui/GradientCard";
@@ -8,6 +9,16 @@ import LastChecked from "@site/src/components/compare-page/LastChecked";
 import { COMPARISONS } from "@site/src/components/compare-page/comparisons";
 import { useCmdLoginUrl } from "@site/src/components/pseo/useCmdLoginUrl";
 
+const HUB_CARDS = [
+  ...COMPARISONS,
+  {
+    title: "Applitools alternatives",
+    href: "/blog/applitools-alternatives/",
+    tagline: "Six options for visual testing",
+    description:
+      "Wopee.io, Percy, Chromatic, Playwright, LambdaTest SmartUI and BackstopJS compared on price, visual AI and end-to-end coverage.",
+  },
+];
 
 const HowWeCompare = () => (
   <section className="w-full flex flex-col items-center py-16 px-4 bg-slate-50 dark:bg-white/5">
@@ -32,6 +43,9 @@ const CompareHub = () => {
       title="Compare AI Testing Tools"
       description="Compare Wopee.io with mabl, Katalon, Testim, Cypress, Selenium, Playwright, Applitools, Tosca and Ranorex. Honest comparisons with date-stamped facts."
     >
+      <Head>
+        <meta name="robots" content="noindex, follow" />
+      </Head>
       <div className="flex flex-col justify-center items-center gap-8 my-12 lg:mt-16 lg:mb-8 px-5 lg:px-10 container text-center">
         <div className="flex flex-col gap-6 max-w-4xl">
           <h1 className="text-5xl sm:text-6xl leading-tight">
@@ -54,7 +68,7 @@ const CompareHub = () => {
 
       <div className="container my-12 lg:my-16 px-5 lg:px-10">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-          {COMPARISONS.map((c) => (
+          {HUB_CARDS.map((c) => (
             <Link
               key={c.href}
               href={c.href}
