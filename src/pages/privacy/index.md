@@ -14,7 +14,7 @@ import TOCCollapsible from '@theme/TOCCollapsible';
 
 # Privacy notice
 
-This notice covers the Wopee.io cloud service (Commander at cmd.wopee.io), connections from AI assistants such as Claude and ChatGPT, the website wopee.io and the [free tutorials](/learn/).
+This notice covers the Wopee.io cloud service (Commander at cmd.wopee.io), connections from AI assistants such as Claude and ChatGPT, the websites wopee.io and docs.wopee.io, and the [free tutorials](/learn/).
 
 The controller is wopee labs s.r.o., Pujmanové 883/23, Podolí, 140 00 Praha 4, Czech Republic, ID No. 179 97 224. Write to [help@wopee.io](mailto:help@wopee.io) about anything on this page.
 
@@ -28,18 +28,20 @@ _Last updated: 27 December 2026_
 
 ### What we collect
 
-- **Account.** You sign in with Google, GitHub or GitLab. We receive your name, email address and profile picture, and your username if you use GitHub.
+- **Account.** You sign in with Google, GitHub or GitLab. We receive your name, email address and profile picture, and your username if you use GitHub. If a colleague invites you, we get your email address from them. We also keep your answer if you tell us where you heard about Wopee.io, and your Slack or Teams account if you link it.
 - **Project content.** The address of the app you test, instructions, variables such as a test account, uploaded files, user flows, test cases and settings.
 - **Run results.** The testing agent works in a real browser and records what it sees: screenshots, video, traces, logs and reports. If your app shows personal data during a run, the results can contain it. Use test data and a test account.
 - **Billing.** If you pay by card, Stripe processes the payment. We keep your plan and subscription status.
 - **Usage and support.** What you do in the service, such as creating a project or starting a run, and the messages you send us.
 - **Technical data.** Data your browser or client sends with each request, such as your IP address.
 
+We need your account data to give you access. Without it you cannot use Commander.
+
 ### Why we use it
 
 - To run the service: sign you in, analyze your app, run tests and show you the results.
 - To bill you.
-- To help you, and to send you emails about your account and your tests.
+- To help you, and to send you emails about your account, your tests and Wopee.io. When you create an account, we add you to our contact lists in HubSpot and Brevo.
 - To keep the service secure, for example by limiting the number of requests from one address.
 - To understand how Wopee.io is used, improve it and measure our marketing.
 
@@ -53,7 +55,7 @@ You can connect an AI assistant to one Wopee.io project. You sign in to Wopee.io
 
 - **The connection.** Which assistant is connected, your account, the project, the access level, and when the connection was created and last used.
 - **The requests the assistant sends us.** For example which test to run, a search in our documentation, or the text of a test case. We don't receive the rest of your conversation, only what the assistant puts in a request.
-- **Data of the connected project.** Test cases, run results, reports, links to screenshots and settings, when a request needs them. The values of variables stored as secrets, such as passwords, are masked in the answers.
+- **Data of the connected project.** Test cases, run results, reports, links to screenshots and settings, when a request needs them. The value of a variable is masked when its name shows that it is a secret, such as `TESTING_PASSWORD`. Other variable values are not masked.
 
 ### Why, and who receives it
 
@@ -67,16 +69,19 @@ Do not type passwords or other secrets in the chat. Set them in Commander, under
 
 Open **More** › **Settings** › **MCP Connections** in Commander and disconnect the assistant. Its access ends with its next request. A connection that nobody uses for 90 days expires.
 
+If you connected with an API key instead, delete the key under **More** › **Settings** › **API Keys**.
+
 ## Cookies, analytics and session recording
 
-- **On wopee.io**, analytics and marketing tools load after you allow them in the cookie banner.
+- **On wopee.io**, Cloudflare counts visits without cookies. Google Analytics, Google Ads, Meta (Facebook) Pixel, Microsoft Clarity, Smartlook, HubSpot and Leadfeeder load only after you allow them in the cookie banner. Leadfeeder can show us which company a visit comes from. The banner is run by Cookiebot, which stores your choice.
+- **On docs.wopee.io**, Google Analytics loads when you open a page and sets cookies.
 - **In Commander**, including its sign-in page, we load Google Analytics, Google Ads, Meta (Facebook) Pixel, Microsoft Clarity, Smartlook and HubSpot. They set cookies or receive data such as your IP address, your browser and the pages you open. Microsoft Clarity and Smartlook are session recording tools: they can record how you use a page, including clicks, scrolling and text on the page or typed into it.
 
 You can block or delete cookies in your browser. Commander needs its own sign-in cookies to work.
 
 ## Who receives your data
 
-We share personal data only with the companies that help us run Wopee.io, with the services you connect yourself, and with authorities when the law requires it.
+We share personal data only with the companies that help us run, measure and market Wopee.io, with the services you connect yourself, and with authorities when the law requires it.
 
 | Recipient | What for |
 | --- | --- |
@@ -87,7 +92,9 @@ We share personal data only with the companies that help us run Wopee.io, with t
 | Stripe | Payments |
 | HubSpot | Contact records, forms, chat and support |
 | Brevo | Sending email |
-| Google, Meta, Microsoft Clarity, Smartlook | Analytics, marketing and session recording, see [above](#cookies-analytics-and-session-recording) |
+| Google (Workspace) | Internal records of sign-ups and of what happens in the service |
+| Cloudflare, Cookiebot | Visit counts and the cookie banner on wopee.io |
+| Google, Meta, Microsoft Clarity, Smartlook, Leadfeeder | Analytics, marketing and session recording, see [above](#cookies-analytics-and-session-recording) |
 | Services you connect, such as Slack or an AI assistant | What you set up the connection for |
 
 If your company uses its own AI model account with Wopee.io, model requests go to that account instead.
@@ -109,7 +116,7 @@ Commander, run results, reports and variables are stored in the EU by default. S
 
 Our [Terms and Conditions](/terms-and-conditions/) set the limits for contracts under them: deletion within 180 days after the contract ends, and our right to keep using anonymized data.
 
-A project admin can delete a project in Commander, under **More** › **Settings** › **Danger Zone**. This does not delete the project's GitHub repository. Write to us and we will delete it too.
+A project admin can remove a project in Commander, under **More** › **Settings** › **Danger Zone**. This does not delete all of its stored data or its GitHub repository. To have them deleted, write to [help@wopee.io](mailto:help@wopee.io).
 
 ## Free tutorials
 
@@ -142,7 +149,7 @@ The lab check sends nothing to us unless you opt in with `LEARN_SHARE=1`.
 
 ## Your rights
 
-You can ask us to show, correct, delete or transfer your personal data, or to limit how we use it. You can also object to its use. To delete your account, or to use any of these rights, write to [help@wopee.io](mailto:help@wopee.io).
+You can ask us to show, correct, delete or transfer your personal data, or to limit how we use it. You can also object to its use. You can object to direct marketing at any time, and we will stop. To delete your account, or to use any of these rights, write to [help@wopee.io](mailto:help@wopee.io).
 
 If the data belongs to a company that uses Wopee.io, we may pass your request to that company.
 
