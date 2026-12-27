@@ -77,11 +77,11 @@ When you subscribe to news, ask us to check your website or book a demo, we rece
 
 ## Cookies, analytics and session recording
 
-- **On wopee.io**, Cloudflare counts visits without cookies. Google Analytics, Google Ads, Meta (Facebook) Pixel, Microsoft Clarity, Smartlook and Leadfeeder load only after you allow them in the cookie banner. HubSpot loads after you allow it, or when you open our booking calendar. Leadfeeder can show us which company a visit comes from. The newsletter page loads a form from Brevo, and pages with videos load images and videos from YouTube (Google). These can receive your IP address and set cookies. The banner is run by Cookiebot, which stores your choice.
-- **On docs.wopee.io**, Google Analytics loads when you open a page and sets cookies.
+- **On wopee.io**, Cloudflare counts visits without cookies. Google Tag Manager loads on every page to manage the other tools. It sets no cookies, but Google receives your IP address. Google Analytics, Google Ads, Meta (Facebook) Pixel, Microsoft Clarity, Smartlook and Leadfeeder load only after you allow them in the cookie banner. HubSpot loads after you allow it, or when you open our booking calendar or a HubSpot form. Leadfeeder can show us which company a visit comes from. The newsletter page loads a form from Brevo, and pages with videos load images and videos from YouTube (Google). These can receive your IP address and set cookies. The banner is run by Cookiebot, which stores your choice.
+- **On docs.wopee.io**, Google Analytics loads when you open a page and sets cookies. Pages with videos load images from YouTube.
 - **In Commander**, including its sign-in page, we load Google Analytics, Google Ads, Meta (Facebook) Pixel, Microsoft Clarity, Smartlook and HubSpot. They set cookies or receive data such as your IP address, your browser and the pages you open. Microsoft Clarity and Smartlook are session recording tools: they can record how you use a page, including clicks, scrolling and text on the page or typed into it.
 
-To change your choice on wopee.io, delete its cookies in your browser, and the banner appears again. You can also block cookies in your browser. Commander needs its own sign-in cookies to work.
+To change your choice on wopee.io, open the cookie button at the bottom left of the page and choose **Change your consent** or **Withdraw your consent**. You can also block cookies in your browser. Commander needs its own sign-in cookies to work.
 
 ## Who receives your data
 
@@ -99,7 +99,7 @@ We share personal data only with the companies that help us run, measure and mar
 | Google (Workspace) | Internal records of sign-ups and of what happens in the service |
 | Cloudflare | Hosting wopee.io and counting visits |
 | Cookiebot | The cookie banner on wopee.io |
-| YouTube (Google) | Videos on wopee.io |
+| YouTube (Google) | Videos on wopee.io, docs.wopee.io and in Commander |
 | Google, Meta, Microsoft Clarity, Smartlook, Leadfeeder | Analytics, marketing and session recording, see [above](#cookies-analytics-and-session-recording) |
 | Services you connect, such as Slack or an AI assistant | What you set up the connection for |
 
