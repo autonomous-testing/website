@@ -48,19 +48,12 @@ const CLAUDE_SHOTS: Shot[] = [
 // Captured on chatgpt.com (ChatGPT Plus) on 1 Dec 2026 against the Demo Shop demo project.
 const CHATGPT_SHOTS: Shot[] = [
   {
-    src: "/img/mcp/chatgpt/add-server-dcr.webp",
-    width: 452,
-    height: 260,
-    alt: "ChatGPT's Advanced OAuth settings in the Add custom MCP server dialog, with Registration method set to Dynamic Client Registration (DCR)",
-    caption:
-      "Plugins › Add › Add custom MCP server. Paste the URL, then under Advanced OAuth settings choose Dynamic Client Registration (DCR).",
-  },
-  {
     src: "/img/mcp/chatgpt/consent-read-write.webp",
     width: 545,
     height: 540,
     alt: "Wopee.io sign-in page: ChatGPT wants to connect to Wopee.io, with the Demo Shop project and Read and write selected",
-    caption: "Sign in to Wopee.io, pick the project and choose Read and write.",
+    caption:
+      "Plugins › Add › Add custom MCP server, paste the URL and connect. Then sign in to Wopee.io, pick the project and choose Read and write.",
   },
   {
     src: "/img/mcp/chatgpt/verdict.webp",
@@ -136,7 +129,7 @@ const FAQ: { q: string; a: React.ReactNode }[] = [
   },
   {
     q: "Which ChatGPT plans work?",
-    a: "We checked ChatGPT Plus: sign-in, a test run and its verdict all work. OpenAI's help centre also lists full MCP support for Business and Enterprise/Edu, and read-only access for Pro. Running tests needs write access. When you add the server, choose Dynamic Client Registration (DCR) under Advanced OAuth settings.",
+    a: "We checked ChatGPT Plus: sign-in, a test run and its verdict all work. OpenAI's help centre also lists full MCP support for Business and Enterprise/Edu, and read-only access for Pro. Running tests needs write access.",
   },
   {
     q: "Why do I need Read and write?",
@@ -283,7 +276,9 @@ const ChatFromClaudeOrChatGptPage = () => (
       {SHOT_STRIPS.map(({ client, shots }) => (
         <div key={client} className="flex flex-col gap-6 pt-4">
           <h3 className="m-0 text-2xl font-bold">What it looks like in {client}</h3>
-          <ol className="m-0 grid list-none grid-cols-1 gap-6 p-0 text-left lg:grid-cols-3">
+          <ol
+            className={`m-0 grid list-none grid-cols-1 gap-6 p-0 text-left ${shots.length === 2 ? "lg:grid-cols-2" : "lg:grid-cols-3"}`}
+          >
             {shots.map((shot, i) => (
               <li key={shot.src} className="flex min-w-0 flex-col gap-3">
                 <img

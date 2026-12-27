@@ -35,7 +35,7 @@ export const CHAT_CLIENTS = [
     name: "ChatGPT",
     where: "chatgpt.com on the web",
     steps:
-      "Plugins › Add › Add custom MCP server, paste the URL, then under Advanced OAuth settings set Registration method to Dynamic Client Registration (DCR).",
+      "Plugins › Add › Add custom MCP server, name it Wopee.io, then paste the URL. Leave Advanced OAuth settings as they are.",
     guide: "https://docs.wopee.io/guides/wopee-mcp/chatgpt/",
     icon: <SiOpenai size={26} aria-hidden="true" />,
   },

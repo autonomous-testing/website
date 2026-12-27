@@ -56,12 +56,12 @@ That's it. Anthropic says a connector you add on the web is also available in th
 
 ## Connect ChatGPT
 
-{/* Checked on chatgpt.com with ChatGPT Plus on 1 Dec 2026 (autonomous-testing/backlog#5192). DCR is needed until backlog#5193 ships. */}
+{/* Checked on chatgpt.com with ChatGPT Plus on 1 Dec 2026 (autonomous-testing/backlog#5192), and with the default sign-in settings on 8 Dec 2026 (backlog#5193). */}
 
 1. On chatgpt.com, open **Plugins**.
 2. Select **Add**, then **Add custom MCP server**.
 3. Name it Wopee.io and paste `https://mcp.wopee.io/mcp`. Optionally upload the [Wopee.io icon](https://wopee.io/img/icon-512.png).
-4. Keep OAuth. Open **Advanced OAuth settings** and set **Registration method** to **Dynamic Client Registration (DCR)**.
+4. Keep **Authentication** on OAuth and leave **Advanced OAuth settings** as they are.
 5. Confirm with **I understand and want to continue**, select **Create as a plugin**, then **Connect**. Sign in on the Wopee.io page, pick your project and choose **Read and write**.
 6. Open the plugin and select **Try in chat**, then ask.
 
