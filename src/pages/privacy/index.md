@@ -165,4 +165,4 @@ If the data belongs to a company that uses Wopee.io, we may pass your request to
 
 ### Complaints
 
-You can complain to the Czech data protection authority, [Úřad pro ochranu osobních údajů](https://uoou.gov.cz/), or to the authority where you live.
+If you are not happy with how we handle your data, write to [help@wopee.io](mailto:help@wopee.io) and we will resolve it with you.
