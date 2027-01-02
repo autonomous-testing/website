@@ -20,7 +20,7 @@ The controller is wopee labs s.r.o., Pujmanové 883/23, Podolí, 140 00 Praha 4,
 
 When your company uses Wopee.io to test its app, your company decides which personal data the tests touch. For that data your company is the controller and we are its processor, under our [Data Processing Agreement](/gdpr/).
 
-_Last updated: 27 December 2026_
+_Last updated: 2 January 2027_
 
 <TOCCollapsible toc={toc} className="legal-toc-mobile" />
 
@@ -79,7 +79,7 @@ When you subscribe to news, ask us to check your website or book a demo, we rece
 
 - **On wopee.io**, Cloudflare counts visits without cookies. Google Tag Manager loads on every page to manage the other tools. It sets no cookies, but Google receives your IP address. Google Analytics, Google Ads, Meta (Facebook) Pixel, Microsoft Clarity, Smartlook and Leadfeeder load only after you allow them in the cookie banner. HubSpot loads after you allow it, or when you open our booking calendar or a HubSpot form. Leadfeeder can show us which company a visit comes from. The newsletter page loads a form from Brevo, and pages with videos load images and videos from YouTube (Google). These can receive your IP address and set cookies. The banner is run by Cookiebot, which stores your choice.
 - **On docs.wopee.io**, Google Analytics loads when you open a page and sets cookies. Pages with videos load images from YouTube, and the video when you play it.
-- **In Commander**, including its sign-in page, we load Google Analytics, Google Ads, Meta (Facebook) Pixel, Microsoft Clarity, Smartlook and HubSpot. They set cookies or receive data such as your IP address, your browser and the pages you open. When you are signed in, HubSpot also receives your email address, so it can link the pages you open to you. Microsoft Clarity and Smartlook are session recording tools: they can record how you use a page, including clicks, scrolling and text on the page or typed into it.
+- **In Commander**, we load Google Analytics, Google Ads, Meta (Facebook) Pixel, Microsoft Clarity, Smartlook and HubSpot only after you have ticked the box on the log in or sign up page and signed in. You need to tick it to use Commander. Before that, none of them loads. They set cookies or receive data such as your IP address, your browser and the pages you open. HubSpot also receives your email address, so it can link the pages you open to you. Microsoft Clarity and Smartlook are session recording tools: they can record how you use a page, including clicks, scrolling and text on the page or typed into it. Smartlook is set not to record what you type into forms, numbers, email addresses or IP addresses.
 
 To change your choice on wopee.io, open the cookie button at the bottom left of the page and choose **Change your consent** or **Withdraw your consent**. You can also block cookies in your browser. Commander needs its own sign-in cookies to work.
 
