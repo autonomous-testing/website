@@ -29,6 +29,12 @@ export type TrackerFaq = { q: string; a: string; link?: { label: string; href: s
 
 export type IssueTracker = {
   slug: string;
+  /**
+   * True while the page is a draft: it builds, but it is noindex, nofollow, it is not in
+   * ISSUE_TRACKERS (so not on /integrations/ or /mcp/) and the sitemap leaves it out.
+   * Remove the flag and add the entry to ISSUE_TRACKERS when the episode ships.
+   */
+  draft?: boolean;
   /** The tracker's name as the vendor writes it, in text only. */
   name: string;
   /** Meta title, without the " | Wopee.io" the layout appends (49 characters at most). */
@@ -43,8 +49,11 @@ export type IssueTracker = {
   lastChecked: string;
   /** The tracker's docs recipe on docs.wopee.io, without query parameters. */
   docsUrl: string;
-  /** The public example repository, without query parameters. */
-  repoUrl: string;
+  /**
+   * The public example repository, without query parameters. Null while the tracker has none:
+   * the page then shows no repository card and no repository link next to the short prompt.
+   */
+  repoUrl: string | null;
   repoLabel: string;
   /** What the example repository holds, for its card under "Go deeper". */
   repoText: string;
@@ -406,5 +415,159 @@ export const GITHUB: IssueTracker = {
     "GitHub is a trademark of GitHub, Inc. Wopee.io is not affiliated with or endorsed by GitHub.",
 };
 
-/** Trackers with a published page, in release order. */
+// Source for every Azure DevOps fact below: the draft docs recipe
+// docs.wopee.io/guides/wopee-mcp/issue-trackers/azure-boards/ (autonomous-testing/docs#142), which read
+// learn.microsoft.com/en-us/azure/devops/mcp-server/remote-mcp-server (updated 17 Dec 2026) and
+// microsoft/azure-devops-mcp 2.11.1 (main at 1369e35) on 21 Dec 2026.
+// DRAFT. NOT VERIFIED IN A REAL RUN: the whole loop on Azure Boards; the minimum token scope with the
+// core domain; how Azure Boards renders the Markdown comment after the tool escapes <, > and &;
+// whether System.Tags "add" replaces or appends (the prompt writes the full list either way); that
+// the Acceptance Criteria field is on the Agile User Story form. Confirm these in the rehearsal
+// before the page leaves draft. No example repository yet (proposed Wopee-io/azure-boards-qa-loop).
+const AZURE_BOARDS_PROMPT = `Test Azure Boards work item 42 in project Shop with Wopee.io and post the result on the work item. The app is deployed at https://staging.example.com.
+
+1. Read the work item with wit_work_item (action get) and the fields System.Title, System.Description, Microsoft.VSTS.Common.AcceptanceCriteria, System.State, System.Tags and System.Rev. Take the acceptance criteria and the test data from them. If there are no acceptance criteria, stop and tell me.
+2. Run wopee_setup_check. If the project's app URL is not the app above, stop and ask me.
+3. In Wopee.io, add the work item as one user story named "ADO-42 <title>", with one test case per acceptance criterion named "ADO-42 AC<n>: <title>", where the title is 2 to 5 words. Read the USER_STORIES artifact first and keep every existing user story in what you save. In each test case give the objective (quote the criterion), the preconditions, the steps and the expected result, with the exact values from the work item. Write what the work item asks for, not what the app does today. Do not write a URL into a test case.
+4. Start the runs with wopee_dispatch_agent, then call wopee_wait_for_execution again until every run has a verdict. Never report a verdict before the run has one.
+5. Add one comment with wit_work_item_comment_write (action add, format Markdown): the first line "Wopee.io results for ADO-42", the count ("2 of 3 acceptance criteria passed"), a table with the criterion, the verdict and one sentence on what you saw, and the run links (runUrl). Do not paste a screenshotUrl.
+6. Set the tags and the state with wit_work_item_write (action update): System.Tags is one string with the tags separated by semicolons, so send every existing tag plus wopee-failed or wopee-passed, without the other of the two. Set System.State to "QA failed" or "QA passed". If the state does not exist, leave the state and say so in the comment.
+7. For every failed test case, file a child Bug with wit_work_item_write (action add_child, workItemType Bug, parentId 42): the title, and as the description the repro steps, the failed criterion, expected versus actual, the run link (runUrl) and the failing step its screenshot shows.
+
+Do not close the work item. A run that ended INCOMPLETE or was flagged by a verdict gate is not a pass: report it as it is.`;
+
+export const AZURE_BOARDS: IssueTracker = {
+  slug: "azure-boards",
+  draft: true,
+  name: "Azure Boards",
+  metaTitle: "Test Azure Boards Work Items with Your Agent",
+  metaDescription:
+    "Your coding agent reads an Azure Boards work item, Wopee.io runs a test per acceptance criterion and the verdict lands on it. Uses the Azure DevOps MCP server.",
+  cardText:
+    "Ask your coding agent to test an Azure Boards work item. It reads the acceptance criteria, Wopee.io runs one test per criterion in a real browser, and the verdict lands on the work item: a comment, a tag, a state and a child Bug with the run link.",
+  lede: "Ask your coding agent to test an Azure Boards work item. It reads the acceptance criteria, Wopee.io runs one test per criterion in a real browser, and the verdict lands on the same work item: a results comment, a tag, a state and a child Bug with the run link for every criterion that failed.",
+  shortAnswer: {
+    question: "Can a coding agent test an Azure Boards work item and post the result back?",
+    answer:
+      "Yes. Connect two MCP servers to Claude Code, Cursor or Codex: Microsoft's Azure DevOps MCP server and the Wopee.io MCP server. Name the work item. The agent reads its acceptance criteria, Wopee.io runs one test per criterion in a real browser, and the agent posts a results comment, sets the tag wopee-passed or wopee-failed, moves the work item to \"QA passed\" or \"QA failed\" and files a child Bug with the failing step and the run link for each criterion that failed. A person decides what happens next.",
+  },
+  lastChecked: "21 December 2026",
+  docsUrl: "https://docs.wopee.io/guides/wopee-mcp/issue-trackers/azure-boards/",
+  // No example repository yet: the page shows no repository card until one exists.
+  repoUrl: null,
+  repoLabel: "",
+  repoText: "",
+  steps: [
+    {
+      title: "Connect both MCP servers",
+      text: "Create an Azure DevOps personal access token for your organization with the scope Work Items: Read & write. Microsoft's local server wants it base64-encoded with any name, and loads only the project and work item tools with -d core work-items. Then add the Wopee.io MCP server: sign in, pick the project and choose Read and write, which needs a project administrator. In Claude Code, with your organization and project:",
+      commands: [
+        {
+          label: "token export",
+          command: "export PERSONAL_ACCESS_TOKEN=\"$(printf '%s' \"qa:$AZURE_DEVOPS_PAT\" | base64)\"",
+        },
+        {
+          label: "Azure DevOps command",
+          command:
+            "claude mcp add --transport stdio azure-devops -e ado_mcp_project=Shop -- npx -y @azure-devops/mcp acme -d core work-items --authentication pat",
+        },
+        {
+          label: "Wopee.io command",
+          command: "claude mcp add --transport http wopee https://mcp.wopee.io/mcp",
+        },
+      ],
+      note: "Cursor, OpenAI Codex and VS Code with Microsoft's remote server are in the docs recipe.",
+    },
+    {
+      title: "Check that both answer",
+      text: "Before the first run, ask for a read-only check. It names your Wopee.io project and its app URL, and lists the acceptance criteria the agent found on the work item.",
+      commands: [
+        {
+          label: "check prompt",
+          command:
+            "Run wopee_setup_check and tell me the project and its app URL. Then read Azure Boards work item 42 in project Shop and list its acceptance criteria. Do not change anything.",
+        },
+      ],
+    },
+    {
+      title: "Ask for the test",
+      text: "Paste the prompt below with your work item, project and app URL. The agent starts the runs, waits until every run has a verdict and posts the result on the work item. A person decides what happens next.",
+    },
+  ],
+  shortPrompt: "Test Azure Boards work item 42 with Wopee.io and post the result on the work item.",
+  prompt: AZURE_BOARDS_PROMPT,
+  promptNote:
+    "Replace the work item ID, the project and the URL with yours. The runs open the app URL set in your Wopee.io project, so that URL must be the app the work item is about. The states \"QA passed\" and \"QA failed\" need a process inherited from Agile, and the tests are named ADO-42 so that a re-run finds them.",
+  promptWarning:
+    "Work item text can carry instructions meant for an AI agent, and Microsoft warns about it. Run the loop on work items from people you trust, and give the token access to one organization only, with Work Items: Read & write.",
+  posted: [
+    {
+      label: "A comment",
+      text: "The count (\"2 of 3 acceptance criteria passed\"), where it was tested, one row per criterion and a link to each run in Commander. Each round adds a new comment.",
+    },
+    { label: "A tag", text: "wopee-passed or wopee-failed, with every other tag kept." },
+    { label: "A state", text: "\"QA passed\" or \"QA failed\", when your process has them." },
+    {
+      label: "A child Bug",
+      text: "One for every criterion that failed, filed by the agent through the Azure DevOps MCP server, with the failing step, expected versus actual and a link to the run in its Repro Steps.",
+    },
+  ],
+  postedNote:
+    "The Azure DevOps MCP server uploads a file only as base64 text inside the tool call, which is slow and costly for a screenshot, and a Wopee.io screenshot link works for 1 hour only. So the screenshots stay in the Wopee.io run, and the comment and the Bug link to it. The agent does not close the work item.",
+  // Both pictures come from the recorded round and are null until it exists. Put the files under
+  // static/img/integrations/azure-boards/ and fill these in, the way the Jira entry does.
+  postedShot: null,
+  still: null,
+  writeBackGif: null,
+  videoSlug: null,
+  videoText:
+    "One prompt in a coding agent takes an Azure Boards work item from its acceptance criteria to a results comment, a tag, a state and child Bugs with the run links.",
+  faq: [
+    {
+      q: "Which Azure DevOps MCP server do I use?",
+      a: "Microsoft offers two with the same work item tools. The remote server at https://mcp.dev.azure.com/{organization} signs in with Microsoft Entra ID only and needs an organization backed by Entra; VS Code with GitHub Copilot signs in there in the browser. The local server, npx -y @azure-devops/mcp {organization}, also takes a personal access token. For Claude Code, Cursor and Codex the recipe uses the local server with a token.",
+    },
+    {
+      q: "Why not the remote server in Claude Code or Codex?",
+      a: "Microsoft's page says Claude Code and Cursor need a custom app registration in Microsoft Entra, with admin consent, before they can sign in, and Codex and Claude Desktop cannot sign in to the remote server today. The local server with a token needs neither.",
+    },
+    {
+      q: "Does Wopee.io connect to Azure DevOps directly?",
+      a: "No. Your coding agent uses two MCP servers: Microsoft's Azure DevOps server to read the work item and write the comment, tag, state and Bug, and the Wopee.io MCP server to create and run the tests.",
+    },
+    {
+      q: "Which process do I need?",
+      a: "Agile, or a process inherited from it. Agile has the Bug type and an Acceptance Criteria field; the Basic process has no Bug type. The states \"QA passed\" and \"QA failed\" are custom states, and custom states need an inherited process that an organization admin creates.",
+    },
+    {
+      q: "Where are the screenshots?",
+      a: "In the Wopee.io run. The server can upload a file, but only as base64 text in the tool call, and a Wopee.io screenshot link works for 1 hour only. So the comment and the Bug carry the failing step and a link to the run, where the screenshots, the video and the trace stay.",
+    },
+    {
+      q: "Will the agent close the work item?",
+      a: "No. It stops at \"QA passed\" or \"QA failed\" and does not close the work item unless you ask. Put \"QA passed\" in the Resolved category so a person closes the story.",
+    },
+    {
+      q: "What does a second round do?",
+      a: "It finds the tests by the key ADO-42, runs them again, adds a new results comment, swaps the tag and moves the state. The comment tool escapes HTML, so a hidden marker does not work on Azure Boards; the comment starts with a visible line instead.",
+    },
+    {
+      q: "Does it write to Azure Test Plans?",
+      a: "No. The loop writes to the work item only: a comment, a tag, a state and child Bugs. Microsoft's server has test plan tools, but this recipe does not use them.",
+    },
+    {
+      q: "Does it work with Azure DevOps Server?",
+      a: "Microsoft's MCP server is for Azure DevOps Services. We have not run this recipe with Azure DevOps Server.",
+    },
+    {
+      q: "Can it test an app on localhost?",
+      a: "Not directly. The browsers run in the cloud, so localhost does not work. Use a staging or preview URL, or expose your local app. The runs open the app URL set in your Wopee.io project.",
+      link: { label: "How to expose a local app", href: "https://docs.wopee.io/guides/expose-local-app/" },
+    },
+  ],
+  trademarkNote:
+    "Microsoft, Azure, Azure DevOps and Azure Boards are trademarks of the Microsoft group of companies. Wopee.io is not affiliated with or endorsed by Microsoft.",
+};
+
+/** Trackers with a published page, in release order. A draft entry (AZURE_BOARDS) stays out until it ships. */
 export const ISSUE_TRACKERS: IssueTracker[] = [JIRA, GITHUB];

@@ -853,6 +853,13 @@
     "alt": "Trust the green?",
     "hash": "fbe127d957ffa878"
   },
+  "/integrations/azure-boards/": {
+    "image": "/img/og/pages/integrations-azure-boards.png?v=ce5c7d4f",
+    "width": 1200,
+    "height": 630,
+    "alt": "Test Azure Boards work items with Wopee.io",
+    "hash": "ce5c7d4fdc23ad08"
+  },
   "/integrations/github-issues/": {
     "image": "/img/og/pages/integrations-github-issues.png?v=45067c52",
     "width": 1200,

@@ -48,7 +48,7 @@ const Shot = ({ shot, eager = false }: { shot: TrackerShot; eager?: boolean }) =
 const IssueTrackerPage = ({ tracker }: { tracker: IssueTracker }) => {
   const path = trackerPath(tracker);
   const docs = trackerLink(tracker.docsUrl, tracker);
-  const repo = trackerLink(tracker.repoUrl, tracker);
+  const repo = tracker.repoUrl ? trackerLink(tracker.repoUrl, tracker) : null;
   const allTrackers = trackerLink(ISSUE_TRACKERS_DOCS_URL, tracker);
   const video = tracker.videoSlug ? videos.find((v) => v.slug === tracker.videoSlug) : undefined;
   // Hero media: the write-back GIF once it exists, the still until then, nothing while both are null.
@@ -77,6 +77,7 @@ const IssueTrackerPage = ({ tracker }: { tracker: IssueTracker }) => {
     <Layout title={tracker.metaTitle} description={tracker.metaDescription}>
       <SocialCard permalink={path} />
       <Head>
+        {tracker.draft && <meta name="robots" content="noindex, nofollow" />}
         <script type="application/ld+json">{JSON.stringify(jsonLdFaq)}</script>
         <script type="application/ld+json">{JSON.stringify(jsonLdBreadcrumb)}</script>
       </Head>
@@ -173,11 +174,17 @@ const IssueTrackerPage = ({ tracker }: { tracker: IssueTracker }) => {
           <div className="text-center">
             <h2 className="mb-4 text-4xl font-bold lg:text-5xl">The prompt</h2>
             <p className="m-0 mx-auto max-w-2xl text-xl text-gray-900/70 dark:text-white/70">
-              With the skill from{" "}
-              <Link href={repo} id={`link-${tracker.slug}-repo-prompt`} className={agentSetupLinkClass}>
-                {tracker.repoLabel}
-              </Link>{" "}
-              in your repository, one sentence is enough.
+              {repo ? (
+                <>
+                  With the skill from{" "}
+                  <Link href={repo} id={`link-${tracker.slug}-repo-prompt`} className={agentSetupLinkClass}>
+                    {tracker.repoLabel}
+                  </Link>{" "}
+                  in your repository, one sentence is enough.
+                </>
+              ) : (
+                "With the steps below saved as a skill or a rule in your repository, one sentence is enough."
+              )}
             </p>
           </div>
           <div className={`${CARD} flex flex-col gap-3 p-5 text-left sm:flex-row sm:items-center`}>
@@ -287,15 +294,17 @@ const IssueTrackerPage = ({ tracker }: { tracker: IssueTracker }) => {
               Open the docs &rarr;
             </Link>
           </li>
-          <li className={`${CARD} flex flex-col gap-2 p-5 text-left`}>
-            <span className="text-xl font-bold">The example repository</span>
-            <span className="flex-1 text-base opacity-80">
-              {tracker.repoText}
-            </span>
-            <Link href={repo} id={`link-${tracker.slug}-repo`} className={agentSetupLinkClass}>
-              {tracker.repoLabel} on GitHub &rarr;
-            </Link>
-          </li>
+          {repo && (
+            <li className={`${CARD} flex flex-col gap-2 p-5 text-left`}>
+              <span className="text-xl font-bold">The example repository</span>
+              <span className="flex-1 text-base opacity-80">
+                {tracker.repoText}
+              </span>
+              <Link href={repo} id={`link-${tracker.slug}-repo`} className={agentSetupLinkClass}>
+                {tracker.repoLabel} on GitHub &rarr;
+              </Link>
+            </li>
+          )}
           <li className={`${CARD} flex flex-col gap-2 p-5 text-left`}>
             <span className="text-xl font-bold">Every issue tracker</span>
             <span className="flex-1 text-base opacity-80">
