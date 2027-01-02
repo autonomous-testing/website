@@ -300,6 +300,13 @@
     "alt": "No reaction, no count",
     "hash": "81c1266267507a82"
   },
+  "/changelog/a-bug-in-your-app-or-a-test-that-needs-a-fix/": {
+    "image": "/img/og/changelog/a-bug-in-your-app-or-a-test-that-needs-a-fix.png?v=2c89ad81",
+    "width": 1200,
+    "height": 630,
+    "alt": "Bug, or the test?",
+    "hash": "2c89ad816432c7ed"
+  },
   "/changelog/a-cheaper-model-for-locator-lookups/": {
     "image": "/img/og/changelog/a-cheaper-model-for-locator-lookups.png?v=e67a91dd",
     "width": 1200,
@@ -531,6 +538,13 @@
     "alt": "Attach a document",
     "hash": "4fe4b364d9f240f2"
   },
+  "/changelog/hybrid-runs-use-ai-only-where-a-step-needs-it/": {
+    "image": "/img/og/changelog/hybrid-runs-use-ai-only-where-a-step-needs-it.png?v=860b42f4",
+    "width": 1200,
+    "height": 630,
+    "alt": "AI only where needed",
+    "hash": "860b42f470ac9ec0"
+  },
   "/changelog/interactive-cockpit/": {
     "image": "/img/og/changelog/interactive-cockpit.png?v=2f678b62",
     "width": 1200,
@@ -685,6 +699,13 @@
     "alt": "Strict runs, no model",
     "hash": "dcb2b9a8477063db"
   },
+  "/changelog/run-stop-or-delete-many-scenarios-at-once/": {
+    "image": "/img/og/changelog/run-stop-or-delete-many-scenarios-at-once.png?v=457578f0",
+    "width": 1200,
+    "height": 630,
+    "alt": "Select, then run",
+    "hash": "457578f0368b56f1"
+  },
   "/changelog/run-tests-in-parallel-on-any-plan/": {
     "image": "/img/og/changelog/run-tests-in-parallel-on-any-plan.png?v=9d445106",
     "width": 1200,
@@ -699,12 +720,26 @@
     "alt": "Tests, from your agent",
     "hash": "dfb387e0f9ca882e"
   },
+  "/changelog/run-visual-checks-from-your-coding-agent/": {
+    "image": "/img/og/changelog/run-visual-checks-from-your-coding-agent.png?v=a8d1e22d",
+    "width": 1200,
+    "height": 630,
+    "alt": "Visual checks over MCP",
+    "hash": "a8d1e22d3b3af748"
+  },
   "/changelog/saved-locators-stay-true/": {
     "image": "/img/og/changelog/saved-locators-stay-true.png?v=5dafe834",
     "width": 1200,
     "height": 630,
     "alt": "Heals to the right button",
     "hash": "5dafe834cbd1ea82"
+  },
+  "/changelog/see-each-tests-result-on-the-github-job-page/": {
+    "image": "/img/og/changelog/see-each-tests-result-on-the-github-job-page.png?v=387e2922",
+    "width": 1200,
+    "height": 630,
+    "alt": "Results on the job page",
+    "hash": "387e2922b3133347"
   },
   "/changelog/see-how-your-tests-stand/": {
     "image": "/img/og/changelog/see-how-your-tests-stand.png?v=3a5b7c34",
@@ -825,6 +860,20 @@
     "alt": "Verdict checks: Off",
     "hash": "ebffaf1c52423fc8"
   },
+  "/changelog/type-dollar-to-insert-a-variable/": {
+    "image": "/img/og/changelog/type-dollar-to-insert-a-variable.png?v=0d68b6c6",
+    "width": 1200,
+    "height": 630,
+    "alt": "Type $, pick a variable",
+    "hash": "0d68b6c671b2d45e"
+  },
+  "/changelog/undo-a-repair-or-repair-many-tests-at-once/": {
+    "image": "/img/og/changelog/undo-a-repair-or-repair-many-tests-at-once.png?v=b5818e22",
+    "width": 1200,
+    "height": 630,
+    "alt": "Repair in bulk, undo",
+    "hash": "b5818e22de862679"
+  },
   "/changelog/unified-run-logs/": {
     "image": "/img/og/changelog/unified-run-logs.png?v=8af4aecb",
     "width": 1200,
@@ -845,6 +894,13 @@
     "height": 630,
     "alt": "Still disabled? Checked.",
     "hash": "f867f9663d44a05f"
+  },
+  "/changelog/your-first-analysis-is-free-however-you-start-it/": {
+    "image": "/img/og/changelog/your-first-analysis-is-free-however-you-start-it.png?v=bf8fa257",
+    "width": 1200,
+    "height": 630,
+    "alt": "First analysis free",
+    "hash": "bf8fa25740bdb025"
   },
   "/false-pass-checklist/": {
     "image": "/img/og/pages/false-pass-checklist.png?v=fbe127d9",
