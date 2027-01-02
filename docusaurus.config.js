@@ -279,6 +279,8 @@ const config = {
             "/bot/**",
             "/team/**",
             "/testing-bot/**",
+            // Draft page (LINEAR.draftNote in src/data/issue-trackers.ts): out of the sitemap until it is published.
+            "/integrations/linear/**",
           ],
         },
         // Only emit analytics in production builds. GA4 (G-PVTHWLV51B) and
